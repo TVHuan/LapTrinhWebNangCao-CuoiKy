@@ -1,31 +1,57 @@
-import { NextRequest, NextResponse } from 'next/server';
-
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  const hasSession = request.cookies.get('has_session')?.value === '1';
-
-  const protectedRoutes = ['/dashboard'];
-
-  const authRoutes = ['/login', '/register'];
-
-  const isProtectedRoute = protectedRoutes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
+import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
+import { apiData } from '@/lib/api/server';
+import { ApiRequestError } from '@/lib/api/errors';
+// Auth.js writes rotated JWT cookies here. Server layouts/actions independently verify backend identity.
+export const proxy = auth(async (request) => {
+  const { pathname, search } = request.nextUrl;
+  if (/^\/(login|register|dashboard)(\/|$)/.test(pathname))
+    return NextResponse.redirect(
+      new URL(`/vi${pathname.replace('/dashboard', '/candidate')}${search}`, request.url),
+    );
+  const match = pathname.match(
+    /^\/(vi|en)\/(candidate|account|recruiter|admin|notifications)(?:\/|$)/,
   );
-
-  const isAuthRoute = authRoutes.some((route) => pathname === route);
-
-  if (isProtectedRoute && !hasSession) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  if (match && (!request.auth?.user || request.auth.error))
+    return NextResponse.redirect(
+      new URL(`/${match[1]}/login?returnTo=${encodeURIComponent(pathname + search)}`, request.url),
+    );
+  if (match && request.auth?.user) {
+    const required =
+      match[2] === 'candidate'
+        ? 'CANDIDATE'
+        : match[2] === 'recruiter'
+          ? 'RECRUITER'
+          : match[2] === 'admin'
+            ? 'ADMIN'
+            : undefined;
+    if (required && request.auth.user.role !== required)
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
   }
-
-  if (isAuthRoute && hasSession) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+  // Resolve canonical redirects before a loading boundary can flush a 200 streaming response.
+  const detail = pathname.match(/^\/(vi|en)\/(jobs|companies)\/([^/]+)$/);
+  if (detail && request.method === 'GET') {
+    try {
+      const item = await apiData<{ canonicalSlug: string }>(
+        `/${detail[2]}/${encodeURIComponent(decodeURIComponent(detail[3]))}`,
+        { locale: detail[1] },
+      );
+      if (item.canonicalSlug !== decodeURIComponent(detail[3]))
+        return NextResponse.redirect(
+          new URL(`/${detail[1]}/${detail[2]}/${item.canonicalSlug}${search}`, request.url),
+          308,
+        );
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.statusCode === 404) {
+        const response = NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
+        response.headers.set('X-Robots-Tag', 'noindex, follow');
+        return response;
+      }
+      /* Transient upstream errors are handled by the page; do not turn outages into 404s. */
+    }
   }
-
   return NextResponse.next();
-}
-
+});
 export const config = {
-  matcher: ['/dashboard/:path*', '/login', '/register'],
+  matcher: ['/login/:path*', '/register/:path*', '/dashboard/:path*', '/vi/:path*', '/en/:path*'],
 };

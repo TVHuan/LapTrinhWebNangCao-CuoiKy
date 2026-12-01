@@ -3,22 +3,17 @@ import type { UserRole } from '@/types/auth';
 export type Permission =
   | 'dashboard:read'
   | 'users:read'
-  | 'users:create'
-  | 'users:update'
-  | 'users:delete'
+  | 'users:lock'
+  | 'candidate:write'
+  | 'recruiter:write'
+  | 'admin:moderate'
   | 'settings:read';
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
-  ADMIN: [
-    'dashboard:read',
-    'users:read',
-    'users:create',
-    'users:update',
-    'users:delete',
-    'settings:read',
-  ],
+  ADMIN: ['dashboard:read', 'users:read', 'users:lock', 'admin:moderate', 'settings:read'],
 
-  USER: ['dashboard:read'],
+  CANDIDATE: ['dashboard:read', 'settings:read', 'candidate:write'],
+  RECRUITER: ['dashboard:read', 'settings:read', 'recruiter:write'],
 };
 
 export function hasPermission(role: UserRole, permission: Permission): boolean {
