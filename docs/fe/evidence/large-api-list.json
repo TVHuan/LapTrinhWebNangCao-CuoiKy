@@ -1,0 +1,29 @@
+{
+  "environment": "Local Nest API + PostgreSQL + Next.js; 240 QA jobs created/reused through real API",
+  "checks": [
+    "240 QA jobs are published through real recruiter endpoints",
+    "All 20 API pages contain 240 unique jobs; each page has 12 items and correct totals",
+    "English search falls back to real Vietnamese-only jobs and preserves their locale",
+    "Real Next.js page 20 renders exactly 12 cards, total 240, previous-page link and correct /vi job links",
+    "Missing English job/company translations return actual HTTP 404 responses",
+    "A newly closed job returns 200/noindex with no JobPosting after authenticated cache invalidation"
+  ],
+  "frontend": {
+    "url": "http://localhost:3000/en/jobs?q=IPPERFQA&page=20",
+    "renderedCards": 12,
+    "total": 240,
+    "totalPages": 20
+  },
+  "sample": {
+    "id": "4aea96be-29f4-4169-a896-7702bf5f9cfd",
+    "slug": "ipperfqa-thuc-tap-sinh-frontend-012-w4w6u5",
+    "companySlug": "internpath-performance-qa"
+  },
+  "passed": true,
+  "cleanup": {
+    "recordsDeleted": 0,
+    "closedJobs": 240,
+    "companyApprovalRevoked": true,
+    "errors": []
+  }
+}
