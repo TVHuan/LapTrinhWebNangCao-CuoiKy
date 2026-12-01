@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "Renaming a non-PDF file to .pdf cannot bypass server content validation",
+    "PDF larger than 5 MiB is rejected with FILE_TOO_LARGE",
+    "Empty file is rejected; invalid uploads do not change the CV library",
+    "Five real Cloudinary CVs are allowed; sixth is rejected with CV_LIMIT_REACHED"
+  ],
+  "passed": true,
+  "cleanup": {
+    "softDeleted": 4,
+    "errors": [],
+    "originalLibraryRestored": true
+  }
+}
