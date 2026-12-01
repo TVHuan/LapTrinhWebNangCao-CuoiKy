@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web — Cổng tuyển dụng thực tập
 
-## Getting Started
+Frontend Next.js App Router của monorepo, tích hợp từ `BASE_NEXT`.
+Workspace giữ tên `@ltwnc/web` và dependency `@ltwnc/shared`.
 
-First, run the development server:
+## Chạy development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Chạy từ **gốc monorepo** (`Nhom1_LTWNC_CuoiKy`), dùng Node.js 24:
+
+```powershell
+npm install
+Copy-Item apps/web/.env.example apps/web/.env.local
+npm run dev:web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Web: http://localhost:3000. Backend chạy riêng tại http://localhost:4000/api/v1;
+xem [hướng dẫn backend](../api/README.md).
+`dev:web` tự build package shared trước khi chạy Next.js.
+Chỉ cài dependencies ở gốc repo và dùng `package-lock.json` tại gốc.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cấu trúc đã tích hợp
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app`: App Router, nhóm auth/dashboard, trang lỗi, loading, robots và sitemap mẫu.
+- `src/components`: component UI và thư mục layout.
+- `src/features`: form đăng nhập, schema và component dashboard mẫu.
+- `src/providers`, `src/store`: theme Context và Redux Toolkit.
+- `src/hooks`, `src/lib`, `src/types`: hook, Axios client, permissions và kiểu của base.
+- `tests`, `vitest.config.ts`: test hook, permissions, lỗi API và button.
 
-## Learn More
+## Kiểm tra
 
-To learn more about Next.js, take a look at the following resources:
+Chạy từ gốc monorepo:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build:shared
+npm run lint -w @ltwnc/web
+npm run typecheck -w @ltwnc/web
+npm run test -w @ltwnc/web
+npm run test:coverage -w @ltwnc/web
+npm run build -w @ltwnc/web
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Các lệnh `lint`, `typecheck`, `test`, `format:check` ở gốc cũng bao gồm web.
 
-## Deploy on Vercel
+## Phạm vi hiện tại
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Đây là base frontend, chưa hoàn thành chức năng của đề tài.
+Đăng nhập/refresh/logout, cookie `has_session` và proxy hiện vẫn là khung mẫu
+của base, chưa tích hợp Auth.js và cơ chế token của backend. Cookie này chỉ
+là dấu hiệu điều hướng giao diện, không xác thực người dùng hoặc phân quyền.
+Không dùng nó để bảo vệ dữ liệu.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Khi triển khai auth, cần dùng kiểu/schema từ `@ltwnc/shared`, ba vai trò
+`CANDIDATE`/`RECRUITER`/`ADMIN`, response `{ data }`, refresh token trong body
+và kiểm tra quyền tại server theo [FRONTEND-GUIDE](../../docs/FRONTEND-GUIDE.md).
+Các kiểu `USER`, `fullName` và response auth trong base hiện chưa khớp backend.
+Sitemap hiện là mẫu tĩnh; các trang tuyển dụng, công ty, SEO và nghiệp vụ
+cần triển khai theo yêu cầu đề tài và hướng dẫn trên.

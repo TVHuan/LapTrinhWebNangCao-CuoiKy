@@ -48,38 +48,42 @@ npm run dev:web                  # frontend: http://localhost:3000
 
 `dev:web` tự build `packages/shared` trước. Sửa code trong `packages/shared` thì chạy lại `npm run build:shared`.
 
+Frontend đã tích hợp base từ `BASE_NEXT` vào `apps/web`. Trước lần chạy đầu,
+copy `apps/web/.env.example` thành `apps/web/.env.local`. Cấu trúc base, lệnh test
+và những phần auth cần nối backend được ghi trong [apps/web/README.md](apps/web/README.md).
+
 ## Cổng dev
 
-| Thành phần | Địa chỉ |
-| --- | --- |
-| Frontend (Next.js) | http://localhost:3000 |
-| API | http://localhost:4000/api/v1 |
-| Swagger UI | http://localhost:4000/api/docs (file: [apps/api/openapi.json](apps/api/openapi.json)) |
-| Mailpit: xem email đã gửi | http://localhost:8025 |
-| PostgreSQL (Docker) | `localhost:5435`, user/mật khẩu/database `ltwnc` |
+| Thành phần                | Địa chỉ                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| Frontend (Next.js)        | http://localhost:3000                                                                 |
+| API                       | http://localhost:4000/api/v1                                                          |
+| Swagger UI                | http://localhost:4000/api/docs (file: [apps/api/openapi.json](apps/api/openapi.json)) |
+| Mailpit: xem email đã gửi | http://localhost:8025                                                                 |
+| PostgreSQL (Docker)       | `localhost:5435`, user/mật khẩu/database `ltwnc`                                      |
 
 ## Tài khoản demo
 
 Có sau `make setup` (hoặc `make seed` + `make seed-demo`). Mật khẩu chung **`Demo@2026`**.
 
-| Vai trò | Email | Dùng để |
-| --- | --- | --- |
-| Admin | `admin@demo.vn` | Duyệt công ty, ẩn tin, khóa user, thống kê |
-| Nhà tuyển dụng | `recruiter@demo.vn` | Công ty đã duyệt, nhiều tin; một tin có 255 đơn |
-| Nhà tuyển dụng | `recruiter.pending@demo.vn` | Công ty đang chờ duyệt |
-| Ứng viên | `candidate@demo.vn` | Hồ sơ đủ, 2 CV, đơn ở nhiều trạng thái, thông báo, tin đã lưu |
-| Ứng viên | `candidate.new@demo.vn` | Hồ sơ trống: nộp đơn ra lỗi `PROFILE_INCOMPLETE` |
+| Vai trò        | Email                       | Dùng để                                                       |
+| -------------- | --------------------------- | ------------------------------------------------------------- |
+| Admin          | `admin@demo.vn`             | Duyệt công ty, ẩn tin, khóa user, thống kê                    |
+| Nhà tuyển dụng | `recruiter@demo.vn`         | Công ty đã duyệt, nhiều tin; một tin có 255 đơn               |
+| Nhà tuyển dụng | `recruiter.pending@demo.vn` | Công ty đang chờ duyệt                                        |
+| Ứng viên       | `candidate@demo.vn`         | Hồ sơ đủ, 2 CV, đơn ở nhiều trạng thái, thông báo, tin đã lưu |
+| Ứng viên       | `candidate.new@demo.vn`     | Hồ sơ trống: nộp đơn ra lỗi `PROFILE_INCOMPLETE`              |
 
 Dữ liệu demo tạo lại được bằng `make seed-demo`; dữ liệu tự tạo bằng email khác `@demo.vn` giữ nguyên.
 
 ## Lệnh ở gốc repo
 
-| Lệnh | Việc làm |
-| --- | --- |
-| `npm run dev:api` / `npm run dev:web` | Chạy backend / frontend ở chế độ dev |
-| `npm run build:shared` | Build `packages/shared` (cần trước khi api hay web dùng bản mới) |
-| `npm run lint` / `npm run typecheck` / `npm run test` | Chạy cho mọi workspace |
-| `npm run check` | format + lint + typecheck + test cho mọi workspace; chạy trước khi push |
+| Lệnh                                                  | Việc làm                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev:api` / `npm run dev:web`                 | Chạy backend / frontend ở chế độ dev                                    |
+| `npm run build:shared`                                | Build `packages/shared` (cần trước khi api hay web dùng bản mới)        |
+| `npm run lint` / `npm run typecheck` / `npm run test` | Chạy cho mọi workspace                                                  |
+| `npm run check`                                       | format + lint + typecheck + test cho mọi workspace; chạy trước khi push |
 
 Lệnh riêng của backend (migration, seed, test e2e, reset DB...): [apps/api/README.md](apps/api/README.md).
 
