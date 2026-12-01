@@ -1,11 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import authReducer from './slices/auth-slice';
+import profileDraft from './slices/profile-draft-slice';
 
 export const makeStore = () => {
   return configureStore({
     reducer: {
-      auth: authReducer,
+      profileDraft,
     },
     devTools: process.env.NODE_ENV !== 'production',
   });
