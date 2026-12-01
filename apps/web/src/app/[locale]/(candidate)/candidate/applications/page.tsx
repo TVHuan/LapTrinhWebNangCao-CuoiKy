@@ -1,0 +1,100 @@
+import Link from 'next/link';
+import {
+  ApplicationStatus,
+  myApplicationsQuerySchema,
+  type CandidateApplicationListItem,
+} from '@ltwnc/shared';
+import { requireUser } from '@/lib/auth/require-user';
+import { apiPage } from '@/lib/api/server';
+import { EmptyState, Pagination } from '@/features/public/components';
+import { cleanQuery, first, queryString, type SearchQuery } from '@/features/public/query';
+import { dictionary, statusLabel } from '@/i18n/config';
+import type { Locale } from '@/lib/routes';
+export default async function Applications({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<SearchQuery>;
+}) {
+  const { locale } = await params,
+    q = cleanQuery(await searchParams),
+    { token } = await requireUser(['CANDIDATE'], locale),
+    t = dictionary(locale);
+  const parsed = myApplicationsQuerySchema.safeParse(q);
+  const data = await apiPage<CandidateApplicationListItem>(
+    `/me/applications?${parsed.success ? queryString(q, ['page', 'status']) : ''}&limit=12`,
+    { token, locale },
+  );
+  return (
+    <>
+      <h1>{t.applications}</h1>
+      <p>
+        {locale === 'vi'
+          ? 'Theo dõi từng bước trong hành trình ứng tuyển.'
+          : 'Follow every step of your application journey.'}
+      </p>
+      <form action={`/${locale}/candidate/applications`} className="flex items-end gap-4 mb-6">
+        <label className="field mb-0">
+          {t.status}
+          <select name="status" defaultValue={first(q.status) ?? ''}>
+            <option value="">{t.all}</option>
+            {Object.values(ApplicationStatus).map((s) => (
+              <option value={s} key={s}>
+                {statusLabel(s, locale)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="btn btn-primary">{t.filter}</button>
+      </form>
+      {data.data.length ? (
+        data.data.map((a) => (
+          <Link className="row-card" key={a.id} href={`/${locale}/candidate/applications/${a.id}`}>
+            <div>
+              <h3>{a.job.title}</h3>
+              <p>
+                {a.job.company.name} ·{' '}
+                {new Date(a.submittedAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB')}
+              </p>
+            </div>
+            <span className="status-pill">{statusLabel(a.status, locale)}</span>
+          </Link>
+        ))
+      ) : (
+        <EmptyState
+          locale={locale}
+          message={
+            first(q.status)
+              ? locale === 'vi'
+                ? 'Không có đơn ở trạng thái này'
+                : 'No applications with this status'
+              : locale === 'vi'
+                ? 'Chưa có đơn ứng tuyển'
+                : 'No applications yet'
+          }
+          hint={
+            first(q.status)
+              ? locale === 'vi'
+                ? 'Chọn tất cả trạng thái để xem những đơn khác.'
+                : 'Choose all statuses to see your other applications.'
+              : locale === 'vi'
+                ? 'Đơn đã gửi sẽ xuất hiện tại đây cùng trạng thái và phản hồi từ nhà tuyển dụng.'
+                : 'Your submitted applications will appear here with their status and employer responses.'
+          }
+        />
+      )}
+      <Pagination
+        meta={data.meta}
+        base={`/${locale}/candidate/applications`}
+        query={q}
+        locale={locale}
+      />
+    </>
+  );
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return { title: dictionary(locale).applications };
+}
