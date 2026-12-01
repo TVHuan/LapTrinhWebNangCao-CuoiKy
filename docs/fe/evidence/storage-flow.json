@@ -1,0 +1,24 @@
+{
+  "environment": "Real local Nest/PostgreSQL/Cloudinary",
+  "checks": [
+    "Three required profile steps allow applying without projects",
+    "Two real private PDFs upload to Cloudinary; first is default",
+    "Default CV can be changed; fresh signed download returns exact PDF bytes",
+    "Other candidate, admin and recruiter without application cannot download the private CV",
+    "Application with real stored CV succeeds; duplicate application is rejected",
+    "Recruiter sees the original profile snapshot and can download the attached CV",
+    "Candidate timeline shows recruiter status note but never internal notes",
+    "Soft-deleted CV leaves the library, falls back to remaining default and remains downloadable for its application",
+    "Candidate withdraws and cannot reapply to the same vacancy",
+    "Real avatar image uploads and updates account data",
+    "Auth.js exposes the configured Google provider (consent still requires browser verification)"
+  ],
+  "passed": true,
+  "fixture": {
+    "email": "candidate.storage.1796142448700@example.test",
+    "jobId": "d6ff302e-1048-4d94-8a14-b492250b5358",
+    "jobSlug": "thuc-tap-sinh-typescript-cpou6o",
+    "pdfPath": "C:\\Users\\Admin\\AppData\\Local\\Temp\\internpath-qa-cv.pdf",
+    "applicationId": "99deb0e0-5acc-44b4-9325-bc6965316374"
+  }
+}
