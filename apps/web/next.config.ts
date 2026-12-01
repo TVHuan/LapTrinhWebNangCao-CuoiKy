@@ -1,9 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // A 5 MB PDF plus multipart headers must fit through Server Actions.
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   turbopack: {
     rules: {
       '*.css': {
