@@ -1,0 +1,269 @@
+{
+  "scope": "Huấn local acceptance; no production or full cross-module certification",
+  "tasks": [
+    {
+      "task": "H01",
+      "criteria": [
+        {
+          "text": "Chuẩn hóa shared types/schema, role và response; tách helper server/client, xử lý lỗi và FormData/204.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Cài dependencies cần thiết một lần tại gốc monorepo; cập nhật lockfile và env mẫu, không ghi secret.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Tạo route locale/group, loader i18n, root provider, helper link và ma trận RBAC.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Đăng ký namespace của cả hai; dựng landing placeholder không chứa dữ liệu nghiệp vụ giả.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Ghi hợp đồng helper vào `docs/fe/auth-api.md`, bàn giao cho Tuấn bằng PR nhỏ.",
+          "locallyVerified": false
+        }
+      ],
+      "notes": "Hợp đồng đã ghi, PR bàn giao/review chưa thực hiện."
+    },
+    {
+      "task": "H02",
+      "criteria": [
+        {
+          "text": "Credentials và Google; login, đăng ký ứng viên/recruiter; giữ điểm đến hợp lệ sau login.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Kiểu Session/JWT có role; refresh sớm theo tài liệu; xử lý hết phiên/tài khoản khóa/429.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Logout đúng body, logout-all, thay cookie mẫu; loại bỏ auth slice mẫu hoặc chuyển thành state UI không giữ token.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Hướng dẫn cấu hình Google/env và cung cấp tài khoản demo để Tuấn test từng role.",
+          "locallyVerified": true
+        }
+      ],
+      "notes": "Credentials and real Google consent/callback verified; candidate protected routes and reload persistence observed. Google first-password flow is tracked under H09."
+    },
+    {
+      "task": "H03",
+      "criteria": [
+        {
+          "text": "Header/footer, menu mobile, đổi locale, CTA cho hai đối tượng.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Trang chủ SSG: tìm việc, kỹ năng, việc mới, công ty từ dữ liệu thật; không dựng số thống kê không có nguồn.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Hợp tác Tuấn để dùng UI primitives; tích hợp Bell khi T08 hoàn thành.",
+          "locallyVerified": false
+        }
+      ],
+      "notes": "UI primitives và NotificationBell của Tuấn chưa bàn giao."
+    },
+    {
+      "task": "H04",
+      "criteria": [
+        {
+          "text": "SSR tìm kiếm; filter từ khóa/kỹ năng/địa điểm/hình thức/có lương, sort, phân trang và URL đồng bộ.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Trang chi tiết ISR; nội dung HTML an toàn từ backend, công ty, lương, kỹ năng, hạn nộp; sticky CTA trên mobile.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Cá nhân hóa `isSaved`, `hasApplied`, điểm khớp tách khỏi cache public; dùng nút theo role và điều kiện tin.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Kết nối lưu tin và luồng ứng tuyển H08; login xong quay lại đúng tin.",
+          "locallyVerified": true
+        }
+      ],
+      "notes": "Save/unsave and apply/return flow verified locally, including real stored CV."
+    },
+    {
+      "task": "H05",
+      "criteria": [
+        {
+          "text": "Tìm/lọc công ty theo API; card công ty; detail có giới thiệu, logo, website và tin đang tuyển.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Pagination tin công ty, URL đúng locale, canonical/alternates, 404 khi không có bản ngôn ngữ.",
+          "locallyVerified": true
+        }
+      ],
+      "notes": "Các tiêu chí local đã kiểm."
+    },
+    {
+      "task": "H06",
+      "criteria": [
+        {
+          "text": "Form BASIC/EDUCATION/SKILLS/PROJECTS với shared schema, repeatable fields và progress.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Lưu nháp qua bước/reload bằng Redux và storage phù hợp; phân biệt nháp local với đã lưu server.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Mỗi PUT gửi đủ bước; học vấn ít nhất một, kỹ năng có mức 1–5, dự án tùy chọn; xử lý tháng/ngày đúng format.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Điều hướng đến bước thiếu từ lỗi `PROFILE_INCOMPLETE` và quay về luồng ứng tuyển.",
+          "locallyVerified": true
+        }
+      ],
+      "notes": "Đã kiểm API thật và unit/component; return-to khi thiếu bước có async mock."
+    },
+    {
+      "task": "H07",
+      "criteria": [
+        {
+          "text": "Upload PDF ≤ 5 MB, tối đa 5 CV, đặt mặc định/xóa/tải; feedback upload và lỗi Cloudinary.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Tin đã lưu có bỏ lưu, pagination, phân biệt còn tuyển/ngừng tuyển.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Gợi ý việc hiển thị điểm và kỹ năng khớp; hồ sơ chưa có kỹ năng có CTA bổ sung.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Dashboard ứng viên ưu tiên việc cần làm và đơn gần đây; chỉ tính thống kê theo dữ liệu API có thật, không lấy độ dài trang đầu làm tổng số đơn mọi trạng thái.",
+          "locallyVerified": true
+        }
+      ],
+      "notes": "Cloudinary real upload, default, fresh signed download, ownership and soft deletion verified through API; browser upload succeeds."
+    },
+    {
+      "task": "H08",
+      "criteria": [
+        {
+          "text": "Form chọn CV mặc định, thư giới thiệu, xác nhận và chống double submit.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Danh sách đơn lọc trạng thái/phân trang; chi tiết timeline và lời nhắn.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Rút đơn có xác nhận không được nộp lại cùng tin; xử lý duplicate/closed/profile incomplete/conflict.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Giữ đường dẫn chi tiết đơn theo mục 4 để Tuấn dùng trong notification.",
+          "locallyVerified": true
+        }
+      ],
+      "notes": "Real API application/snapshot/status/privacy/withdraw/reapply rejection plus browser confirmation/detail/timeline/withdraw verified. Recruiter UI is still outside this acceptance."
+    },
+    {
+      "task": "H09",
+      "criteria": [
+        {
+          "text": "Đổi tên, avatar, preferredLocale, mật khẩu và đăng xuất mọi thiết bị.",
+          "locallyVerified": false
+        },
+        {
+          "text": "Đổi mật khẩu cập nhật cặp token/session; xử lý tài khoản Google đặt mật khẩu lần đầu.",
+          "locallyVerified": false
+        },
+        {
+          "text": "Cập nhật tên/avatar mới trong các layout; mọi role dùng chung route account.",
+          "locallyVerified": false
+        }
+      ],
+      "notes": "Name/locale/header verified in browser; real avatar API verified. Real password/session and Google first password remain unverified."
+    },
+    {
+      "task": "H10",
+      "criteria": [
+        {
+          "text": "Metadata, canonical, redirect slug chuẩn 308, hreflang/x-default theo bản dịch có thật.",
+          "locallyVerified": true
+        },
+        {
+          "text": "JSON-LD JobPosting với helper shared, kiểm Rich Results Test; Open Graph image.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Sitemap động từ API, robots, noindex cho nội dung hết hạn và khu riêng.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Cache tag, webhook revalidate có secret và validate payload; có thời hạn cache phù hợp khi webhook lỗi.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Bảng chiến lược render từng loại trang, lý do chọn và bằng chứng build/Lighthouse.",
+          "locallyVerified": false
+        }
+      ],
+      "notes": "Rich Results Code test detects one valid JobPosting and three optional address warnings; Lighthouse and production URL verification remain unverified."
+    },
+    {
+      "task": "H11",
+      "criteria": [
+        {
+          "text": "Test auth/API error, async có mock API, profile draft/validate, upload, nộp/rút đơn, filter/SEO helper.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Giữ hai hook generic và viết lý do sử dụng; không viết test chỉ để tăng số lượng.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Mở rộng coverage tới logic feature thật, không chỉ helper base.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Cùng Tuấn kiểm luồng xuyên suốt ở mục 11, ghi bằng chứng trong tài liệu của mình.",
+          "locallyVerified": false
+        }
+      ],
+      "notes": "Còn tích hợp module của Tuấn."
+    },
+    {
+      "task": "H12",
+      "criteria": [
+        {
+          "text": "README cách chạy Web, env mẫu, hướng dẫn cấu hình Auth.js/Google/revalidate/SSE.",
+          "locallyVerified": true
+        },
+        {
+          "text": "Triển khai frontend, cấu hình domain/backend URL, phối hợp người phụ trách backend cho CORS và webhook.",
+          "locallyVerified": false
+        },
+        {
+          "text": "Tổng hợp báo cáo kỹ thuật từ tài liệu hai người, link deploy, ảnh Lighthouse trước/sau và ma trận quyền.",
+          "locallyVerified": false
+        }
+      ],
+      "notes": "User yêu cầu test local trước; deploy, PR/review và báo cáo tích hợp chưa thực hiện."
+    }
+  ],
+  "evidence": [
+    "checks.json",
+    "local-smoke.json",
+    "pages-smoke.json",
+    "browser-local.json",
+    "large-api-list.json",
+    "list-profiler.json",
+    "storage-flow.json",
+    "cv-limits.json",
+    "google-oauth.json",
+    "rich-results.json"
+  ]
+}
