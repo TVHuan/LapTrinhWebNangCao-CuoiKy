@@ -1,0 +1,18 @@
+{
+  "all": "Tất cả",
+  "empty": "Chưa có kết quả phù hợp",
+  "emptyHint": "Thử thay đổi bộ lọc hoặc quay lại sau để khám phá cơ hội mới.",
+  "back": "Quay lại",
+  "next": "Tiếp theo",
+  "previous": "Trước",
+  "home": "Trang chủ",
+  "save": "Lưu thay đổi",
+  "pending": "Đang xử lý…",
+  "success": "Đã lưu thành công",
+  "status": "Trạng thái",
+  "error": "Không thể tải dữ liệu",
+  "retry": "Thử lại",
+  "confirm": "Xác nhận",
+  "cancel": "Hủy",
+  "optional": "Không bắt buộc"
+}

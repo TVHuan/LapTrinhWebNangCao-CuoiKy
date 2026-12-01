@@ -1,0 +1,21 @@
+{
+  "jobs": "Find internships",
+  "companies": "Explore companies",
+  "search": "Find opportunities",
+  "keyword": "Job title, company or skill",
+  "filter": "Apply filters",
+  "reset": "Clear filters",
+  "salary": "Negotiable",
+  "location": "Location",
+  "skills": "Skills",
+  "company": "Company",
+  "deadline": "Application deadline",
+  "details": "View details",
+  "paid": "Paid internship",
+  "workMode": "Work mode",
+  "newest": "Newest",
+  "relevance": "Relevance",
+  "closeDeadline": "Closing soon",
+  "active": "Accepting applications",
+  "closed": "Closed"
+}
