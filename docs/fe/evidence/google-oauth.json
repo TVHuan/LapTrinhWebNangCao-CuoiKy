@@ -1,0 +1,13 @@
+{
+  "environment": "Local Next.js/Auth.js and Nest backend with matching Google client configuration",
+  "method": "User completed personal Google authentication/consent in the handed-over browser; assistant inspected the returned application and reloaded it",
+  "checks": [
+    "Google sign-in returns to /vi/candidate with the signed-in account shown in the header",
+    "Reload of the protected candidate overview preserves the authenticated session",
+    "Protected candidate profile route opens and shows its own profile instead of QA account data",
+    "Navigation from profile back to the candidate overview remains authenticated"
+  ],
+  "passed": true,
+  "privacy": "No account name, email, Google tokens, cookies, client secrets or OAuth callback codes retained in this report",
+  "notVerified": ["Google-only account setting its first password", "Production domain callback"]
+}
