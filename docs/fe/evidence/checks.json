@@ -1,0 +1,122 @@
+{
+  "environment": "Windows, Node.js 24, local Nest/PostgreSQL",
+  "checks": [
+    {
+      "command": "npm run build:shared",
+      "exitCode": 0,
+      "passed": true
+    },
+    {
+      "command": "npm run format:check -w @ltwnc/web",
+      "exitCode": 0,
+      "passed": true
+    },
+    {
+      "command": "npm run lint -w @ltwnc/web",
+      "exitCode": 0,
+      "passed": true
+    },
+    {
+      "command": "npm run typecheck -w @ltwnc/web",
+      "exitCode": 0,
+      "passed": true
+    },
+    {
+      "command": "npm run test:coverage -w @ltwnc/web",
+      "exitCode": 0,
+      "passed": true,
+      "testsPassed": 163,
+      "statementsPercent": 82.32,
+      "branchesPercent": 68.81,
+      "functionsPercent": 70.49,
+      "linesPercent": 82.49,
+      "testsSkipped": 1,
+      "filesPassed": 25
+    },
+    {
+      "command": "npm run build -w @ltwnc/web",
+      "exitCode": 0,
+      "passed": true
+    }
+  ],
+  "backendUnitTests": {
+    "suites": 41,
+    "passed": 287,
+    "command": "npm run test -w @ltwnc/api -- --runInBand"
+  },
+  "limitations": [
+    "Tuấn backoffice/NotificationBell pending",
+    "Lighthouse pending; Rich Results Code test, Profiler and 240 real API records verified",
+    "Production deployment deferred by user; local verification requested"
+  ],
+  "coverageScope": "Expanded actual auth/account/profile/job action components and feature logic; not directly comparable to earlier helper-only coverage",
+  "profiler": {
+    "command": "npm run test:performance -w @ltwnc/web",
+    "testsPassed": 3,
+    "evidence": "list-profiler.json",
+    "limitation": "Controlled React Profiler in jsdom; not Lighthouse or historical production before/after"
+  },
+  "realLargeList": {
+    "jobs": 240,
+    "pages": 20,
+    "passed": true,
+    "evidence": "large-api-list.json",
+    "cleanup": "All 240 QA jobs closed, dedicated company approval revoked; no records deleted"
+  },
+  "profileAccessibilityRegression": {
+    "tests": "tests/candidate/profile-editor.test.tsx",
+    "passed": 8,
+    "verified": [
+      "Invalid field receives focus only after pending fieldset is enabled",
+      "Location select and project description expose associated error descriptions",
+      "Nested technology errors map to the comma-separated technology field",
+      "Draft content persists after rejected save"
+    ]
+  },
+  "candidateFormRegression": {
+    "tests": "tests/candidate/upload-form.test.tsx",
+    "passed": 5,
+    "verified": [
+      "Rejected application retains the non-default selected CV and cover letter",
+      "Pending upload disables fields",
+      "Failed upload retains selected file for retry",
+      "Successful upload allows native form reset",
+      "Server error receives focus after pending completes"
+    ],
+    "method": "React component tests with mocked Server Action; real storage and application flow additionally verified separately"
+  },
+  "overviewRegression": {
+    "tests": "tests/candidate/overview.test.tsx",
+    "passed": 3,
+    "verified": [
+      "Missing required step takes precedence over CV upload",
+      "Complete profile without CV links to upload",
+      "Complete profile with CV and no applications links to recommendations without requiring optional projects"
+    ]
+  },
+  "realStorageFlow": {
+    "passed": true,
+    "checks": 11,
+    "evidence": "storage-flow.json",
+    "browserEvidence": "browser-local.json"
+  },
+  "realCvLimits": {
+    "passed": true,
+    "evidence": "cv-limits.json",
+    "checks": 4,
+    "cleanup": "Only CVs created by this run were soft-deleted; original library and default restored"
+  },
+  "googleOAuth": {
+    "passed": true,
+    "evidence": "google-oauth.json",
+    "scope": "Real local consent/callback and reload persistence; not production or Google first-password flow"
+  },
+  "richResults": {
+    "passed": true,
+    "validItems": 1,
+    "criticalErrors": 0,
+    "optionalAddressWarnings": 3,
+    "evidence": "rich-results.json",
+    "scope": "Extracted real local JSON-LD in Code mode, not production URL crawl"
+  }
+}

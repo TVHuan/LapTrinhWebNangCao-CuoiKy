@@ -171,24 +171,44 @@ Khu riêng phải kiểm session/role ở server layout và kiểm lại tại S
 
 ## 6. Task của Huấn
 
+### Cập nhật triển khai và nghiệm thu local
+
+Mã phần Huấn đã được triển khai trong `apps/web`, với trạng thái chi tiết và giới hạn ở [release](docs/fe/release.md). Không sửa mã backend/shared. Theo yêu cầu người dùng, đã chạy backend + frontend local, tạo database mới qua migration/seed có sẵn và kiểm các API thật; chưa deploy.
+
+| Task    | Trạng thái bằng chứng                                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| H01     | Helper, shared roles/schema, locale/provider, namespace, hợp đồng API; có test transport/RBAC và build                     |
+| H02     | Credentials chạy trên browser + API thật; refresh/logout qua API; Google consent/callback thật và reload giữ phiên đã kiểm |
+| H03     | Public layout/home từ dữ liệu API, desktop/mobile; Bell chờ T08                                                            |
+| H04–H05 | Search/detail/company/pagination; HTTP smoke canonical 308, hreflang/JSON-LD và locale 404                                 |
+| H06     | Redux draft 4 bước, storage theo tài khoản, shared validation; browser save/reload và test tương tác                       |
+| H07     | Saved/recommended/overview qua API thật; CV upload/default/download/delete và quyền tải đã kiểm với Cloudinary thật        |
+| H08     | Apply/withdraw/timeline qua API + browser với CV thật; recruiter UI vẫn chờ T05                                            |
+| H09     | Account actions/session update có test; avatar API thật đạt; Google/mật khẩu còn cần nghiệm thu                            |
+| H10     | Metadata/JSON-LD/sitemap/webhook/OG; HTTP smoke + 240 tin API thật/Profiler; Rich Results đạt (code); Lighthouse còn chờ   |
+| H11     | Unit/component/async coverage đã mở rộng; kiểm tích hợp đầy đủ với Tuấn còn chờ module tương ứng                           |
+| H12     | README/env mẫu và 5 tài liệu kỹ thuật; deploy được để lại sau phiên kiểm thử local theo yêu cầu người dùng                 |
+
+Bổ sung quyền sở hữu: `apps/web/scripts/**` và `docs/fe/evidence/**` thuộc Huấn, phục vụ kiểm thử/tài liệu. Checkbox đã đánh dấu phản ánh tiêu chí được kiểm local bằng API/browser hoặc test phù hợp; các dòng gộp còn phụ thuộc bên ngoài vẫn để trống dù đã viết mã. Ma trận chi tiết ở `docs/fe/evidence/acceptance-audit.json`. Đặc biệt không đánh dấu upload/Google/deploy/Bell khi chưa có bằng chứng thật.
+
 Quy ước độ lớn: S = nhỏ, M = vừa, L = lớn; chỉ để chia nhỏ PR, không phải số ngày cam kết.
 
 ### H01 — Nền tảng, route và hợp đồng tích hợp [L]
 
-- [ ] Chuẩn hóa shared types/schema, role và response; tách helper server/client, xử lý lỗi và FormData/204.
-- [ ] Cài dependencies cần thiết một lần tại gốc monorepo; cập nhật lockfile và env mẫu, không ghi secret.
-- [ ] Tạo route locale/group, loader i18n, root provider, helper link và ma trận RBAC.
-- [ ] Đăng ký namespace của cả hai; dựng landing placeholder không chứa dữ liệu nghiệp vụ giả.
+- [x] Chuẩn hóa shared types/schema, role và response; tách helper server/client, xử lý lỗi và FormData/204.
+- [x] Cài dependencies cần thiết một lần tại gốc monorepo; cập nhật lockfile và env mẫu, không ghi secret.
+- [x] Tạo route locale/group, loader i18n, root provider, helper link và ma trận RBAC.
+- [x] Đăng ký namespace của cả hai; dựng landing placeholder không chứa dữ liệu nghiệp vụ giả.
 - [ ] Ghi hợp đồng helper vào `docs/fe/auth-api.md`, bàn giao cho Tuấn bằng PR nhỏ.
 
 **Nghiệm thu:** có ví dụ public GET, protected GET, POST form, upload và 204; gọi sai role bị chặn server; không import module chứa token vào client.
 
 ### H02 — Auth.js và đăng nhập/đăng ký [L]
 
-- [ ] Credentials và Google; login, đăng ký ứng viên/recruiter; giữ điểm đến hợp lệ sau login.
-- [ ] Kiểu Session/JWT có role; refresh sớm theo tài liệu; xử lý hết phiên/tài khoản khóa/429.
-- [ ] Logout đúng body, logout-all, thay cookie mẫu; loại bỏ auth slice mẫu hoặc chuyển thành state UI không giữ token.
-- [ ] Hướng dẫn cấu hình Google/env và cung cấp tài khoản demo để Tuấn test từng role.
+- [x] Credentials và Google; login, đăng ký ứng viên/recruiter; giữ điểm đến hợp lệ sau login.
+- [x] Kiểu Session/JWT có role; refresh sớm theo tài liệu; xử lý hết phiên/tài khoản khóa/429.
+- [x] Logout đúng body, logout-all, thay cookie mẫu; loại bỏ auth slice mẫu hoặc chuyển thành state UI không giữ token.
+- [x] Hướng dẫn cấu hình Google/env và cung cấp tài khoản demo để Tuấn test từng role.
 
 **API:** toàn bộ `/auth/register/*`, `/auth/login`, `/auth/oauth/google`, `/auth/refresh`, `/auth/logout`, `/auth/logout-all`, `/auth/me`.
 
@@ -196,18 +216,18 @@ Quy ước độ lớn: S = nhỏ, M = vừa, L = lớn; chỉ để chia nhỏ 
 
 ### H03 — Layout công khai và trang chủ [M]
 
-- [ ] Header/footer, menu mobile, đổi locale, CTA cho hai đối tượng.
-- [ ] Trang chủ SSG: tìm việc, kỹ năng, việc mới, công ty từ dữ liệu thật; không dựng số thống kê không có nguồn.
+- [x] Header/footer, menu mobile, đổi locale, CTA cho hai đối tượng.
+- [x] Trang chủ SSG: tìm việc, kỹ năng, việc mới, công ty từ dữ liệu thật; không dựng số thống kê không có nguồn.
 - [ ] Hợp tác Tuấn để dùng UI primitives; tích hợp Bell khi T08 hoàn thành.
 
 **Nghiệm thu:** mobile dùng được; nội dung SSG không bị kéo sang render riêng theo session bởi auth/Bell ở root; trạng thái loading/empty/error rõ.
 
 ### H04 — Tìm việc và chi tiết việc [L]
 
-- [ ] SSR tìm kiếm; filter từ khóa/kỹ năng/địa điểm/hình thức/có lương, sort, phân trang và URL đồng bộ.
-- [ ] Trang chi tiết ISR; nội dung HTML an toàn từ backend, công ty, lương, kỹ năng, hạn nộp; sticky CTA trên mobile.
-- [ ] Cá nhân hóa `isSaved`, `hasApplied`, điểm khớp tách khỏi cache public; dùng nút theo role và điều kiện tin.
-- [ ] Kết nối lưu tin và luồng ứng tuyển H08; login xong quay lại đúng tin.
+- [x] SSR tìm kiếm; filter từ khóa/kỹ năng/địa điểm/hình thức/có lương, sort, phân trang và URL đồng bộ.
+- [x] Trang chi tiết ISR; nội dung HTML an toàn từ backend, công ty, lương, kỹ năng, hạn nộp; sticky CTA trên mobile.
+- [x] Cá nhân hóa `isSaved`, `hasApplied`, điểm khớp tách khỏi cache public; dùng nút theo role và điều kiện tin.
+- [x] Kết nối lưu tin và luồng ứng tuyển H08; login xong quay lại đúng tin.
 
 **API:** `GET /jobs`, `GET /jobs/:slug`, danh mục meta, API lưu tin và nộp đơn.
 
@@ -215,17 +235,17 @@ Quy ước độ lớn: S = nhỏ, M = vừa, L = lớn; chỉ để chia nhỏ 
 
 ### H05 — Danh sách và trang công ty công khai [M]
 
-- [ ] Tìm/lọc công ty theo API; card công ty; detail có giới thiệu, logo, website và tin đang tuyển.
-- [ ] Pagination tin công ty, URL đúng locale, canonical/alternates, 404 khi không có bản ngôn ngữ.
+- [x] Tìm/lọc công ty theo API; card công ty; detail có giới thiệu, logo, website và tin đang tuyển.
+- [x] Pagination tin công ty, URL đúng locale, canonical/alternates, 404 khi không có bản ngôn ngữ.
 
 **API:** `GET /companies`, `GET /companies/:slug`, `GET /companies/:slug/jobs`.
 
 ### H06 — Hồ sơ ứng viên nhiều bước [L]
 
-- [ ] Form BASIC/EDUCATION/SKILLS/PROJECTS với shared schema, repeatable fields và progress.
-- [ ] Lưu nháp qua bước/reload bằng Redux và storage phù hợp; phân biệt nháp local với đã lưu server.
-- [ ] Mỗi PUT gửi đủ bước; học vấn ít nhất một, kỹ năng có mức 1–5, dự án tùy chọn; xử lý tháng/ngày đúng format.
-- [ ] Điều hướng đến bước thiếu từ lỗi `PROFILE_INCOMPLETE` và quay về luồng ứng tuyển.
+- [x] Form BASIC/EDUCATION/SKILLS/PROJECTS với shared schema, repeatable fields và progress.
+- [x] Lưu nháp qua bước/reload bằng Redux và storage phù hợp; phân biệt nháp local với đã lưu server.
+- [x] Mỗi PUT gửi đủ bước; học vấn ít nhất một, kỹ năng có mức 1–5, dự án tùy chọn; xử lý tháng/ngày đúng format.
+- [x] Điều hướng đến bước thiếu từ lỗi `PROFILE_INCOMPLETE` và quay về luồng ứng tuyển.
 
 **API:** `GET /me/profile`, bốn `PUT /me/profile/*`, danh mục meta.
 
@@ -233,10 +253,10 @@ Quy ước độ lớn: S = nhỏ, M = vừa, L = lớn; chỉ để chia nhỏ 
 
 ### H07 — CV, tin đã lưu, việc phù hợp và tổng quan ứng viên [M]
 
-- [ ] Upload PDF ≤ 5 MB, tối đa 5 CV, đặt mặc định/xóa/tải; feedback upload và lỗi Cloudinary.
-- [ ] Tin đã lưu có bỏ lưu, pagination, phân biệt còn tuyển/ngừng tuyển.
-- [ ] Gợi ý việc hiển thị điểm và kỹ năng khớp; hồ sơ chưa có kỹ năng có CTA bổ sung.
-- [ ] Dashboard ứng viên ưu tiên việc cần làm và đơn gần đây; chỉ tính thống kê theo dữ liệu API có thật, không lấy độ dài trang đầu làm tổng số đơn mọi trạng thái.
+- [x] Upload PDF ≤ 5 MB, tối đa 5 CV, đặt mặc định/xóa/tải; feedback upload và lỗi Cloudinary.
+- [x] Tin đã lưu có bỏ lưu, pagination, phân biệt còn tuyển/ngừng tuyển.
+- [x] Gợi ý việc hiển thị điểm và kỹ năng khớp; hồ sơ chưa có kỹ năng có CTA bổ sung.
+- [x] Dashboard ứng viên ưu tiên việc cần làm và đơn gần đây; chỉ tính thống kê theo dữ liệu API có thật, không lấy độ dài trang đầu làm tổng số đơn mọi trạng thái.
 
 **API:** `/me/cvs`, `/me/cvs/:id/default`, `/me/cvs/:id`, `/files/cvs/:id`, `/me/saved-jobs`, `/me/recommended-jobs`, `/me/profile`, `/me/applications`.
 
@@ -244,10 +264,10 @@ Quy ước độ lớn: S = nhỏ, M = vừa, L = lớn; chỉ để chia nhỏ 
 
 ### H08 — Ứng tuyển và theo dõi đơn [L]
 
-- [ ] Form chọn CV mặc định, thư giới thiệu, xác nhận và chống double submit.
-- [ ] Danh sách đơn lọc trạng thái/phân trang; chi tiết timeline và lời nhắn.
-- [ ] Rút đơn có xác nhận không được nộp lại cùng tin; xử lý duplicate/closed/profile incomplete/conflict.
-- [ ] Giữ đường dẫn chi tiết đơn theo mục 4 để Tuấn dùng trong notification.
+- [x] Form chọn CV mặc định, thư giới thiệu, xác nhận và chống double submit.
+- [x] Danh sách đơn lọc trạng thái/phân trang; chi tiết timeline và lời nhắn.
+- [x] Rút đơn có xác nhận không được nộp lại cùng tin; xử lý duplicate/closed/profile incomplete/conflict.
+- [x] Giữ đường dẫn chi tiết đơn theo mục 4 để Tuấn dùng trong notification.
 
 **API:** `POST /jobs/:jobId/applications`, `GET /me/applications`, `GET /me/applications/:id`, `POST /me/applications/:id/withdraw`.
 
@@ -261,24 +281,24 @@ Quy ước độ lớn: S = nhỏ, M = vừa, L = lớn; chỉ để chia nhỏ 
 
 ### H10 — SEO, render và cache [L]
 
-- [ ] Metadata, canonical, redirect slug chuẩn 308, hreflang/x-default theo bản dịch có thật.
-- [ ] JSON-LD JobPosting với helper shared, kiểm Rich Results Test; Open Graph image.
-- [ ] Sitemap động từ API, robots, noindex cho nội dung hết hạn và khu riêng.
-- [ ] Cache tag, webhook revalidate có secret và validate payload; có thời hạn cache phù hợp khi webhook lỗi.
+- [x] Metadata, canonical, redirect slug chuẩn 308, hreflang/x-default theo bản dịch có thật.
+- [x] JSON-LD JobPosting với helper shared, kiểm Rich Results Test; Open Graph image.
+- [x] Sitemap động từ API, robots, noindex cho nội dung hết hạn và khu riêng.
+- [x] Cache tag, webhook revalidate có secret và validate payload; có thời hạn cache phù hợp khi webhook lỗi.
 - [ ] Bảng chiến lược render từng loại trang, lý do chọn và bằng chứng build/Lighthouse.
 
 **API:** `/seo/sitemap`, `/seo/static-params`, dữ liệu public; Next nhận `POST /api/revalidate` từ backend.
 
 ### H11 — Test phần Huấn và nghiệm thu tích hợp [L]
 
-- [ ] Test auth/API error, async có mock API, profile draft/validate, upload, nộp/rút đơn, filter/SEO helper.
-- [ ] Giữ hai hook generic và viết lý do sử dụng; không viết test chỉ để tăng số lượng.
-- [ ] Mở rộng coverage tới logic feature thật, không chỉ helper base.
+- [x] Test auth/API error, async có mock API, profile draft/validate, upload, nộp/rút đơn, filter/SEO helper.
+- [x] Giữ hai hook generic và viết lý do sử dụng; không viết test chỉ để tăng số lượng.
+- [x] Mở rộng coverage tới logic feature thật, không chỉ helper base.
 - [ ] Cùng Tuấn kiểm luồng xuyên suốt ở mục 11, ghi bằng chứng trong tài liệu của mình.
 
 ### H12 — Release frontend và tài liệu [M]
 
-- [ ] README cách chạy Web, env mẫu, hướng dẫn cấu hình Auth.js/Google/revalidate/SSE.
+- [x] README cách chạy Web, env mẫu, hướng dẫn cấu hình Auth.js/Google/revalidate/SSE.
 - [ ] Triển khai frontend, cấu hình domain/backend URL, phối hợp người phụ trách backend cho CORS và webhook.
 - [ ] Tổng hợp báo cáo kỹ thuật từ tài liệu hai người, link deploy, ảnh Lighthouse trước/sau và ma trận quyền.
 
