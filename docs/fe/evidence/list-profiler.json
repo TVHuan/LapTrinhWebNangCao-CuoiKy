@@ -1,0 +1,85 @@
+{
+  "method": "React Profiler controlled comparison in Vitest/jsdom, five alternating samples after warmup",
+  "datasetSize": 240,
+  "pageSize": 12,
+  "summary": [
+    {
+      "strategy": "unpaginated-comparator",
+      "medianActualDurationMs": 562.227,
+      "renderedCards": 240,
+      "domElements": 6481
+    },
+    {
+      "strategy": "production-page",
+      "medianActualDurationMs": 40.001,
+      "renderedCards": 12,
+      "domElements": 332
+    }
+  ],
+  "samples": [
+    {
+      "strategy": "production-page",
+      "actualDurationMs": 31.81,
+      "renderedCards": 12,
+      "domElements": 332
+    },
+    {
+      "strategy": "unpaginated-comparator",
+      "actualDurationMs": 590.102,
+      "renderedCards": 240,
+      "domElements": 6481
+    },
+    {
+      "strategy": "unpaginated-comparator",
+      "actualDurationMs": 500.85,
+      "renderedCards": 240,
+      "domElements": 6481
+    },
+    {
+      "strategy": "production-page",
+      "actualDurationMs": 41.528,
+      "renderedCards": 12,
+      "domElements": 332
+    },
+    {
+      "strategy": "production-page",
+      "actualDurationMs": 52.076,
+      "renderedCards": 12,
+      "domElements": 332
+    },
+    {
+      "strategy": "unpaginated-comparator",
+      "actualDurationMs": 614.433,
+      "renderedCards": 240,
+      "domElements": 6481
+    },
+    {
+      "strategy": "unpaginated-comparator",
+      "actualDurationMs": 407.736,
+      "renderedCards": 240,
+      "domElements": 6481
+    },
+    {
+      "strategy": "production-page",
+      "actualDurationMs": 40.001,
+      "renderedCards": 12,
+      "domElements": 332
+    },
+    {
+      "strategy": "production-page",
+      "actualDurationMs": 28.507,
+      "renderedCards": 12,
+      "domElements": 332
+    },
+    {
+      "strategy": "unpaginated-comparator",
+      "actualDurationMs": 562.227,
+      "renderedCards": 240,
+      "domElements": 6481
+    }
+  ],
+  "limitations": [
+    "Comparator is a deliberately unpaginated render, not a historical version of the app",
+    "React test-runtime timings do not predict browser Lighthouse scores, network timing, or production Core Web Vitals"
+  ]
+}
