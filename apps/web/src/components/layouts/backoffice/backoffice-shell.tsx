@@ -1,0 +1,219 @@
+'use client';
+
+import {
+  Briefcase,
+  BriefcaseBusiness,
+  Building2,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+import { Role } from '@ltwnc/shared';
+
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
+import enAdmin from '@/messages/en/admin.json';
+import enRecruiter from '@/messages/en/recruiter.json';
+import viAdmin from '@/messages/vi/admin.json';
+import viRecruiter from '@/messages/vi/recruiter.json';
+
+import type { Locale, UserRole } from '@ltwnc/shared';
+import type { ReactNode } from 'react';
+
+export interface BackofficeShellUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface BackofficeShellProps {
+  locale: Locale;
+  user: BackofficeShellUser;
+  children: ReactNode;
+}
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: ReactNode;
+  exact?: boolean;
+}
+
+export function BackofficeShell({ locale, user, children }: BackofficeShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const recruiterNav = (locale === 'en' ? enRecruiter : viRecruiter).nav;
+  const adminNav = (locale === 'en' ? enAdmin : viAdmin).nav;
+  const otherLocale: Locale = locale === 'vi' ? 'en' : 'vi';
+  const switchedPath = pathname.replace(/^\/(vi|en)(?=\/|$)/, `/${otherLocale}`);
+
+  const navItems: NavItem[] =
+    user.role === Role.ADMIN
+      ? [
+          { href: `/${locale}/admin`, label: adminNav.dashboard, icon: <LayoutDashboard className="h-4 w-4" />, exact: true },
+          { href: `/${locale}/admin/companies`, label: adminNav.companies, icon: <Building2 className="h-4 w-4" /> },
+          { href: `/${locale}/admin/jobs`, label: adminNav.jobs, icon: <Briefcase className="h-4 w-4" /> },
+          { href: `/${locale}/admin/users`, label: adminNav.users, icon: <Users className="h-4 w-4" /> },
+        ]
+      : [
+          { href: `/${locale}/recruiter`, label: recruiterNav.dashboard, icon: <LayoutDashboard className="h-4 w-4" />, exact: true },
+          { href: `/${locale}/recruiter/company`, label: recruiterNav.company, icon: <Building2 className="h-4 w-4" /> },
+          { href: `/${locale}/recruiter/jobs`, label: recruiterNav.jobs, icon: <Briefcase className="h-4 w-4" /> },
+        ];
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setDrawerOpen(false);
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
+
+  async function handleLogout() {
+    await fetch('/api/auth/signout', { method: 'POST' }).catch(() => undefined);
+    router.push(`/${locale}/login`);
+    router.refresh();
+  }
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col justify-between p-4">
+      <div className="space-y-6">
+        <div className="space-y-2 px-2">
+          <Link
+            href={`/${locale}`}
+            className="inline-flex items-center text-[22px] font-extrabold tracking-tight text-[#172c29]"
+          >
+            <span className="mr-2.5 grid h-8 w-8 place-items-center rounded-[10px] bg-[#087f6b] text-white">
+              <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
+            </span>
+            intern<span className="text-[#087f6b]">path</span>
+            <span className="ml-1 mt-3 h-1.5 w-1.5 rounded-full bg-[#b9d759]" aria-hidden="true" />
+          </Link>
+          <div>
+            <span className="inline-block rounded-md bg-[#edf5ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#28644b]">
+              {user.role === Role.ADMIN ? 'Admin' : 'Recruiter'}
+            </span>
+          </div>
+        </div>
+
+        <nav aria-label="Backoffice navigation" className="space-y-1">
+          {navItems.map((item) => {
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setDrawerOpen(false)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] transition ${
+                  active
+                    ? 'bg-[#e9f4ed] font-semibold text-[#087f6b]'
+                    : 'text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="space-y-1 border-t border-[#e1e9e5] pt-4">
+        <Link
+          href={`/${locale}/account`}
+          onClick={() => setDrawerOpen(false)}
+          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]"
+        >
+          <User className="h-4 w-4" />
+          <span>{user.role === Role.ADMIN ? adminNav.account : recruiterNav.account}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-[#a22e22] hover:bg-[#fff3f1]"
+        >
+          <LogOut className="h-4 w-4" />
+          <span>{user.role === Role.ADMIN ? adminNav.logout : recruiterNav.logout}</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-[#fbfcfb] text-[#172c29]">
+      <aside className="hidden w-64 shrink-0 border-r border-[#e1e9e5] bg-white lg:block">
+        {sidebarContent}
+      </aside>
+
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
+          <div className="fixed inset-0 bg-[#0c251e]/50" onClick={() => setDrawerOpen(false)} />
+          <aside className="relative z-10 w-64 bg-white shadow-xl">
+            <div className="flex justify-end p-2">
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#e1e9e5] bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setDrawerOpen(true)}
+              className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3] lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="text-sm font-medium text-[#172c29]">
+              {user.name} <span className="text-xs text-[#62736f]">({user.role})</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href={switchedPath || `/${otherLocale}`}
+              lang={otherLocale}
+              className="border-r border-[#e1e9e5] pr-3 text-xs font-semibold text-[#172c29] hover:text-[#087f6b]"
+            >
+              {otherLocale.toUpperCase()}
+            </Link>
+            <NotificationBell locale={locale} role={user.role} compact />
+          </div>
+        </header>
+
+        <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

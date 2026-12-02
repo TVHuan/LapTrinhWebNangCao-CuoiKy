@@ -1,0 +1,18 @@
+{
+  "close": "Đóng",
+  "cancel": "Hủy",
+  "confirm": "Xác nhận",
+  "save": "Lưu",
+  "saving": "Đang lưu...",
+  "loading": "Đang tải...",
+  "previous": "Trước",
+  "next": "Sau",
+  "pageOf": "Trang {page} / {total}",
+  "empty": "Không có dữ liệu",
+  "search": "Tìm kiếm",
+  "filter": "Lọc",
+  "reset": "Đặt lại",
+  "actions": "Thao tác",
+  "fileTooLarge": "Tệp vượt quá dung lượng cho phép",
+  "fileWrongType": "Định dạng tệp không hợp lệ"
+}

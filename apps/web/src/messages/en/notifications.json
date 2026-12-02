@@ -1,0 +1,17 @@
+{
+  "title": "Notifications",
+  "bellLabel": "Notifications",
+  "unreadCount": "{count} unread notifications",
+  "markAllRead": "Mark all as read",
+  "markRead": "Mark as read",
+  "viewAll": "View all notifications",
+  "filterAll": "All",
+  "filterUnread": "Unread",
+  "emptyTitle": "No notifications yet",
+  "emptyDescription": "Updates about applications, jobs, and companies will appear here.",
+  "error": "Unable to load notifications. Please try again.",
+  "retry": "Retry",
+  "live": "Live",
+  "reconnecting": "Reconnecting...",
+  "polling": "Polling for updates"
+}
