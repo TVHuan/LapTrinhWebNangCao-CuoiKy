@@ -1,0 +1,18 @@
+{
+  "close": "Close",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "saving": "Saving...",
+  "loading": "Loading...",
+  "previous": "Previous",
+  "next": "Next",
+  "pageOf": "Page {page} / {total}",
+  "empty": "No data available",
+  "search": "Search",
+  "filter": "Filter",
+  "reset": "Reset",
+  "actions": "Actions",
+  "fileTooLarge": "File exceeds maximum allowed size",
+  "fileWrongType": "Unsupported file type"
+}
