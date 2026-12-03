@@ -42,6 +42,9 @@ export default defineConfig({
         'src/features/account/account-form.tsx',
         'src/features/auth/components/auth-form.tsx',
         'src/store/slices/profile-draft-slice.ts',
+        'src/features/{recruiter,admin,notifications}/**/*.{ts,tsx}',
+        'src/components/{ui,backoffice}/**/*.{ts,tsx}',
+        'src/components/layouts/backoffice/**/*.tsx',
       ],
 
       thresholds: {
