@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "dashboard": "Admin Dashboard",
+    "companies": "Companies",
+    "jobs": "Job Postings",
+    "users": "Users",
+    "notifications": "Notifications",
+    "account": "Account",
+    "logout": "Log out"
+  },
+  "dashboard": {
+    "title": "Admin Dashboard",
+    "subtitle": "Platform-wide internship recruitment metrics",
+    "daysRange": "Date range",
+    "allTimeLabel": "All time",
+    "rangeLabel": "Last {days} days",
+    "pendingCompanies": "Pending companies",
+    "jobsByStatus": "Jobs by status (All time)",
+    "applicationsByStatus": "Applications by status (All time)",
+    "dailyApplications": "Daily applications",
+    "topCompanies": "Top companies by applications"
+  },
+  "companies": {
+    "title": "Manage Companies",
+    "approve": "Approve",
+    "reject": "Reject / Revoke",
+    "rejectTitle": "Reject or revoke company approval",
+    "rejectDesc": "Please provide a reason (at least 5 characters) so the recruiter can update their profile.",
+    "reasonLabel": "Rejection reason",
+    "approveConfirmTitle": "Confirm company approval",
+    "approveConfirmDesc": "This company will be allowed to publish public job postings."
+  },
+  "jobs": {
+    "title": "Manage Job Postings",
+    "hide": "Hide Job",
+    "unhide": "Unhide Job",
+    "hideTitle": "Hide violating job posting",
+    "hideDesc": "Provide a reason (at least 5 characters). The recruiter will be notified with this reason.",
+    "reasonLabel": "Reason for hiding",
+    "unhideConfirmTitle": "Confirm unhiding job",
+    "unhideConfirmDesc": "The job posting will become visible again according to its publish status.",
+    "hiddenOnly": "Hidden only",
+    "allVisibility": "All visibility"
+  },
+  "users": {
+    "title": "Manage Users",
+    "lock": "Lock Account",
+    "unlock": "Unlock",
+    "lockConfirmTitle": "Confirm locking account",
+    "lockConfirmDesc": "A locked user cannot log in. Note: locking a recruiter does not automatically hide their published jobs.",
+    "unlockConfirmTitle": "Confirm unlocking account",
+    "unlockConfirmDesc": "The user will be able to log in again.",
+    "selfBadge": "You"
+  }
+}

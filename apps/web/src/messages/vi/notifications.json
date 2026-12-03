@@ -1,0 +1,17 @@
+{
+  "title": "Thông báo",
+  "bellLabel": "Thông báo",
+  "unreadCount": "{count} thông báo chưa đọc",
+  "markAllRead": "Đánh dấu tất cả đã đọc",
+  "markRead": "Đánh dấu đã đọc",
+  "viewAll": "Xem tất cả thông báo",
+  "filterAll": "Tất cả",
+  "filterUnread": "Chưa đọc",
+  "emptyTitle": "Chưa có thông báo nào",
+  "emptyDescription": "Các cập nhật về đơn ứng tuyển, tin tuyển dụng và công ty sẽ hiển thị tại đây.",
+  "error": "Không thể tải thông báo. Vui lòng thử lại.",
+  "retry": "Thử lại",
+  "live": "Trực tuyến",
+  "reconnecting": "Đang kết nối lại...",
+  "polling": "Đang đồng bộ định kỳ"
+}

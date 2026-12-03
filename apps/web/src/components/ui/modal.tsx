@@ -1,12 +1,15 @@
 'use client';
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+
+import { cn } from '@/lib/utils';
 
 import type { ReactNode } from 'react';
 
 interface ModalContextType {
   open: boolean;
   setOpen: (value: boolean) => void;
+  titleId: string;
 }
 
 const ModalContext = createContext<ModalContextType | null>(null);
@@ -21,10 +24,29 @@ function useModal() {
   return context;
 }
 
-function Root({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export interface ModalRootProps {
+  children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
 
-  return <ModalContext.Provider value={{ open, setOpen }}>{children}</ModalContext.Provider>;
+function Root({ children, open: controlledOpen, onOpenChange }: ModalRootProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const titleId = useId();
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+
+  const setOpen = useCallback(
+    (value: boolean) => {
+      if (!isControlled) {
+        setUncontrolledOpen(value);
+      }
+      onOpenChange?.(value);
+    },
+    [isControlled, onOpenChange],
+  );
+
+  return <ModalContext.Provider value={{ open, setOpen, titleId }}>{children}</ModalContext.Provider>;
 }
 
 function Trigger({ children }: { children: ReactNode }) {
@@ -33,14 +55,42 @@ function Trigger({ children }: { children: ReactNode }) {
   return <div onClick={() => setOpen(true)}>{children}</div>;
 }
 
-function Content({ children }: { children: ReactNode }) {
-  const { open, setOpen } = useModal();
+function Content({ children, className }: { children: ReactNode; className?: string }) {
+  const { open, setOpen, titleId } = useModal();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    if (dialog) {
+      const focusable = dialog.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      (focusable ?? dialog).focus();
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [open, setOpen]);
 
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c251e]/50 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           setOpen(false);
@@ -48,9 +98,15 @@ function Content({ children }: { children: ReactNode }) {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl dark:bg-slate-900"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={cn(
+          'max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[14px] border border-[#e1e9e5] bg-white p-6 text-[#172c29] shadow-xl outline-none',
+          className,
+        )}
       >
         {children}
       </div>
@@ -59,7 +115,12 @@ function Content({ children }: { children: ReactNode }) {
 }
 
 function Title({ children }: { children: ReactNode }) {
-  return <h2 className="mb-4 text-xl font-semibold">{children}</h2>;
+  const { titleId } = useModal();
+  return (
+    <h2 id={titleId} className="mb-4 text-xl font-semibold">
+      {children}
+    </h2>
+  );
 }
 
 function Close({ children = 'Đóng' }: { children?: ReactNode }) {
