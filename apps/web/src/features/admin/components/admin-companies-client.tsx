@@ -43,6 +43,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
   const [approveTarget, setApproveTarget] = useState<AdminCompany | null>(null);
   const [rejectTarget, setRejectTarget] = useState<AdminCompany | null>(null);
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   function changePage(nextPage: number) {
@@ -66,8 +67,13 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
 
   async function handleReject() {
     if (!rejectTarget) return;
+    if (reason.trim().length < 5) {
+      setReasonError(msg.reasonTooShort);
+      return;
+    }
+    setReasonError(null);
     setBusy(true);
-    const res = await rejectAdminCompanyAction(locale, rejectTarget.id, reason);
+    const res = await rejectAdminCompanyAction(locale, rejectTarget.id, reason.trim());
     setBusy(false);
     if (!res.ok) {
       toast.error(res.error?.message ?? 'Error');
@@ -232,6 +238,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
         onCancel={() => {
           setRejectTarget(null);
           setReason('');
+          setReasonError(null);
         }}
         onConfirm={handleReject}
       >
@@ -239,7 +246,11 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
           label={msg.companies.reasonLabel}
           rows={3}
           value={reason}
-          onChange={(event) => setReason(event.target.value)}
+          error={reasonError ?? undefined}
+          onChange={(event) => {
+            setReason(event.target.value);
+            if (reasonError) setReasonError(null);
+          }}
         />
       </ConfirmDialog>
     </div>

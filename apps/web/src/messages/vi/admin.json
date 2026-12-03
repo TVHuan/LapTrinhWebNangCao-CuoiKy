@@ -72,5 +72,6 @@
   "userStatuses": {
     "ACTIVE": "Đang hoạt động",
     "LOCKED": "Đã khóa"
-  }
+  },
+  "reasonTooShort": "Lý do cần tối thiểu 5 ký tự."
 }

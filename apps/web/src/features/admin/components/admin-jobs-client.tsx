@@ -41,6 +41,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
   const [hideTarget, setHideTarget] = useState<AdminJob | null>(null);
   const [unhideTarget, setUnhideTarget] = useState<AdminJob | null>(null);
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   function changePage(nextPage: number) {
@@ -51,8 +52,13 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
 
   async function handleHide() {
     if (!hideTarget) return;
+    if (reason.trim().length < 5) {
+      setReasonError(msg.reasonTooShort);
+      return;
+    }
+    setReasonError(null);
     setBusy(true);
-    const res = await hideAdminJobAction(locale, hideTarget.id, reason);
+    const res = await hideAdminJobAction(locale, hideTarget.id, reason.trim());
     setBusy(false);
     if (!res.ok) {
       toast.error(res.error?.message ?? 'Error');
@@ -177,6 +183,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
         onCancel={() => {
           setHideTarget(null);
           setReason('');
+          setReasonError(null);
         }}
         onConfirm={handleHide}
       >
@@ -184,7 +191,11 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
           label={msg.jobs.reasonLabel}
           rows={3}
           value={reason}
-          onChange={(event) => setReason(event.target.value)}
+          error={reasonError ?? undefined}
+          onChange={(event) => {
+            setReason(event.target.value);
+            if (reasonError) setReasonError(null);
+          }}
         />
       </ConfirmDialog>
 
