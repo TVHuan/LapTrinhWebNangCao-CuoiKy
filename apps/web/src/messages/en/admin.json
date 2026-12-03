@@ -72,5 +72,6 @@
   "userStatuses": {
     "ACTIVE": "Active",
     "LOCKED": "Locked"
-  }
+  },
+  "reasonTooShort": "The reason must be at least 5 characters."
 }

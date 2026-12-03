@@ -16,7 +16,7 @@ export async function approveAdminCompanyAction(
   try {
     const { token } = await assertBackofficeRole(locale, [Role.ADMIN]);
     const data = await apiData<AdminCompany>(`/admin/companies/${companyId}/approve`, {
-      method: 'POST',
+      method: 'PATCH',
       locale,
       token,
     });
@@ -37,7 +37,7 @@ export async function rejectAdminCompanyAction(
     const { token } = await assertBackofficeRole(locale, [Role.ADMIN]);
     const parsed = rejectCompanySchema.parse({ reason });
     const data = await apiData<AdminCompany>(`/admin/companies/${companyId}/reject`, {
-      method: 'POST',
+      method: 'PATCH',
       body: parsed,
       locale,
       token,
@@ -59,7 +59,7 @@ export async function hideAdminJobAction(
     const { token } = await assertBackofficeRole(locale, [Role.ADMIN]);
     const parsed = hideJobSchema.parse({ reason });
     const data = await apiData<AdminJob>(`/admin/jobs/${jobId}/hide`, {
-      method: 'POST',
+      method: 'PATCH',
       body: parsed,
       locale,
       token,
@@ -79,7 +79,7 @@ export async function unhideAdminJobAction(
   try {
     const { token } = await assertBackofficeRole(locale, [Role.ADMIN]);
     const data = await apiData<AdminJob>(`/admin/jobs/${jobId}/unhide`, {
-      method: 'POST',
+      method: 'PATCH',
       locale,
       token,
     });
@@ -109,7 +109,7 @@ export async function lockAdminUserAction(
       };
     }
     const data = await apiData<AdminUser>(`/admin/users/${userId}/lock`, {
-      method: 'POST',
+      method: 'PATCH',
       locale,
       token,
     });
@@ -127,7 +127,7 @@ export async function unlockAdminUserAction(
   try {
     const { token } = await assertBackofficeRole(locale, [Role.ADMIN]);
     const data = await apiData<AdminUser>(`/admin/users/${userId}/unlock`, {
-      method: 'POST',
+      method: 'PATCH',
       locale,
       token,
     });
