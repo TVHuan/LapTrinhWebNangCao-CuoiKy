@@ -9,6 +9,7 @@ import { apiPage } from '@/lib/api/server';
 import { EmptyState, Pagination } from '@/features/public/components';
 import { cleanQuery, first, queryString, type SearchQuery } from '@/features/public/query';
 import { dictionary, statusLabel } from '@/i18n/config';
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { Locale } from '@/lib/routes';
 export default async function Applications({
   params,
@@ -58,7 +59,7 @@ export default async function Applications({
                 {new Date(a.submittedAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB')}
               </p>
             </div>
-            <span className="status-pill">{statusLabel(a.status, locale)}</span>
+            <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
           </Link>
         ))
       ) : (

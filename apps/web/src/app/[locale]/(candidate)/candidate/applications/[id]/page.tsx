@@ -7,6 +7,7 @@ import { apiData } from '@/lib/api/server';
 import { ApiRequestError } from '@/lib/api/errors';
 import { ActionForm } from '@/features/candidate/action-form';
 import { dictionary, statusLabel } from '@/i18n/config';
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { Locale } from '@/lib/routes';
 export default async function Application({
   params,
@@ -36,7 +37,7 @@ export default async function Application({
       <p>{a.job.company.name}</p>
       <div className="panel mb-6">
         <div className="flex justify-between items-center gap-4 mb-5">
-          <span className="status-pill">{statusLabel(a.status, locale)}</span>
+          <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
           <Link className="text-link" href={`/${a.job.locale}/jobs/${a.job.slug}`}>
             {locale === 'vi' ? 'Xem tin' : 'View job'} ↗
           </Link>
