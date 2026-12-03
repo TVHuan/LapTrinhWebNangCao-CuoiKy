@@ -79,7 +79,7 @@ export default async function Jobs({
                   <option value="">{t.all}</option>
                   <option value="ONSITE">{vi ? 'Tại văn phòng' : 'On-site'}</option>
                   <option value="REMOTE">{vi ? 'Từ xa' : 'Remote'}</option>
-                  <option value="HYBRID">Hybrid</option>
+                  <option value="HYBRID">{vi ? 'Kết hợp (Hybrid)' : 'Hybrid'}</option>
                 </select>
               </label>
               <label className="field">

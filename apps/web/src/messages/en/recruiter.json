@@ -64,7 +64,8 @@
       "reopen": "Reopen Job",
       "delete": "Delete Draft",
       "preview": "Preview",
-      "applications": "Applications"
+      "applications": "Applications",
+      "backToEdit": "Back to editing"
     },
     "reopenTitle": "Reopen Job Posting",
     "reopenDesc": "Please select a new future application deadline to reopen this job.",
@@ -97,7 +98,12 @@
     },
     "companyNotApprovedTitle": "Company not approved yet",
     "companyNotApprovedDesc": "You can create job posts after an administrator approves your company profile. Complete the profile while you wait.",
-    "goToCompany": "Go to company profile"
+    "goToCompany": "Go to company profile",
+    "toasts": {
+      "saved": "Job saved",
+      "published": "Job published",
+      "closed": "Job closed"
+    }
   },
   "applications": {
     "title": "Applicants",

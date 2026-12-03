@@ -64,7 +64,8 @@
       "reopen": "Mở lại tin",
       "delete": "Xóa nháp",
       "preview": "Xem trước",
-      "applications": "Ứng viên"
+      "applications": "Ứng viên",
+      "backToEdit": "Quay lại chỉnh sửa"
     },
     "reopenTitle": "Mở lại tin tuyển dụng",
     "reopenDesc": "Vui lòng chọn hạn nhận đơn mới ở tương lai để mở lại tin.",
@@ -97,7 +98,12 @@
     },
     "companyNotApprovedTitle": "Công ty chưa được duyệt",
     "companyNotApprovedDesc": "Bạn chỉ có thể tạo tin tuyển dụng sau khi quản trị viên duyệt hồ sơ công ty. Hãy hoàn thiện hồ sơ công ty trong lúc chờ.",
-    "goToCompany": "Đến hồ sơ công ty"
+    "goToCompany": "Đến hồ sơ công ty",
+    "toasts": {
+      "saved": "Đã lưu tin tuyển dụng",
+      "published": "Đã đăng tin",
+      "closed": "Đã đóng tin"
+    }
   },
   "applications": {
     "title": "Danh sách ứng viên",

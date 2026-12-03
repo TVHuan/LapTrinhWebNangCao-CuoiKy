@@ -102,7 +102,9 @@ export function NotificationsPageClient({
               ? labels.polling
               : connectionState === 'reconnecting'
                 ? labels.reconnecting
-                : labels.live}
+                : connectionState === 'connecting'
+                  ? labels.connecting
+                  : labels.live}
           </Badge>
           {unreadCount > 0 && (
             <Badge tone="info">{labels.unreadCount.replace('{count}', String(unreadCount))}</Badge>

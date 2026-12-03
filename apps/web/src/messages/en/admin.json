@@ -73,5 +73,13 @@
     "ACTIVE": "Active",
     "LOCKED": "Locked"
   },
-  "reasonTooShort": "The reason must be at least 5 characters."
+  "reasonTooShort": "The reason must be at least 5 characters.",
+  "toasts": {
+    "approved": "Company approved",
+    "rejected": "Rejection reason sent",
+    "hidden": "Job hidden",
+    "unhidden": "Job unhidden",
+    "locked": "Account locked",
+    "unlocked": "Account unlocked"
+  }
 }

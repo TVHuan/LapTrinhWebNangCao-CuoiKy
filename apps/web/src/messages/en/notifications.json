@@ -13,5 +13,6 @@
   "retry": "Retry",
   "live": "Live",
   "reconnecting": "Reconnecting...",
-  "polling": "Polling for updates"
+  "polling": "Polling for updates",
+  "connecting": "Connecting..."
 }

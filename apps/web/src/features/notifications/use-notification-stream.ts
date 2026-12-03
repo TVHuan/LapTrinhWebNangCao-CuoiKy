@@ -71,16 +71,10 @@ export function useNotificationStream({
     };
 
     const connect = () => {
-      if (!active || typeof EventSource === 'undefined') {
-        if (typeof EventSource === 'undefined') {
-          pollTimer = setInterval(() => {
-            void fetchUnreadCountAction(locale).then((res) => {
-              if (active && res.ok && res.data) {
-                setUnreadCount(res.data.count);
-              }
-            });
-          }, POLL_INTERVAL_MS);
-        }
+      if (!active) return;
+      if (typeof EventSource === 'undefined') {
+        // Trình duyệt không hỗ trợ SSE: chuyển hẳn sang polling và báo đúng trạng thái.
+        startPolling();
         return;
       }
 

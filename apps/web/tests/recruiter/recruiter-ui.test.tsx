@@ -313,10 +313,41 @@ describe('JobForm (T04/T09)', () => {
     });
     await waitFor(() => expect(refreshMock).toHaveBeenCalled());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    const previewToggle = screen.getByRole('button', { name: 'Preview' });
+    expect(previewToggle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(previewToggle);
+    expect(screen.getByRole('button', { name: 'Back to editing' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByRole('heading', { name: 'Thuc tap React' })).toBeInTheDocument();
     expect(screen.getByText('React')).toContainHTML('React');
     expect(screen.queryByRole('button', { name: 'Save Draft' })).not.toBeInTheDocument();
+  });
+});
+
+describe('JobForm salary regression', () => {
+  it('ticking then unticking "paid" with empty salary still saves (no hidden NaN error)', async () => {
+    jobActions.create.mockResolvedValue({ ok: true, data: { id: 'job-x' } });
+    render(<JobForm locale="en" skillsCatalog={skillsCatalog} locations={[]} />);
+
+    fireEvent.change(screen.getByLabelText('Title (VI)'), { target: { value: 'Thuc tap luong' } });
+    const skill = screen.getByRole('button', { name: 'React' });
+    expect(skill).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(skill);
+    expect(skill).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByLabelText('Paid Internship'));
+    fireEvent.change(screen.getByLabelText('Minimum Salary'), { target: { value: '' } });
+    fireEvent.click(screen.getByLabelText('Paid Internship'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Draft' }));
+
+    await waitFor(() => expect(jobActions.create).toHaveBeenCalledTimes(1));
+    expect(jobActions.create.mock.calls[0][1]).toMatchObject({
+      isPaid: false,
+      salaryMin: null,
+      salaryMax: null,
+    });
   });
 });
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Role } from '@ltwnc/shared';
+import { z } from 'zod';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth: vi.fn() }));
@@ -64,6 +65,17 @@ describe('api-client: error mapping', () => {
       details: null,
     });
     expect(toActionError('weird').error?.message).toBe('Unexpected error');
+  });
+
+  it('toActionError maps ZodError to 400 VALIDATION_FAILED with field details', () => {
+    const parsed = z.object({ reason: z.string().min(5, 'too short') }).safeParse({ reason: 'x' });
+    expect(parsed.success).toBe(false);
+    expect(toActionError(parsed.error).error).toEqual({
+      statusCode: 400,
+      code: 'VALIDATION_FAILED',
+      message: 'too short',
+      details: [{ field: 'reason', message: 'too short' }],
+    });
   });
 
   it('BackendApiError fills defaults for code, details and requestId', () => {

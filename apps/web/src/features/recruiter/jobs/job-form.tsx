@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -50,6 +50,13 @@ export interface JobFormProps {
   locations: LocationItem[];
 }
 
+/** Ô số để trống trả về null thay vì NaN (valueAsNumber cho NaN làm Zod chặn submit âm thầm). */
+function toOptionalNumber(value: unknown): number | null {
+  if (value === '' || value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isNaN(n) ? null : n;
+}
+
 function toDatetimeLocalValue(iso: string | null | undefined): string {
   if (!iso) return '';
   const date = new Date(iso);
@@ -73,6 +80,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
     register,
     handleSubmit,
     watch,
+    setValue,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<CreateJobInput>({
@@ -109,6 +117,14 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
 
   const watched = watch();
   const isPaid = watched.isPaid;
+
+  // Bỏ tick "có lương" thì xóa lương: ô lương đã ẩn nên lỗi schema sẽ không hiện ra.
+  useEffect(() => {
+    if (!isPaid) {
+      setValue('salaryMin', null);
+      setValue('salaryMax', null);
+    }
+  }, [isPaid, setValue]);
 
   const blockers = useMemo(
     () =>
@@ -185,7 +201,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       return;
     }
 
-    toast.success(ui.save);
+    toast.success(msg.jobs.toasts.saved);
     if (!job) {
       router.push(`/${locale}/recruiter/jobs/${res.data.id}/edit`);
     } else {
@@ -202,6 +218,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       toast.error(res.error?.message ?? 'Error');
       return;
     }
+    toast.success(msg.jobs.toasts.published);
     router.refresh();
   }
 
@@ -214,6 +231,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       toast.error(res.error?.message ?? 'Error');
       return;
     }
+    toast.success(msg.jobs.toasts.closed);
     router.refresh();
   }
 
@@ -232,8 +250,13 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setPreviewMode((prev) => !prev)}>
-            {msg.jobs.actions.preview}
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={previewMode}
+            onClick={() => setPreviewMode((prev) => !prev)}
+          >
+            {previewMode ? msg.jobs.actions.backToEdit : msg.jobs.actions.preview}
           </Button>
           {job && job.status === JobStatus.DRAFT && (
             <Button
@@ -360,14 +383,14 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
                   type="number"
                   min={0}
                   error={errors.salaryMin?.message}
-                  {...register('salaryMin', { valueAsNumber: true })}
+                  {...register('salaryMin', { setValueAs: toOptionalNumber })}
                 />
                 <Input
                   label={msg.jobs.salaryMax}
                   type="number"
                   min={0}
                   error={errors.salaryMax?.message}
-                  {...register('salaryMax', { valueAsNumber: true })}
+                  {...register('salaryMax', { setValueAs: toOptionalNumber })}
                 />
                 <Select
                   label={msg.jobs.currency}
@@ -389,6 +412,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
                   <div key={skill.id} className="inline-flex items-center gap-1">
                     <button
                       type="button"
+                      aria-pressed={Boolean(chosen)}
                       onClick={() => toggleSkill(skill.id)}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                         chosen

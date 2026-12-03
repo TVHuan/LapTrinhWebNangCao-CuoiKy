@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* Giao diện chỉ có theme sáng: dark: chỉ bật khi có class .dark, không theo hệ điều hành
+   (tránh card nền tối trong shell sáng làm giảm tương phản). */
+@custom-variant dark (&:where(.dark, .dark *));
 :root {
   --background: #fbfcfb;
   --foreground: #172c29;

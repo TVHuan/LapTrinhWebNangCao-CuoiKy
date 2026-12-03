@@ -66,6 +66,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
     }
     setHideTarget(null);
     setReason('');
+    toast.success(msg.toasts.hidden);
     router.refresh();
   }
 
@@ -79,6 +80,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       return;
     }
     setUnhideTarget(null);
+    toast.success(msg.toasts.unhidden);
     router.refresh();
   }
 

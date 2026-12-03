@@ -13,5 +13,6 @@
   "retry": "Thử lại",
   "live": "Trực tuyến",
   "reconnecting": "Đang kết nối lại...",
-  "polling": "Đang đồng bộ định kỳ"
+  "polling": "Đang đồng bộ định kỳ",
+  "connecting": "Đang kết nối..."
 }
