@@ -23,7 +23,7 @@
     "statusApproved": "Your company is approved and ready to publish jobs.",
     "statusRejected": "Your company profile was rejected. Please review the reason below and resubmit.",
     "rejectReasonLabel": "Rejection reason",
-    "localDraftNotice": "Local draft (not saved on server while company is unapproved).",
+    "localDraftNotice": "An unsaved draft is kept in this browser. Click \"Save\" to send it to the server for review.",
     "logoLabel": "Company Logo (PNG/JPG/WebP, max 2 MB)",
     "website": "Website",
     "size": "Company Size",
@@ -89,7 +89,15 @@
       "descriptionEn": "Description (EN)",
       "requirementsEn": "Requirements (EN)",
       "benefitsEn": "Benefits (EN)"
-    }
+    },
+    "workModes": {
+      "ONSITE": "On-site",
+      "REMOTE": "Remote",
+      "HYBRID": "Hybrid"
+    },
+    "companyNotApprovedTitle": "Company not approved yet",
+    "companyNotApprovedDesc": "You can create job posts after an administrator approves your company profile. Complete the profile while you wait.",
+    "goToCompany": "Go to company profile"
   },
   "applications": {
     "title": "Applicants",

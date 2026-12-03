@@ -59,7 +59,8 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
     watch,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    getValues,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<CompanyInfoInput>({
     resolver: zodResolver(companyInfoSchema),
     defaultValues: {
@@ -90,24 +91,30 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
       const raw = window.localStorage.getItem(draftKey);
       if (raw) {
         const parsed = JSON.parse(raw) as CompanyInfoInput;
-        reset(parsed);
+        // A draft identical to the saved server data is not an unsaved change.
+        if (JSON.stringify(parsed) === JSON.stringify(getValues())) {
+          window.localStorage.removeItem(draftKey);
+          return;
+        }
+        reset(parsed, { keepDefaultValues: true });
         setIncludeEnglish(Boolean(parsed.translations?.en));
         setHasLocalDraft(true);
       }
     } catch {
       // Ignore malformed storage
     }
-  }, [company.status, draftKey, reset]);
+  }, [company.status, draftKey, getValues, reset]);
 
   const watched = watch();
   useEffect(() => {
-    if (company.status === CompanyStatus.APPROVED) return;
+    // Only persist real edits, so a freshly loaded or just-saved form leaves no "draft".
+    if (company.status === CompanyStatus.APPROVED || !isDirty) return;
     try {
       window.localStorage.setItem(draftKey, JSON.stringify(watched));
     } catch {
       // Ignore quota errors
     }
-  }, [company.status, draftKey, watched]);
+  }, [company.status, draftKey, isDirty, watched]);
 
   async function submitToServer(payload: CompanyInfoInput) {
     const res = await updateRecruiterCompanyAction(locale, payload);
@@ -126,6 +133,7 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
       // Ignore
     }
     setHasLocalDraft(false);
+    reset(payloadToFormValues(payload));
     toast.success(t.saved);
   }
 
@@ -351,4 +359,22 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
       />
     </div>
   );
+}
+
+/** Maps the normalized payload back to form values so the saved state becomes the new baseline. */
+function payloadToFormValues(payload: CompanyInfoInput): CompanyInfoInput {
+  return {
+    ...payload,
+    website: payload.website ?? '',
+    size: payload.size ?? undefined,
+    industryId: payload.industryId ?? undefined,
+    locationId: payload.locationId ?? undefined,
+    address: payload.address ?? '',
+    translations: {
+      vi: { ...payload.translations.vi, description: payload.translations.vi.description ?? '' },
+      en: payload.translations.en
+        ? { ...payload.translations.en, description: payload.translations.en.description ?? '' }
+        : null,
+    },
+  };
 }

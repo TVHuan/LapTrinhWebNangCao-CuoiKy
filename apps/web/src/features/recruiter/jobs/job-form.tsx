@@ -311,7 +311,10 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
           <div className="grid gap-4 sm:grid-cols-2">
             <Select
               label={msg.jobs.workMode}
-              options={Object.values(WorkMode).map((mode) => ({ value: mode, label: mode }))}
+              options={Object.values(WorkMode).map((mode) => ({
+                value: mode,
+                label: msg.jobs.workModes[mode],
+              }))}
               error={errors.workMode?.message}
               {...register('workMode')}
             />
