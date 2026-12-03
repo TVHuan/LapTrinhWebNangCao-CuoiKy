@@ -7,10 +7,11 @@ import { AppProvider } from '@/providers/app-provider';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Frontend Base',
-    template: '%s | Frontend Base',
+    default: 'InternPath — Cơ hội thực tập',
+    template: '%s | InternPath',
   },
-  description: 'Reusable frontend architecture for team projects.',
+  description: 'Khám phá cơ hội thực tập, xây dựng hồ sơ và kết nối với nhà tuyển dụng.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
 };
 
 export default function RootLayout({
@@ -23,7 +24,12 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         {/* Redux generates internal action IDs; defer it beyond the static shell. */}
         <Suspense fallback={<p role="status">Đang tải...</p>}>
-          <AppProvider>{children}</AppProvider>
+          <AppProvider>
+            <a href="#main-content" className="skip-link">
+              Bỏ qua điều hướng / Skip to content
+            </a>
+            {children}
+          </AppProvider>
         </Suspense>
       </body>
     </html>

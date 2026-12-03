@@ -1,7 +1,12 @@
 export default function Loading() {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+    <div className="container section" role="status" aria-label="Đang tải / Loading">
+      <div className="skeleton-grid">
+        {[1, 2, 3].map((i) => (
+          <div className="loading-skeleton" key={i} />
+        ))}
+      </div>
+      <span className="sr-only">Đang tải / Loading…</span>
     </div>
   );
 }

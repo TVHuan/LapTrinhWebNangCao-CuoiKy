@@ -1,0 +1,27 @@
+{
+  "environment": "localhost, PostgreSQL Docker, real Nest API",
+  "checks": [
+    "API health and PostgreSQL connection",
+    "Real candidate and recruiter registrations / logins",
+    "Recruiter company approved through admin API",
+    "Six real published QA jobs through recruiter API",
+    "Public search pagination uses backend totals",
+    "Public job detail and sanitized HTML",
+    "Three required profile steps allow applications without projects",
+    "Save/list/unsave with real 204 responses",
+    "Recommendation scores from profile skills",
+    "Backend denies candidate access to recruiter and admin",
+    "Candidate application list with pagination metadata",
+    "Candidate CV library fetch",
+    "Refresh rotation and logout body",
+    "SEO sitemap contains published translations"
+  ],
+  "jobUrl": "http://localhost:3000/vi/jobs/thuc-tap-sinh-frontend-react-5lon89",
+  "candidateEmail": "candidate.qa@example.test",
+  "recruiterEmail": "recruiter.qa@example.test",
+  "limitations": [
+    "Cloudinary credentials unavailable: real file upload/download not verified",
+    "Google OAuth browser consent not verified",
+    "Recruiter/admin/notification UI belongs to Tuấn and is not implemented in this scope"
+  ]
+}

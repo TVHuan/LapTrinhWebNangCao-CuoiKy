@@ -1,14 +1,27 @@
 import Link from 'next/link';
 
+export const metadata = {
+  title: 'Không có quyền truy cập / Access restricted',
+  robots: { index: false, follow: false },
+};
+
 export default function UnauthorizedPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="text-2xl font-bold">Bạn không có quyền truy cập</h1>
-      <p>Vui lòng đăng nhập bằng tài khoản có quyền phù hợp.</p>
-      <Link href="/login" className="text-blue-600 underline">
-        Đăng nhập
-      </Link>
-      <Link href="/">Về trang chủ</Link>
+    <main id="main-content" className="container section">
+      <div className="empty-state">
+        <span className="eyebrow">403 · ACCESS RESTRICTED</span>
+        <h1 className="text-3xl">Bạn không có quyền truy cập</h1>
+        <p lang="en">Your account does not have access to this page.</p>
+        <p>Vui lòng dùng tài khoản có quyền phù hợp / Sign in with an authorized account.</p>
+        <div className="form-actions justify-center">
+          <Link href="/vi/login" className="btn btn-primary">
+            Đăng nhập / Sign in
+          </Link>
+          <Link href="/" className="btn btn-outline">
+            Trang chủ / Home
+          </Link>
+        </div>
+      </div>
     </main>
   );
 }

@@ -1,0 +1,25 @@
+{
+  "environment": "Real Next.js HTTP routes backed by local Nest API",
+  "checks": [
+    "200 /vi",
+    "200 /en",
+    "200 /vi/jobs",
+    "200 /en/jobs?q=React",
+    "200 /vi/companies",
+    "200 /vi/companies/internpath-qa-studio",
+    "200 /vi/register",
+    "200 /vi/register/candidate",
+    "200 /vi/register/recruiter",
+    "200 /vi/login",
+    "200 /robots.txt",
+    "200 /sitemap.xml",
+    "Job detail JSON-LD and actual English alternate",
+    "Old slug redirects 308 to canonical",
+    "Unknown locale returns 404",
+    "Missing job/company pages return HTTP 404 before streaming and are noindex",
+    "Unauthenticated candidate URL redirects to login",
+    "Public Auth.js session endpoint does not expose backend tokens",
+    "Revalidate rejects missing secret",
+    "Authenticated webhook validates tags and invalidates public cache"
+  ]
+}

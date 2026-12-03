@@ -1,0 +1,32 @@
+{
+  "tool": "Google Rich Results Test",
+  "mode": "Code input",
+  "source": "http://localhost:3000/vi/jobs/thuc-tap-sinh-frontend-react-5lon89",
+  "resultUrl": "https://search.google.com/test/rich-results/result?id=aN3K5LFMj2-BVgWOgyaNew",
+  "inputFile": "jobposting-input.html",
+  "inputSha256": "31bc62edd4f2de102cd4c493ce4cb0880e2a7600f880eadf5683b0b537a59f1b",
+  "validItems": 1,
+  "itemType": "JobPosting",
+  "criticalErrors": 0,
+  "nonCriticalWarnings": [
+    {
+      "field": "jobLocation.address.streetAddress",
+      "optional": true
+    },
+    {
+      "field": "jobLocation.address.addressLocality",
+      "optional": true
+    },
+    {
+      "field": "jobLocation.address.postalCode",
+      "optional": true
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "JSON-LD extracted from the real local rendered page and tested in a minimal HTML wrapper, not a public production URL crawl",
+    "Optional address details are absent from backend data; no address was invented to suppress warnings",
+    "Does not certify indexing, full visible-content policy compliance or guarantee a rich result in Search",
+    "Result URL is external and may expire; local input and this observed result are retained"
+  ]
+}

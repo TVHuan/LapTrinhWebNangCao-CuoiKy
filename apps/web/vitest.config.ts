@@ -29,7 +29,20 @@ export default defineConfig({
 
       reporter: ['text', 'html'],
 
-      include: ['src/hooks/**/*.ts', 'src/lib/api/api-error.ts', 'src/lib/permissions.ts'],
+      include: [
+        'src/hooks/**/*.ts',
+        'src/auth.ts',
+        'src/lib/api/{api-error,server,errors}.ts',
+        'src/lib/{permissions,routes,seo,revalidate}.ts',
+        'src/lib/auth/require-user.ts',
+        'src/features/public/query.ts',
+        'src/features/candidate/{actions,profile-draft,validation,job-context}.ts',
+        'src/features/candidate/{profile-editor,job-actions,action-form}.tsx',
+        'src/features/account/actions.ts',
+        'src/features/account/account-form.tsx',
+        'src/features/auth/components/auth-form.tsx',
+        'src/store/slices/profile-draft-slice.ts',
+      ],
 
       thresholds: {
         lines: 50,
