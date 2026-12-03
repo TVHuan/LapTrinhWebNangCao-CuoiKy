@@ -198,6 +198,7 @@ describe('useNotificationStream (T09)', () => {
     const { result } = renderHook(() => useNotificationStream({ locale: 'en' }));
     await flush();
     expect(fetchUnreadCountMock).toHaveBeenCalledTimes(1);
+    expect(result.current.connectionState).toBe('polling');
 
     fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 7 } });
     act(() => vi.advanceTimersByTime(30_000));

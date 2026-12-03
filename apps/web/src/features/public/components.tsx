@@ -63,6 +63,13 @@ export function CompanyLogo({ name, url }: { name: string; url?: string | null }
     </span>
   );
 }
+const WORK_MODE_LABELS: Record<Locale, Record<string, string>> = {
+  vi: { ONSITE: 'Tại văn phòng', REMOTE: 'Từ xa', HYBRID: 'Kết hợp (Hybrid)' },
+  en: { ONSITE: 'On-site', REMOTE: 'Remote', HYBRID: 'Hybrid' },
+};
+export function workModeLabel(mode: string, locale: Locale): string {
+  return WORK_MODE_LABELS[locale]?.[mode] ?? mode;
+}
 export function JobCard({
   job,
   locale,
@@ -77,7 +84,7 @@ export function JobCard({
     <article className="job-card">
       <div className="job-card-top">
         <CompanyLogo name={job.company.name} url={job.company.logoUrl} />
-        <span className="pill">{job.workMode}</span>
+        <span className="pill">{workModeLabel(job.workMode, locale)}</span>
       </div>
       <Link className="job-title" href={`/${job.locale}/jobs/${job.slug}`}>
         <h3>{job.title}</h3>

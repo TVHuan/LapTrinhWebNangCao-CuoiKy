@@ -62,6 +62,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       return;
     }
     setApproveTarget(null);
+    toast.success(msg.toasts.approved);
     router.refresh();
   }
 
@@ -81,6 +82,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
     }
     setRejectTarget(null);
     setReason('');
+    toast.success(msg.toasts.rejected);
     router.refresh();
   }
 

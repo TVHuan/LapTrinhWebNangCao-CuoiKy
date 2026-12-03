@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { isErrorCode } from '@ltwnc/shared';
+import { ZodError } from 'zod';
 
 import { auth } from '@/auth';
 import { requireUser } from '@/lib/auth/require-user';
@@ -83,6 +84,21 @@ export interface ActionResult<T = void> {
 }
 
 export function toActionError(err: unknown): ActionResult<never> {
+  if (err instanceof ZodError) {
+    // Payload sai schema ở server action: trả 400 kèm lỗi theo trường, không lộ JSON thô.
+    return {
+      ok: false,
+      error: {
+        statusCode: 400,
+        code: 'VALIDATION_FAILED',
+        message: err.issues[0]?.message ?? 'Validation failed',
+        details: err.issues.map((issue) => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      },
+    };
+  }
   if (err instanceof BackendApiError) {
     return {
       ok: false,

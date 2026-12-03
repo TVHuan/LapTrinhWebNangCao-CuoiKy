@@ -73,5 +73,13 @@
     "ACTIVE": "Đang hoạt động",
     "LOCKED": "Đã khóa"
   },
-  "reasonTooShort": "Lý do cần tối thiểu 5 ký tự."
+  "reasonTooShort": "Lý do cần tối thiểu 5 ký tự.",
+  "toasts": {
+    "approved": "Đã duyệt công ty",
+    "rejected": "Đã gửi lý do từ chối",
+    "hidden": "Đã ẩn tin",
+    "unhidden": "Đã bỏ ẩn tin",
+    "locked": "Đã khóa tài khoản",
+    "unlocked": "Đã mở khóa tài khoản"
+  }
 }

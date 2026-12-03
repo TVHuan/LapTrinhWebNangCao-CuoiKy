@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { permanentRedirect } from 'next/navigation';
 import { buildJobPostingJsonLd, serializeJsonLd } from '@ltwnc/shared';
 import { getJob } from '@/features/public/data';
-import { CompanyLogo, salary } from '@/features/public/components';
+import { CompanyLogo, salary, workModeLabel } from '@/features/public/components';
 import { JobActions } from '@/features/candidate/job-actions';
 import { seoAlternates } from '@/lib/seo';
 import { dictionary } from '@/i18n/config';
@@ -50,7 +50,7 @@ export default async function JobDetail({ params }: Props) {
                 <Link href={`/${j.company.locale}/companies/${j.company.slug}`}>
                   {j.company.name}
                 </Link>{' '}
-                · {j.location?.name ?? 'Remote'} · {j.workMode}
+                · {j.location?.name ?? 'Remote'} · {workModeLabel(j.workMode, locale)}
               </p>
             </div>
           </div>
@@ -98,7 +98,7 @@ export default async function JobDetail({ params }: Props) {
             </div>
             <div className="detail-row">
               <span>{t.workMode}</span>
-              <strong>{j.workMode}</strong>
+              <strong>{workModeLabel(j.workMode, locale)}</strong>
             </div>
             <div className="detail-row">
               <span>{vi ? 'Số lượng' : 'Openings'}</span>

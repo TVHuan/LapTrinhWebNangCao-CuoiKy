@@ -55,6 +55,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
       return;
     }
     setLockTarget(null);
+    toast.success(msg.toasts.locked);
     router.refresh();
   }
 
@@ -68,6 +69,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
       return;
     }
     setUnlockTarget(null);
+    toast.success(msg.toasts.unlocked);
     router.refresh();
   }
 
