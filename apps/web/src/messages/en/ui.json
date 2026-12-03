@@ -14,5 +14,12 @@
   "reset": "Reset",
   "actions": "Actions",
   "fileTooLarge": "File exceeds maximum allowed size",
-  "fileWrongType": "Unsupported file type"
+  "fileWrongType": "Unsupported file type",
+  "backofficeNav": "Backoffice navigation",
+  "mobileNav": "Mobile navigation",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "errorTitle": "Something went wrong",
+  "tryAgain": "Try again",
+  "breadcrumb": "Breadcrumb"
 }

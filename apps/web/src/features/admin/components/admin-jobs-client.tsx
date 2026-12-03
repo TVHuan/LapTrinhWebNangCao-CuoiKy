@@ -79,7 +79,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
   const columns: DataTableColumn<AdminJob>[] = [
     {
       key: 'title',
-      header: 'Job',
+      header: msg.table.job,
       render: (row) => (
         <div>
           <p className="font-medium">{row.title}</p>
@@ -90,7 +90,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
     },
     {
       key: 'status',
-      header: 'Status / Visibility',
+      header: msg.table.statusVisibility,
       render: (row) => (
         <div className="space-y-1">
           <div className="flex flex-wrap gap-1.5">
@@ -131,8 +131,8 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
         selects={[
           {
             key: 'status',
-            label: 'Status',
-            placeholder: 'All',
+            label: msg.table.status,
+            placeholder: msg.table.all,
             options: Object.values(JobStatus).map((status) => ({
               value: status,
               label: recruiterMsg.statuses[status as keyof typeof recruiterMsg.statuses],
@@ -140,7 +140,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
           },
           {
             key: 'hidden',
-            label: 'Visibility',
+            label: msg.table.visibility,
             placeholder: msg.jobs.allVisibility,
             options: [{ value: 'true', label: msg.jobs.hiddenOnly }],
           },

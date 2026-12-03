@@ -22,7 +22,9 @@ import { NotificationBell } from '@/features/notifications/components/notificati
 import enAdmin from '@/messages/en/admin.json';
 import enRecruiter from '@/messages/en/recruiter.json';
 import viAdmin from '@/messages/vi/admin.json';
+import enUi from '@/messages/en/ui.json';
 import viRecruiter from '@/messages/vi/recruiter.json';
+import viUi from '@/messages/vi/ui.json';
 
 import type { Locale, UserRole } from '@ltwnc/shared';
 import type { ReactNode } from 'react';
@@ -53,6 +55,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
 
   const recruiterNav = (locale === 'en' ? enRecruiter : viRecruiter).nav;
   const adminNav = (locale === 'en' ? enAdmin : viAdmin).nav;
+  const ui = locale === 'en' ? enUi : viUi;
   const otherLocale: Locale = locale === 'vi' ? 'en' : 'vi';
   const switchedPath = pathname.replace(/^\/(vi|en)(?=\/|$)/, `/${otherLocale}`);
 
@@ -135,7 +138,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
           </div>
         </div>
 
-        <nav aria-label="Backoffice navigation" className="space-y-1">
+        <nav aria-label={ui.backofficeNav} className="space-y-1">
           {navItems.map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -192,14 +195,14 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
           className="fixed inset-0 z-50 flex lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile navigation"
+          aria-label={ui.mobileNav}
         >
           <div className="fixed inset-0 bg-[#0c251e]/50" onClick={() => setDrawerOpen(false)} />
           <aside className="relative z-10 w-64 bg-white shadow-xl">
             <div className="flex justify-end p-2">
               <button
                 type="button"
-                aria-label="Close menu"
+                aria-label={ui.closeMenu}
                 onClick={() => setDrawerOpen(false)}
                 className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3]"
               >
@@ -216,7 +219,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label="Open menu"
+              aria-label={ui.openMenu}
               onClick={() => setDrawerOpen(true)}
               className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3] lg:hidden"
             >

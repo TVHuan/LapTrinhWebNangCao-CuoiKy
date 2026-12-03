@@ -58,7 +58,7 @@ export function RecruiterDashboardClient({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: msg.table.status,
       render: (row) => (
         <StatusBadge
           status={row.status}

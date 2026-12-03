@@ -18,7 +18,8 @@
     "jobsByStatus": "Jobs by status (All time)",
     "applicationsByStatus": "Applications by status (All time)",
     "dailyApplications": "Daily applications",
-    "topCompanies": "Top companies by applications"
+    "topCompanies": "Top companies by applications",
+    "daysOption": "{days} days"
   },
   "companies": {
     "title": "Manage Companies",
@@ -51,5 +52,25 @@
     "unlockConfirmTitle": "Confirm unlocking account",
     "unlockConfirmDesc": "The user will be able to log in again.",
     "selfBadge": "You"
+  },
+  "table": {
+    "company": "Company",
+    "applications": "Applications",
+    "job": "Job",
+    "statusVisibility": "Status / Visibility",
+    "user": "User",
+    "role": "Role",
+    "status": "Status",
+    "visibility": "Visibility",
+    "all": "All"
+  },
+  "roles": {
+    "CANDIDATE": "Candidate",
+    "RECRUITER": "Recruiter",
+    "ADMIN": "Admin"
+  },
+  "userStatuses": {
+    "ACTIVE": "Active",
+    "LOCKED": "Locked"
   }
 }
