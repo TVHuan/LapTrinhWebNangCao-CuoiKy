@@ -1,0 +1,18 @@
+{
+  "all": "All",
+  "empty": "No matching results yet",
+  "emptyHint": "Try adjusting your filters or check back for new opportunities.",
+  "back": "Back",
+  "next": "Next",
+  "previous": "Previous",
+  "home": "Home",
+  "save": "Save changes",
+  "pending": "Processing…",
+  "success": "Saved successfully",
+  "status": "Status",
+  "error": "Unable to load data",
+  "retry": "Try again",
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "optional": "Optional"
+}

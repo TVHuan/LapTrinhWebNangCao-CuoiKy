@@ -1,0 +1,19 @@
+{
+  "profile": "My profile",
+  "cvs": "Manage CVs",
+  "applications": "Applications",
+  "saved": "Saved jobs",
+  "recommended": "Recommended jobs",
+  "overview": "Overview",
+  "apply": "Apply now",
+  "upload": "Upload CV",
+  "withdraw": "Withdraw",
+  "submitted": "Submitted",
+  "unsave": "Unsave",
+  "defaultCv": "Set as default",
+  "download": "Download",
+  "remove": "Delete",
+  "cover": "Cover letter",
+  "cv": "Select CV",
+  "saveJob": "Save job"
+}
