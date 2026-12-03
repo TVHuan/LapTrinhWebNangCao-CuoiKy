@@ -1,9 +1,9 @@
 import 'server-only';
-import { redirect } from 'next/navigation';
 
 import { isErrorCode } from '@ltwnc/shared';
 
 import { auth } from '@/auth';
+import { requireUser } from '@/lib/auth/require-user';
 
 import type {
   ApiError,
@@ -190,29 +190,15 @@ export async function apiVoid(path: string, options: ApiRequestOptions = {}): Pr
 }
 
 /**
- * Verifies the user session and role on the server before rendering any backoffice page
- * or executing any Server Action. Redirects to login/unauthorized when called from pages.
+ * Verifies the user session and role on the server before rendering any backoffice page.
+ * Delegates to the shared `requireUser` helper (H01 contract): it handles expired sessions,
+ * backend 401/403 and wrong roles with the same redirects as the rest of the app.
  */
 export async function requireBackofficeUser(
   locale: Locale,
   allowedRoles?: readonly UserRole[],
 ): Promise<ServerAuthContext> {
-  const token = await getServerToken();
-  if (!token) {
-    redirect(`/${locale}/login`);
-  }
-
-  let user: ServerUser;
-  try {
-    user = await apiData<ServerUser>('/auth/me', { locale, token });
-  } catch {
-    redirect(`/${locale}/login`);
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    redirect('/unauthorized');
-  }
-
+  const { user, token } = await requireUser(allowedRoles, locale);
   return { user, token };
 }
 
