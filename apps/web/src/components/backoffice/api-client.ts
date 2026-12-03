@@ -1,7 +1,9 @@
-import { cookies } from 'next/headers';
+import 'server-only';
 import { redirect } from 'next/navigation';
 
 import { isErrorCode } from '@ltwnc/shared';
+
+import { auth } from '@/auth';
 
 import type {
   ApiError,
@@ -103,10 +105,14 @@ export function toActionError(err: unknown): ActionResult<never> {
   };
 }
 
-/** Reads the server-side access token cookie (never exposed to client components). */
+/**
+ * Reads the backend access token from the Auth.js session (server only, never exposed to
+ * client components). Auth.js already refreshes the token pair before it expires.
+ */
 export async function getServerToken(): Promise<string | null> {
-  const store = await cookies();
-  return store.get('access_token')?.value ?? store.get('ltwnc_access_token')?.value ?? null;
+  const session = await auth();
+  if (!session?.backend || session.error) return null;
+  return session.backend.accessToken;
 }
 
 async function parseErrorResponse(res: Response): Promise<BackendApiError> {
@@ -154,7 +160,8 @@ async function rawRequest(path: string, options: ApiRequestOptions = {}): Promis
   const res = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     method: options.method ?? 'GET',
     headers,
-    body: options.formData ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
+    body:
+      options.formData ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
     cache: 'no-store',
   });
 
@@ -170,7 +177,10 @@ export async function apiData<T>(path: string, options: ApiRequestOptions = {}):
   return json.data;
 }
 
-export async function apiPage<T>(path: string, options: ApiRequestOptions = {}): Promise<Paginated<T>> {
+export async function apiPage<T>(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<Paginated<T>> {
   const res = await rawRequest(path, options);
   return (await res.json()) as Paginated<T>;
 }
@@ -200,7 +210,7 @@ export async function requireBackofficeUser(
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    redirect(`/${locale}/unauthorized`);
+    redirect('/unauthorized');
   }
 
   return { user, token };
@@ -244,8 +254,12 @@ export interface MetaCatalog {
 export async function getMetaCatalog(locale: Locale): Promise<MetaCatalog> {
   const [skills, industries, locations] = await Promise.all([
     apiData<SkillItem[]>(`/meta/skills?lang=${locale}`, { locale, token: null }).catch(() => []),
-    apiData<IndustryItem[]>(`/meta/industries?lang=${locale}`, { locale, token: null }).catch(() => []),
-    apiData<LocationItem[]>(`/meta/locations?lang=${locale}`, { locale, token: null }).catch(() => []),
+    apiData<IndustryItem[]>(`/meta/industries?lang=${locale}`, { locale, token: null }).catch(
+      () => [],
+    ),
+    apiData<LocationItem[]>(`/meta/locations?lang=${locale}`, { locale, token: null }).catch(
+      () => [],
+    ),
   ]);
   return { skills, industries, locations };
 }
