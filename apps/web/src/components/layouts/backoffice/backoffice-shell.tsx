@@ -12,11 +12,12 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Role } from '@ltwnc/shared';
 
+import { logoutAction } from '@/features/auth/actions';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import enAdmin from '@/messages/en/admin.json';
 import enRecruiter from '@/messages/en/recruiter.json';
@@ -48,7 +49,6 @@ interface NavItem {
 
 export function BackofficeShell({ locale, user, children }: BackofficeShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const recruiterNav = (locale === 'en' ? enRecruiter : viRecruiter).nav;
@@ -59,15 +59,45 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   const navItems: NavItem[] =
     user.role === Role.ADMIN
       ? [
-          { href: `/${locale}/admin`, label: adminNav.dashboard, icon: <LayoutDashboard className="h-4 w-4" />, exact: true },
-          { href: `/${locale}/admin/companies`, label: adminNav.companies, icon: <Building2 className="h-4 w-4" /> },
-          { href: `/${locale}/admin/jobs`, label: adminNav.jobs, icon: <Briefcase className="h-4 w-4" /> },
-          { href: `/${locale}/admin/users`, label: adminNav.users, icon: <Users className="h-4 w-4" /> },
+          {
+            href: `/${locale}/admin`,
+            label: adminNav.dashboard,
+            icon: <LayoutDashboard className="h-4 w-4" />,
+            exact: true,
+          },
+          {
+            href: `/${locale}/admin/companies`,
+            label: adminNav.companies,
+            icon: <Building2 className="h-4 w-4" />,
+          },
+          {
+            href: `/${locale}/admin/jobs`,
+            label: adminNav.jobs,
+            icon: <Briefcase className="h-4 w-4" />,
+          },
+          {
+            href: `/${locale}/admin/users`,
+            label: adminNav.users,
+            icon: <Users className="h-4 w-4" />,
+          },
         ]
       : [
-          { href: `/${locale}/recruiter`, label: recruiterNav.dashboard, icon: <LayoutDashboard className="h-4 w-4" />, exact: true },
-          { href: `/${locale}/recruiter/company`, label: recruiterNav.company, icon: <Building2 className="h-4 w-4" /> },
-          { href: `/${locale}/recruiter/jobs`, label: recruiterNav.jobs, icon: <Briefcase className="h-4 w-4" /> },
+          {
+            href: `/${locale}/recruiter`,
+            label: recruiterNav.dashboard,
+            icon: <LayoutDashboard className="h-4 w-4" />,
+            exact: true,
+          },
+          {
+            href: `/${locale}/recruiter/company`,
+            label: recruiterNav.company,
+            icon: <Building2 className="h-4 w-4" />,
+          },
+          {
+            href: `/${locale}/recruiter/jobs`,
+            label: recruiterNav.jobs,
+            icon: <Briefcase className="h-4 w-4" />,
+          },
         ];
 
   useEffect(() => {
@@ -80,9 +110,8 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   }, [drawerOpen]);
 
   async function handleLogout() {
-    await fetch('/api/auth/signout', { method: 'POST' }).catch(() => undefined);
-    router.push(`/${locale}/login`);
-    router.refresh();
+    // Auth.js signOut revokes the backend refresh token and clears the session cookie (H02).
+    await logoutAction(locale);
   }
 
   const sidebarContent = (
