@@ -56,6 +56,8 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   const recruiterNav = (locale === 'en' ? enRecruiter : viRecruiter).nav;
   const adminNav = (locale === 'en' ? enAdmin : viAdmin).nav;
   const ui = locale === 'en' ? enUi : viUi;
+  const roleLabels = (locale === 'en' ? enAdmin : viAdmin).roles;
+  const recruiterMsg = locale === 'en' ? enRecruiter : viRecruiter;
   const otherLocale: Locale = locale === 'vi' ? 'en' : 'vi';
   const switchedPath = pathname.replace(/^\/(vi|en)(?=\/|$)/, `/${otherLocale}`);
 
@@ -103,6 +105,13 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
           },
         ];
 
+  const breadcrumbs = buildBreadcrumbs(pathname, navItems, {
+    newJob: recruiterMsg.jobs.create,
+    editJob: recruiterMsg.jobs.edit,
+    jobApplications: recruiterMsg.applications.title,
+    applicationDetail: recruiterMsg.applications.detailTitle,
+  });
+
   useEffect(() => {
     if (!drawerOpen) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -133,7 +142,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
           </Link>
           <div>
             <span className="inline-block rounded-md bg-[#edf5ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#28644b]">
-              {user.role === Role.ADMIN ? 'Admin' : 'Recruiter'}
+              {roleLabels[user.role]}
             </span>
           </div>
         </div>
@@ -226,7 +235,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
               <Menu className="h-5 w-5" />
             </button>
             <div className="text-sm font-medium text-[#172c29]">
-              {user.name} <span className="text-xs text-[#62736f]">({user.role})</span>
+              {user.name} <span className="text-xs text-[#62736f]">({roleLabels[user.role]})</span>
             </div>
           </div>
 
@@ -243,9 +252,79 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
         </header>
 
         <main id="main-content" className="min-w-0 flex-1 p-4 sm:p-6">
+          {breadcrumbs.length > 1 && (
+            <nav aria-label={ui.breadcrumb} className="mb-4 text-xs text-[#62736f]">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                {breadcrumbs.map((crumb, index) => {
+                  const last = index === breadcrumbs.length - 1;
+                  return (
+                    <li key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
+                      {last || !crumb.href ? (
+                        <span
+                          aria-current={last ? 'page' : undefined}
+                          className="font-medium text-[#172c29]"
+                        >
+                          {crumb.label}
+                        </span>
+                      ) : (
+                        <Link href={crumb.href} className="hover:text-[#087f6b]">
+                          {crumb.label}
+                        </Link>
+                      )}
+                      {!last && <span aria-hidden="true">/</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )}
           {children}
         </main>
       </div>
     </div>
   );
+}
+
+export interface Breadcrumb {
+  label: string;
+  href?: string;
+}
+
+export interface BreadcrumbLabels {
+  newJob: string;
+  editJob: string;
+  jobApplications: string;
+  applicationDetail: string;
+}
+
+/**
+ * Builds breadcrumbs from the role navigation: home → section → sub page.
+ * Only routes that exist in the backoffice are linked.
+ */
+export function buildBreadcrumbs(
+  pathname: string,
+  navItems: ReadonlyArray<Pick<NavItem, 'href' | 'label' | 'exact'>>,
+  labels: BreadcrumbLabels,
+): Breadcrumb[] {
+  const home = navItems.find((item) => item.exact) ?? navItems[0];
+  if (!home) return [];
+  const crumbs: Breadcrumb[] = [{ label: home.label, href: home.href }];
+  if (pathname === home.href) return crumbs;
+
+  const section = navItems
+    .filter((item) => !item.exact && pathname.startsWith(item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  // Application detail lives under /recruiter/applications but belongs to the jobs section.
+  const jobsSection = navItems.find((item) => item.href.endsWith('/recruiter/jobs'));
+  const parent =
+    section ?? (/\/recruiter\/applications\//.test(pathname) ? jobsSection : undefined);
+  if (parent) crumbs.push({ label: parent.label, href: parent.href });
+
+  let sub: string | undefined;
+  if (/\/recruiter\/jobs\/new$/.test(pathname)) sub = labels.newJob;
+  else if (/\/recruiter\/jobs\/[^/]+\/edit$/.test(pathname)) sub = labels.editJob;
+  else if (/\/recruiter\/jobs\/[^/]+\/applications$/.test(pathname)) sub = labels.jobApplications;
+  else if (/\/recruiter\/applications\/[^/]+$/.test(pathname)) sub = labels.applicationDetail;
+  if (sub) crumbs.push({ label: sub });
+  return crumbs;
 }
