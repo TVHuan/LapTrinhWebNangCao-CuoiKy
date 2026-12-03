@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { authenticate } from '@/features/auth/actions';
 import { dictionary } from '@/i18n/config';
+import { Input } from '@/components/ui/input';
 import type { Locale } from '@/lib/routes';
 export function AuthForm({
   locale,
@@ -37,7 +38,7 @@ export function AuthForm({
         {kind !== 'login' && (
           <label className="field">
             <span id={`${prefix}-name-label`}> {t.name} </span>
-            <input
+            <Input
               name="name"
               aria-labelledby={`${prefix}-name-label`}
               aria-describedby={state.fields?.name ? `${prefix}-name-error` : undefined}
@@ -60,7 +61,7 @@ export function AuthForm({
         )}
         <label className="field">
           <span id={`${prefix}-email-label`}>Email</span>
-          <input
+          <Input
             type="email"
             name="email"
             aria-labelledby={`${prefix}-email-label`}
@@ -83,7 +84,7 @@ export function AuthForm({
         </label>
         <label className="field">
           <span id={`${prefix}-password-label`}>{t.password}</span>
-          <input
+          <Input
             type="password"
             name="password"
             aria-labelledby={`${prefix}-password-label`}
@@ -113,7 +114,7 @@ export function AuthForm({
               <span id={`${prefix}-companyName-label`}>
                 {vi ? 'Tên công ty (tiếng Việt)' : 'Company name (Vietnamese)'}
               </span>
-              <input
+              <Input
                 aria-invalid={!!state.fields?.companyName}
                 name="companyName"
                 aria-labelledby={`${prefix}-companyName-label`}
@@ -137,7 +138,7 @@ export function AuthForm({
             <label className="field">
               <span id={`${prefix}-website-label`}>Website</span>
               <small>{t.optional}</small>
-              <input
+              <Input
                 type="url"
                 name="website"
                 aria-labelledby={`${prefix}-website-label`}

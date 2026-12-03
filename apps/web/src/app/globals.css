@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'react-day-picker/style.css';
 /* Giao diện chỉ có theme sáng: dark: chỉ bật khi có class .dark, không theo hệ điều hành
    (tránh card nền tối trong shell sáng làm giảm tương phản). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -9,6 +10,33 @@
   --muted: #62736f;
   --line: #e1e9e5;
   --surface: #fff;
+}
+.calendar-popover .rdp-root {
+  --rdp-accent-color: #087f6b;
+  --rdp-accent-background-color: #edf7f3;
+  --rdp-day-width: 38px;
+  --rdp-day-height: 38px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-border-radius: 9px;
+  --rdp-nav_button-width: 32px;
+  --rdp-nav_button-height: 32px;
+  color: #172c29;
+  font-size: 13px;
+}
+.calendar-popover .rdp-button_next,
+.calendar-popover .rdp-button_previous {
+  border-radius: 8px;
+}
+.calendar-popover .rdp-button_next:hover,
+.calendar-popover .rdp-button_previous:hover,
+.calendar-popover .rdp-day_button:hover:not([disabled]) {
+  background: #edf7f3;
+  color: #066956;
+}
+.calendar-popover .rdp-day_button:focus-visible {
+  outline: 2px solid #19a58d;
+  outline-offset: 2px;
 }
 .user-avatar {
   display: inline-flex;
@@ -89,8 +117,17 @@ button {
     transform 0.18s;
 }
 :focus-visible {
-  outline: 3px solid #19a58d;
-  outline-offset: 4px;
+  outline: none;
+}
+a:focus-visible,
+button:focus-visible:not([role='combobox']):not([aria-haspopup='dialog']),
+summary:focus-visible {
+  outline: 2px solid #19a58d;
+  outline-offset: 2px;
+}
+input[type='checkbox']:focus-visible {
+  outline: 1px solid #087f6b;
+  outline-offset: 2px;
 }
 h1,
 h2,
@@ -117,7 +154,7 @@ p {
   color: var(--muted);
 }
 .container {
-  width: min(1184px, calc(100% - 64px));
+  width: calc(100% - 200px);
   margin: auto;
 }
 .site-header {
@@ -298,14 +335,24 @@ p {
   border-radius: 11px;
   box-shadow: 0 8px 25px #294d3310;
 }
+.search-bar:focus-within {
+  border-color: #087f6b;
+}
 .search-bar input {
   min-width: 0;
   flex: 1;
-  border: 0;
+  border: 0 !important;
   background: transparent;
-  outline-offset: 0;
+  box-shadow: none !important;
+  outline: none !important;
   height: 44px;
   font-size: 14px;
+}
+.search-bar input:focus,
+.search-bar input:focus-visible {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 .search-hint {
   display: flex;
@@ -673,7 +720,7 @@ p {
 }
 .listing-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 320px) minmax(0, 1fr);
   gap: 30px;
 }
 .filter-panel {
@@ -688,6 +735,9 @@ p {
 .filter-panel h2 {
   font-size: 18px;
   margin-bottom: 20px;
+}
+.filter-panel form > .w-full {
+  margin-bottom: 19px;
 }
 .field {
   display: flex;
@@ -780,6 +830,15 @@ p {
 .panel + .panel {
   margin-top: 22px;
 }
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.account-grid > .panel {
+  margin: 0;
+}
 .prose {
   color: #455b51;
   font-size: 14px;
@@ -840,8 +899,7 @@ p {
 }
 .auth-story {
   background: #eaf3eb;
-  padding: 85px max(40px, calc((100vw - 1184px) / 2));
-  padding-right: 65px;
+  padding: 85px 100px;
   display: flex;
   justify-content: center;
   flex-direction: column;
@@ -1154,7 +1212,16 @@ p {
     padding-bottom: 85px;
   }
 }
+@media (max-width: 1250px) {
+  .listing-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 22px;
+  }
+}
 @media (max-width: 1100px) {
+  .container {
+    width: calc(100% - 64px);
+  }
   .desktop-nav {
     gap: 16px;
   }
@@ -1185,10 +1252,6 @@ p {
   .auth-story h2 {
     font-size: 40px;
   }
-  .listing-layout {
-    grid-template-columns: 220px 1fr;
-    gap: 22px;
-  }
   .detail-grid {
     grid-template-columns: minmax(0, 1fr) 280px;
   }
@@ -1196,6 +1259,9 @@ p {
 @media (max-width: 800px) {
   .container {
     width: calc(100% - 36px);
+  }
+  .account-grid {
+    grid-template-columns: 1fr;
   }
   .header-inner {
     height: 72px;

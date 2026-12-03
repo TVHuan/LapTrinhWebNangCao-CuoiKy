@@ -6,6 +6,8 @@ import type { PublicJobDetail } from '@ltwnc/shared';
 import { ActionForm } from './action-form';
 import type { Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 export function JobActions({ job, locale }: { job: PublicJobDetail; locale: Locale }) {
   const [context, setContext] = useState<JobContext | null>(null),
     t = dictionary(locale),
@@ -145,35 +147,30 @@ export function JobActions({ job, locale }: { job: PublicJobDetail; locale: Loca
                 : 'Send your profile and selected CV to the employer? A snapshot of your profile will be saved with this application.'
             }
           >
-            <label className="field">
-              {t.cv}
-              <select
+            <div className="field">
+              <Select
                 name="cvFileId"
+                label={t.cv}
                 required
                 defaultValue={cvs.find((c) => c.isDefault)?.id ?? cvs[0].id}
-              >
-                {cvs.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.originalName}
-                    {c.isDefault ? ' ★' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              {t.cover}
-              <textarea
+                options={cvs.map((cv) => ({
+                  value: cv.id,
+                  label: `${cv.originalName}${cv.isDefault ? ' ★' : ''}`,
+                }))}
+              />
+            </div>
+            <div className="field">
+              <Textarea
                 name="coverLetter"
+                label={t.cover}
                 maxLength={3000}
                 rows={5}
                 placeholder={
                   vi ? 'Giới thiệu ngắn về bạn…' : 'Tell the team a little about yourself…'
                 }
+                hint={`${t.optional} · 3.000 ${vi ? 'ký tự' : 'characters'}`}
               />
-              <small>
-                {t.optional} · 3.000 {vi ? 'ký tự' : 'characters'}
-              </small>
-            </label>
+            </div>
           </ActionForm>
         </div>
       )}

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { publicCompaniesQuerySchema, type PublicCompanyListItem } from '@ltwnc/shared';
 import { apiPage } from '@/lib/api/server';
 import { getMeta } from '@/lib/api/meta';
@@ -57,38 +59,44 @@ export default async function Companies({
       <section className="section">
         <div className="container">
           <form className="panel form-grid mb-7" action={`/${locale}/companies`}>
-            <label className="field">
-              {t.company}
-              <input
-                name="q"
-                defaultValue={first(q.q)}
-                placeholder={vi ? 'Tên công ty' : 'Company name'}
-              />
-            </label>
-            <label className="field">
-              {t.location}
-              <select name="locationId" defaultValue={first(q.locationId) ?? ''}>
-                <option value="">{t.all}</option>
-                {meta.status === 'fulfilled' &&
-                  meta.value.locations.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label className="field">
-              {vi ? 'Lĩnh vực' : 'Industry'}
-              <select name="industryId" defaultValue={first(q.industryId) ?? ''}>
-                <option value="">{t.all}</option>
-                {meta.status === 'fulfilled' &&
-                  meta.value.industries.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <Input
+              name="q"
+              label={t.company}
+              defaultValue={first(q.q)}
+              placeholder={vi ? 'Tên công ty' : 'Company name'}
+            />
+            <Select
+              name="locationId"
+              label={t.location}
+              placeholder={t.all}
+              searchPlaceholder={vi ? 'Tìm địa điểm...' : 'Search locations...'}
+              emptyLabel={vi ? 'Không tìm thấy địa điểm' : 'No locations found'}
+              defaultValue={first(q.locationId) ?? ''}
+              options={
+                meta.status === 'fulfilled'
+                  ? meta.value.locations.map((location) => ({
+                      value: location.id,
+                      label: location.name,
+                    }))
+                  : []
+              }
+            />
+            <Select
+              name="industryId"
+              label={vi ? 'Lĩnh vực' : 'Industry'}
+              placeholder={t.all}
+              searchPlaceholder={vi ? 'Tìm lĩnh vực...' : 'Search industries...'}
+              emptyLabel={vi ? 'Không tìm thấy lĩnh vực' : 'No industries found'}
+              defaultValue={first(q.industryId) ?? ''}
+              options={
+                meta.status === 'fulfilled'
+                  ? meta.value.industries.map((industry) => ({
+                      value: industry.id,
+                      label: industry.name,
+                    }))
+                  : []
+              }
+            />
             <div className="form-actions">
               <button className="btn btn-primary">{t.filter}</button>
               <Link className="text-link" href={`/${locale}/companies`}>

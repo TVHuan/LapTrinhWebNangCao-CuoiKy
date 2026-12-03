@@ -88,7 +88,7 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
           <Select
             label={msg.dashboard.daysRange}
             value={String(stats.days)}
-            onChange={(event) => router.push(`${pathname}?days=${event.target.value}`)}
+            onValueChange={(value) => router.push(`${pathname}?days=${value}`)}
             options={[
               { value: '7', label: msg.dashboard.daysOption.replace('{days}', '7') },
               { value: '30', label: msg.dashboard.daysOption.replace('{days}', '30') },

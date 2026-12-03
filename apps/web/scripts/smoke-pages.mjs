@@ -22,10 +22,15 @@ for (const route of [
   '/vi/register/recruiter',
   '/vi/login',
   '/robots.txt',
+  '/favicon.ico',
   '/sitemap.xml',
 ]) {
   const r = await fetch(base + route);
   assert.equal(r.status, 200, route);
+  if (route === '/favicon.ico') {
+    assert.match(r.headers.get('content-type') ?? '', /icon/i);
+    assert.deepEqual([...new Uint8Array(await r.arrayBuffer())].slice(0, 6), [0, 0, 1, 0, 1, 0]);
+  }
   checks.push(`200 ${route}`);
 }
 const detail = await fetch(report.jobUrl);

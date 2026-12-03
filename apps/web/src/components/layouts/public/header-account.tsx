@@ -1,11 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { UserAvatar } from '@/features/account/user-avatar';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
-import { getHeaderUser, type HeaderUser } from '@/features/auth/header-user';
+import type { HeaderUser } from '@/features/auth/header-user';
 import { roleHome, type Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
 export function HeaderAccount({
@@ -13,28 +12,20 @@ export function HeaderAccount({
   initialUser,
 }: {
   locale: Locale;
-  initialUser?: HeaderUser;
+  initialUser: HeaderUser | null;
 }) {
-  const [user, setUser] = useState<HeaderUser | null>(null),
-    pathname = usePathname(),
-    t = dictionary(locale);
-  useEffect(() => {
-    if (initialUser) return;
-    let active = true;
-    getHeaderUser()
-      .then((value) => {
-        if (active) setUser(value);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [pathname, initialUser]);
-  const current = initialUser ?? user;
+  const pathname = usePathname();
+  const t = dictionary(locale);
+  const current = initialUser;
+  const accountReturnTo =
+    pathname === `/${locale}/account` ? roleHome(current?.role ?? 'CANDIDATE', locale) : pathname;
   return current ? (
     <>
       <NotificationBell locale={locale} role={current.role} compact />
-      <Link className="login-link account-link" href={`/${locale}/account`}>
+      <Link
+        className="login-link account-link"
+        href={`/${locale}/account?returnTo=${encodeURIComponent(accountReturnTo)}`}
+      >
         <UserAvatar url={current.avatarUrl} name={current.name} />
         <span>{current.name}</span>
       </Link>

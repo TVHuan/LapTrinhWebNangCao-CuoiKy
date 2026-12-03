@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import {
@@ -18,14 +18,14 @@ import {
 import { MarkdownPreview } from '@/components/backoffice/markdown-preview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Textarea } from '@/components/ui/textarea';
 import enRecruiter from '@/messages/en/recruiter.json';
-import enUi from '@/messages/en/ui.json';
 import viRecruiter from '@/messages/vi/recruiter.json';
-import viUi from '@/messages/vi/ui.json';
 
 import {
   closeRecruiterJobAction,
@@ -68,7 +68,6 @@ function toDatetimeLocalValue(iso: string | null | undefined): string {
 export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps) {
   const router = useRouter();
   const msg = locale === 'en' ? enRecruiter : viRecruiter;
-  const ui = locale === 'en' ? enUi : viUi;
 
   const [includeEnglish, setIncludeEnglish] = useState(Boolean(job?.translations.en));
   const [previewMode, setPreviewMode] = useState(false);
@@ -78,6 +77,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -332,14 +332,23 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
           className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select
-              label={msg.jobs.workMode}
-              options={Object.values(WorkMode).map((mode) => ({
-                value: mode,
-                label: msg.jobs.workModes[mode],
-              }))}
-              error={errors.workMode?.message}
-              {...register('workMode')}
+            <Controller
+              name="workMode"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label={msg.jobs.workMode}
+                  options={Object.values(WorkMode).map((mode) => ({
+                    value: mode,
+                    label: msg.jobs.workModes[mode],
+                  }))}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={() => field.onBlur()}
+                  ref={field.ref}
+                  error={errors.workMode?.message}
+                />
+              )}
             />
             <Input
               label={msg.jobs.quantity}
@@ -349,18 +358,27 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
               error={errors.quantity?.message}
               {...register('quantity', { valueAsNumber: true })}
             />
-            <Select
-              label={msg.company.location}
-              placeholder="-"
-              options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
-              error={errors.locationId?.message}
-              {...register('locationId', { setValueAs: (v: string) => (v === '' ? null : v) })}
+            <Controller
+              name="locationId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label={msg.company.location}
+                  placeholder="-"
+                  options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
+                  value={field.value ?? ''}
+                  onValueChange={(value) => field.onChange(value || null)}
+                  onBlur={() => field.onBlur()}
+                  ref={field.ref}
+                  error={errors.locationId?.message}
+                />
+              )}
             />
-            <Input
+            <DateTimePicker
               label={msg.jobs.expiresAt}
-              type="datetime-local"
               value={expiresLocal}
-              onChange={(event) => setExpiresLocal(event.target.value)}
+              onChange={setExpiresLocal}
+              locale={locale}
               error={errors.expiresAt?.message}
             />
           </div>
@@ -372,10 +390,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
           />
 
           <div className="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" {...register('isPaid')} />
-              {msg.jobs.isPaid}
-            </label>
+            <Checkbox label={msg.jobs.isPaid} {...register('isPaid')} />
             {isPaid && (
               <div className="grid gap-4 sm:grid-cols-3">
                 <Input
@@ -392,10 +407,19 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
                   error={errors.salaryMax?.message}
                   {...register('salaryMax', { setValueAs: toOptionalNumber })}
                 />
-                <Select
-                  label={msg.jobs.currency}
-                  options={CURRENCIES.map((c) => ({ value: c, label: c }))}
-                  {...register('currency')}
+                <Controller
+                  name="currency"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      label={msg.jobs.currency}
+                      options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={() => field.onBlur()}
+                      ref={field.ref}
+                    />
+                  )}
                 />
               </div>
             )}
@@ -465,14 +489,11 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
           </fieldset>
 
           <div className="space-y-4 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              <input
-                type="checkbox"
-                checked={includeEnglish}
-                onChange={(event) => setIncludeEnglish(event.target.checked)}
-              />
-              {msg.company.includeEnglish}
-            </label>
+            <Checkbox
+              label={msg.company.includeEnglish}
+              checked={includeEnglish}
+              onChange={(event) => setIncludeEnglish(event.target.checked)}
+            />
             {includeEnglish && (
               <div className="space-y-4 pt-2">
                 <Input

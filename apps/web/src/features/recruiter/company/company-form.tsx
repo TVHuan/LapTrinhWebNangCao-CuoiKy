@@ -2,13 +2,14 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { COMPANY_SIZES, CompanyStatus, companyInfoSchema } from '@ltwnc/shared';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FileUpload } from '@/components/ui/file-upload';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -55,6 +56,7 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     reset,
@@ -264,26 +266,53 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
               setValueAs: (v: string) => (v.trim() === '' ? null : v.trim()),
             })}
           />
-          <Select
-            label={t.size}
-            placeholder="-"
-            options={COMPANY_SIZES.map((s) => ({ value: s, label: s }))}
-            error={errors.size?.message}
-            {...register('size', { setValueAs: (v: string) => (v === '' ? null : v) })}
+          <Controller
+            name="size"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label={t.size}
+                placeholder="-"
+                options={COMPANY_SIZES.map((s) => ({ value: s, label: s }))}
+                value={field.value ?? ''}
+                onValueChange={(value) => field.onChange(value || null)}
+                onBlur={() => field.onBlur()}
+                ref={field.ref}
+                error={errors.size?.message}
+              />
+            )}
           />
-          <Select
-            label={t.industry}
-            placeholder="-"
-            options={industries.map((item) => ({ value: item.id, label: item.name }))}
-            error={errors.industryId?.message}
-            {...register('industryId', { setValueAs: (v: string) => (v === '' ? null : v) })}
+          <Controller
+            name="industryId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label={t.industry}
+                placeholder="-"
+                options={industries.map((item) => ({ value: item.id, label: item.name }))}
+                value={field.value ?? ''}
+                onValueChange={(value) => field.onChange(value || null)}
+                onBlur={() => field.onBlur()}
+                ref={field.ref}
+                error={errors.industryId?.message}
+              />
+            )}
           />
-          <Select
-            label={t.location}
-            placeholder="-"
-            options={locations.map((item) => ({ value: item.id, label: item.name }))}
-            error={errors.locationId?.message}
-            {...register('locationId', { setValueAs: (v: string) => (v === '' ? null : v) })}
+          <Controller
+            name="locationId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label={t.location}
+                placeholder="-"
+                options={locations.map((item) => ({ value: item.id, label: item.name }))}
+                value={field.value ?? ''}
+                onValueChange={(value) => field.onChange(value || null)}
+                onBlur={() => field.onBlur()}
+                ref={field.ref}
+                error={errors.locationId?.message}
+              />
+            )}
           />
         </div>
 
@@ -305,14 +334,11 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
         </fieldset>
 
         <div className="space-y-4 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={includeEnglish}
-              onChange={(event) => setIncludeEnglish(event.target.checked)}
-            />
-            {t.includeEnglish}
-          </label>
+          <Checkbox
+            label={t.includeEnglish}
+            checked={includeEnglish}
+            onChange={(event) => setIncludeEnglish(event.target.checked)}
+          />
 
           {includeEnglish && (
             <div className="space-y-4 pt-2">

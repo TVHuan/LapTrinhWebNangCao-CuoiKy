@@ -14,6 +14,12 @@ make dev     # chạy API ở http://localhost:4000/api/v1
 
 Không có `make` thì dùng npm tương ứng: `npm install` ở gốc, `node scripts/env.mjs`, `docker compose up -d --wait`, `npm run migration:run`, `npm run dev`.
 
+`npm run dev` tự build shared và kiểm tra PostgreSQL trước khi chạy API. Nếu PostgreSQL
+local tại `POSTGRES_PORT` chưa chạy, script bật Docker Compose và chờ database sẵn sàng.
+Mở Docker Desktop trước; nếu engine chưa sẵn sàng, script báo hướng xử lý rồi dừng.
+Database ngoài máy chỉ được kiểm tra kết nối. Script không chạy migration hoặc seed lại dữ liệu.
+Có thể bật riêng PostgreSQL + Mailpit bằng `npm run infra:up` (ở đây hoặc ở gốc repo).
+
 ## Lệnh make
 
 Gõ `make` để xem đầy đủ.

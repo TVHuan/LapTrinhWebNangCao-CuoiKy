@@ -1,8 +1,13 @@
-import { useId } from 'react';
+'use client';
+
+import * as Popover from '@radix-ui/react-popover';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { Command } from 'cmdk';
+import { forwardRef, useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import type { SelectHTMLAttributes } from 'react';
+const CLEAR_VALUE = '__ltwnc_select_clear__';
 
 export interface SelectOption<V extends string = string> {
   value: V;
@@ -10,56 +15,189 @@ export interface SelectOption<V extends string = string> {
   disabled?: boolean;
 }
 
-export interface SelectProps<V extends string = string> extends Omit<
-  SelectHTMLAttributes<HTMLSelectElement>,
-  'children'
-> {
+export interface SelectProps<V extends string = string> {
   options: ReadonlyArray<SelectOption<V>>;
   label?: string;
   error?: string;
+  hint?: string;
+  ariaLabel?: string;
+  ariaInvalid?: boolean;
   placeholder?: string;
+  searchPlaceholder?: string;
+  emptyLabel?: string;
+  id?: string;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  disabled?: boolean;
+  required?: boolean;
+  className?: string;
+  containerClassName?: string;
+  onValueChange?: (value: string) => void;
+  onChange?: (event: { target: { name?: string; value: string } }) => void;
+  onBlur?: () => void;
 }
 
-export function Select<V extends string = string>({
-  options,
-  label,
-  error,
-  placeholder,
-  className,
-  id,
-  ...props
-}: SelectProps<V>) {
+function normalizeSearch(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
+}
+
+/** Searchable accessible combobox, styled to match the shared form system. */
+export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
+  {
+    options,
+    label,
+    error,
+    hint,
+    ariaLabel,
+    ariaInvalid,
+    placeholder,
+    searchPlaceholder = 'Search options...',
+    emptyLabel = 'No options found',
+    className,
+    containerClassName,
+    id,
+    name,
+    value,
+    defaultValue,
+    disabled,
+    required,
+    onValueChange,
+    onChange,
+    onBlur,
+  },
+  ref,
+) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const listId = `${fieldId}-listbox`;
   const errorId = `${fieldId}-error`;
+  const hintId = `${fieldId}-hint`;
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? '');
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const selectedValue = value === undefined ? uncontrolledValue : value;
+  const selectedOption = options.find((option) => option.value === selectedValue);
+
+  function selectValue(nextValue: string) {
+    const normalizedValue = nextValue === CLEAR_VALUE ? '' : nextValue;
+    if (value === undefined) setUncontrolledValue(normalizedValue);
+    onValueChange?.(normalizedValue);
+    onChange?.({ target: { name, value: normalizedValue } });
+    setSearch('');
+    setOpen(false);
+  }
 
   return (
-    <div className="w-full space-y-2">
+    <div className={cn('w-full space-y-2', containerClassName)}>
       {label && (
-        <label htmlFor={fieldId} className="text-sm font-medium">
+        <label htmlFor={fieldId} className="block text-sm font-medium text-[#172c29]">
           {label}
         </label>
       )}
-      <select
-        id={fieldId}
-        className={cn(
-          'h-11 w-full rounded-lg border border-[#cfdcd3] bg-white px-3 text-sm text-[#172c29] outline-none transition',
-          'focus:border-[#087f6b] focus:ring-2 focus:ring-[#087f6b]/15',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          error && 'border-red-500',
-          className,
-        )}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        {...props}
+      {name && <input type="hidden" name={name} value={selectedValue} disabled={disabled} />}
+      <Popover.Root
+        open={open}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          if (!nextOpen) setSearch('');
+        }}
       >
-        {placeholder !== undefined && <option value="">{placeholder}</option>}
-        {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        <Popover.Trigger asChild>
+          <button
+            id={fieldId}
+            ref={ref}
+            type="button"
+            role="combobox"
+            aria-label={ariaLabel}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-required={required || undefined}
+            aria-invalid={Boolean(error || ariaInvalid)}
+            aria-describedby={error ? errorId : hint ? hintId : undefined}
+            disabled={disabled}
+            onBlur={onBlur}
+            className={cn(
+              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:border-[#087f6b] disabled:cursor-not-allowed disabled:opacity-50',
+              'focus-visible:outline-none focus-visible:ring-0',
+              !selectedOption && 'text-[#62736f]',
+              error && 'border-red-500 focus-visible:border-red-500',
+              className,
+            )}
+          >
+            <span className="truncate">{selectedOption?.label ?? placeholder ?? ''}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
+          </button>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            align="start"
+            sideOffset={5}
+            className="z-[100] w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-lg border border-[#d7e2dc] bg-white text-[#172c29] shadow-xl outline-none"
+            onOpenAutoFocus={(event) => event.preventDefault()}
+          >
+            <Command
+              label={ariaLabel ?? label ?? placeholder ?? 'Options'}
+              loop
+              filter={(itemValue, searchValue, keywords) => {
+                const haystack = normalizeSearch([itemValue, ...(keywords ?? [])].join(' '));
+                return haystack.includes(normalizeSearch(searchValue)) ? 1 : 0;
+              }}
+              className="overflow-hidden bg-white"
+            >
+              <div className="flex items-center gap-2 border-b border-[#e1e9e5] px-3">
+                <Search className="h-4 w-4 shrink-0 text-[#62736f]" aria-hidden="true" />
+                <Command.Input
+                  autoFocus
+                  value={search}
+                  onValueChange={setSearch}
+                  placeholder={searchPlaceholder}
+                  className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#87958f] focus-visible:outline-none"
+                />
+              </div>
+              <Command.List id={listId} className="max-h-64 overflow-y-auto p-1">
+                <Command.Empty className="px-3 py-2 text-sm text-[#62736f]">
+                  {emptyLabel}
+                </Command.Empty>
+                {placeholder && (
+                  <Command.Item
+                    value={CLEAR_VALUE}
+                    keywords={[placeholder]}
+                    onSelect={selectValue}
+                    className="flex min-h-9 cursor-pointer items-center rounded-md px-3 py-1.5 text-sm text-[#62736f] aria-selected:bg-[#edf7f3] aria-selected:text-[#066956]"
+                  >
+                    {placeholder}
+                  </Command.Item>
+                )}
+                {options.map((option) => (
+                  <Command.Item
+                    key={option.value}
+                    value={option.value}
+                    keywords={[option.label]}
+                    disabled={option.disabled}
+                    onSelect={selectValue}
+                    className="flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm aria-selected:bg-[#edf7f3] aria-selected:text-[#066956] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40"
+                  >
+                    <span className="min-w-0 truncate">{option.label}</span>
+                    {selectedValue === option.value && (
+                      <Check className="h-4 w-4 shrink-0 text-[#087f6b]" aria-hidden="true" />
+                    )}
+                  </Command.Item>
+                ))}
+              </Command.List>
+            </Command>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+      {hint && !error && (
+        <p id={hintId} className="text-xs text-[#62736f]">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={errorId} role="alert" className="text-xs text-red-600">
           {error}
@@ -67,4 +205,4 @@ export function Select<V extends string = string>({
       )}
     </div>
   );
-}
+});

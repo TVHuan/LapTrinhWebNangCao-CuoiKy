@@ -10,6 +10,7 @@ import { EmptyState, Pagination } from '@/features/public/components';
 import { cleanQuery, first, queryString, type SearchQuery } from '@/features/public/query';
 import { dictionary, statusLabel } from '@/i18n/config';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { Select } from '@/components/ui/select';
 import type { Locale } from '@/lib/routes';
 export default async function Applications({
   params,
@@ -36,17 +37,17 @@ export default async function Applications({
           : 'Follow every step of your application journey.'}
       </p>
       <form action={`/${locale}/candidate/applications`} className="flex items-end gap-4 mb-6">
-        <label className="field mb-0">
-          {t.status}
-          <select name="status" defaultValue={first(q.status) ?? ''}>
-            <option value="">{t.all}</option>
-            {Object.values(ApplicationStatus).map((s) => (
-              <option value={s} key={s}>
-                {statusLabel(s, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          name="status"
+          label={t.status}
+          placeholder={t.all}
+          defaultValue={first(q.status) ?? ''}
+          options={Object.values(ApplicationStatus).map((status) => ({
+            value: status,
+            label: statusLabel(status, locale),
+          }))}
+          containerClassName="mb-0"
+        />
         <button className="btn btn-primary">{t.filter}</button>
       </form>
       {data.data.length ? (
