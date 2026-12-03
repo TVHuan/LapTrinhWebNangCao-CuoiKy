@@ -12,12 +12,7 @@ export interface StatCardProps {
 
 export function StatCard({ label, value, hint, icon, className }: StatCardProps) {
   return (
-    <div
-      className={cn(
-        'rounded-xl border border-[#e1e9e5] bg-white p-5 shadow-xs',
-        className,
-      )}
-    >
+    <div className={cn('rounded-xl border border-[#e1e9e5] bg-white p-5 shadow-xs', className)}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-[#62736f]">{label}</p>
         {icon && <span className="text-[#62736f]">{icon}</span>}

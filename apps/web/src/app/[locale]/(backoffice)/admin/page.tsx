@@ -9,7 +9,6 @@ import { AdminDashboardClient } from '@/features/admin/components/admin-dashboar
 
 import type { AdminStats } from '@ltwnc/shared';
 
-
 export default async function AdminDashboardPage({
   params,
   searchParams,
@@ -23,7 +22,8 @@ export default async function AdminDashboardPage({
   const { token } = await requireBackofficeUser(locale, [Role.ADMIN]);
 
   const rawDays = Number(query.days ?? '30');
-  const days = Number.isFinite(rawDays) && rawDays >= 1 && rawDays <= 365 ? Math.trunc(rawDays) : 30;
+  const days =
+    Number.isFinite(rawDays) && rawDays >= 1 && rawDays <= 365 ? Math.trunc(rawDays) : 30;
 
   const stats = await apiData<AdminStats>(`/admin/stats?days=${days}`, { locale, token });
 

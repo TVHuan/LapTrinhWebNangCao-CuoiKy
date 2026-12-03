@@ -190,9 +190,7 @@ export function NotificationBell({
                           <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#087f6b]" />
                         )}
                       </div>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-[#62736f]">
-                        {item.body}
-                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[#62736f]">{item.body}</p>
                     </button>
                   </li>
                 ))}

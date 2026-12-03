@@ -115,7 +115,9 @@ describe('UI primitives (T01)', () => {
 
     rerender(
       <DataTable
-        columns={[{ key: 'name', header: 'Name', render: (r: { id: string; name: string }) => r.name }]}
+        columns={[
+          { key: 'name', header: 'Name', render: (r: { id: string; name: string }) => r.name },
+        ]}
         rows={[]}
         getRowKey={(r) => r.id}
         emptyTitle="No rows"

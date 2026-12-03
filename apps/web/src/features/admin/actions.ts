@@ -4,11 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { Role, hideJobSchema, rejectCompanySchema } from '@ltwnc/shared';
 
-import {
-  apiData,
-  assertBackofficeRole,
-  toActionError,
-} from '@/components/backoffice/api-client';
+import { apiData, assertBackofficeRole, toActionError } from '@/components/backoffice/api-client';
 
 import type { ActionResult } from '@/components/backoffice/api-client';
 import type { AdminCompany, AdminJob, AdminUser, Locale } from '@ltwnc/shared';

@@ -1,6 +1,5 @@
 ﻿import { API_BASE_URL, getServerToken } from '@/components/backoffice/api-client';
 
-
 /**
  * Server-authenticated SSE proxy to NestJS `/me/notifications/stream`.
  * Never reads tokens from query strings.

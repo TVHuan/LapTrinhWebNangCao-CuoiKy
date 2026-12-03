@@ -90,7 +90,12 @@ describe('Recruiter flows (T03, T05)', () => {
   it('ApplicationDetailClient handles 409 status conflict by refreshing and appends internal note', async () => {
     changeStatusMock.mockResolvedValue({
       ok: false,
-      error: { statusCode: 409, code: 'APPLICATION_STATUS_CONFLICT', message: 'Conflict', details: null },
+      error: {
+        statusCode: 409,
+        code: 'APPLICATION_STATUS_CONFLICT',
+        message: 'Conflict',
+        details: null,
+      },
     });
     createNoteMock.mockResolvedValue({ ok: true, data: { id: 'note-1' } });
 
@@ -102,7 +107,12 @@ describe('Recruiter flows (T03, T05)', () => {
           status: ApplicationStatus.SUBMITTED,
           submittedAt: '2026-12-01T00:00:00Z',
           updatedAt: '2026-12-01T00:00:00Z',
-          candidate: { name: 'Alice', email: 'alice@example.com', avatarUrl: null, headline: 'FE Intern' },
+          candidate: {
+            name: 'Alice',
+            email: 'alice@example.com',
+            avatarUrl: null,
+            headline: 'FE Intern',
+          },
           cv: { id: 'cv-1', originalName: 'alice.pdf' },
           job: {
             id: 'job-1',

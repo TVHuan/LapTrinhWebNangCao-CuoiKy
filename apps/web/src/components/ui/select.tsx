@@ -10,8 +10,10 @@ export interface SelectOption<V extends string = string> {
   disabled?: boolean;
 }
 
-export interface SelectProps<V extends string = string>
-  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> {
+export interface SelectProps<V extends string = string> extends Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  'children'
+> {
   options: ReadonlyArray<SelectOption<V>>;
   label?: string;
   error?: string;

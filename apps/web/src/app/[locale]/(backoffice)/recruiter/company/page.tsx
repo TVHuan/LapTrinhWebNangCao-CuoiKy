@@ -10,7 +10,6 @@ import { CompanyForm } from '@/features/recruiter/company/company-form';
 
 import type { RecruiterCompany } from '@ltwnc/shared';
 
-
 export default async function RecruiterCompanyPage({
   params,
 }: {

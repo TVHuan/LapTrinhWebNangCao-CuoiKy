@@ -46,7 +46,9 @@ function Root({ children, open: controlledOpen, onOpenChange }: ModalRootProps) 
     [isControlled, onOpenChange],
   );
 
-  return <ModalContext.Provider value={{ open, setOpen, titleId }}>{children}</ModalContext.Provider>;
+  return (
+    <ModalContext.Provider value={{ open, setOpen, titleId }}>{children}</ModalContext.Provider>
+  );
 }
 
 function Trigger({ children }: { children: ReactNode }) {

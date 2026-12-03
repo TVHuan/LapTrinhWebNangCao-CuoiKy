@@ -9,7 +9,6 @@ import { RecruiterDashboardClient } from '@/features/recruiter/dashboard/recruit
 
 import type { RecruiterCompany, RecruiterStats } from '@ltwnc/shared';
 
-
 export default async function RecruiterDashboardPage({
   params,
 }: {

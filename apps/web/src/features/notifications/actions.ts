@@ -27,10 +27,10 @@ export async function fetchNotificationsAction(
     if (params.limit) qs.set('limit', String(params.limit));
     if (params.unread) qs.set('unread', 'true');
     const query = qs.toString();
-    const data = await apiPage<NotificationItem>(
-      `/me/notifications${query ? `?${query}` : ''}`,
-      { locale, token },
-    );
+    const data = await apiPage<NotificationItem>(`/me/notifications${query ? `?${query}` : ''}`, {
+      locale,
+      token,
+    });
     return { ok: true, data };
   } catch (err) {
     return toActionError(err);

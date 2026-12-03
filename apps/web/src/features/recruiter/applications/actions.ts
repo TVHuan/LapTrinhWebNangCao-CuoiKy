@@ -2,17 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 
-import {
-  Role,
-  changeApplicationStatusSchema,
-  createApplicationNoteSchema,
-} from '@ltwnc/shared';
+import { Role, changeApplicationStatusSchema, createApplicationNoteSchema } from '@ltwnc/shared';
 
-import {
-  apiData,
-  assertBackofficeRole,
-  toActionError,
-} from '@/components/backoffice/api-client';
+import { apiData, assertBackofficeRole, toActionError } from '@/components/backoffice/api-client';
 
 import type { ActionResult } from '@/components/backoffice/api-client';
 import type {
@@ -56,15 +48,12 @@ export async function createApplicationNoteAction(
   try {
     const { token } = await assertBackofficeRole(locale, [Role.RECRUITER]);
     const parsed = createApplicationNoteSchema.parse(input);
-    const data = await apiData<ApplicationNote>(
-      `/recruiter/applications/${applicationId}/notes`,
-      {
-        method: 'POST',
-        body: parsed,
-        locale,
-        token,
-      },
-    );
+    const data = await apiData<ApplicationNote>(`/recruiter/applications/${applicationId}/notes`, {
+      method: 'POST',
+      body: parsed,
+      locale,
+      token,
+    });
     revalidatePath(`/${locale}/recruiter/applications/${applicationId}`);
     return { ok: true, data };
   } catch (err) {

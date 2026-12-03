@@ -203,10 +203,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
             <h2 className="text-base font-semibold">{msg.applications.timeline}</h2>
             <ul className="space-y-3">
               {application.history.map((item, idx) => (
-                <li
-                  key={idx}
-                  className="border-l-2 border-[#087f6b] pl-3 text-sm"
-                >
+                <li key={idx} className="border-l-2 border-[#087f6b] pl-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">
                       {msg.statuses[item.toStatus as keyof typeof msg.statuses]}
@@ -279,9 +276,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
       <ConfirmDialog
         open={Boolean(pendingStatus)}
         title={msg.applications.changeStatus}
-        description={
-          pendingStatus ? msg.statuses[pendingStatus as keyof typeof msg.statuses] : ''
-        }
+        description={pendingStatus ? msg.statuses[pendingStatus as keyof typeof msg.statuses] : ''}
         confirmLabel={ui.confirm}
         cancelLabel={ui.cancel}
         destructive={pendingStatus === 'FAILED'}

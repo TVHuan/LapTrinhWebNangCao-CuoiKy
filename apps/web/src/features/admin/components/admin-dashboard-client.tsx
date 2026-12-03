@@ -65,7 +65,11 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
   }));
 
   const topColumns: DataTableColumn<AdminStats['topCompanies'][number]>[] = [
-    { key: 'name', header: 'Company', render: (row) => <span className="font-medium">{row.name}</span> },
+    {
+      key: 'name',
+      header: 'Company',
+      render: (row) => <span className="font-medium">{row.name}</span>,
+    },
     {
       key: 'count',
       header: 'Applications',

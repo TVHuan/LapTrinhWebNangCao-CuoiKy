@@ -14,12 +14,22 @@ const DEFAULT_LABELS = {
   page: (page: number, total: number) => `Page ${page} / ${total}`,
 };
 
-export function Pagination({ page, totalPages, onPageChange, labels = DEFAULT_LABELS }: PaginationProps) {
+export function Pagination({
+  page,
+  totalPages,
+  onPageChange,
+  labels = DEFAULT_LABELS,
+}: PaginationProps) {
   if (totalPages <= 1) return null;
 
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
-      <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={page <= 1}
+        onClick={() => onPageChange(page - 1)}
+      >
         {labels.previous}
       </Button>
       <span aria-live="polite" className="text-sm">

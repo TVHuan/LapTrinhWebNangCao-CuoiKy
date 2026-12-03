@@ -5,7 +5,6 @@ import { BackofficeShell } from '@/components/layouts/backoffice/backoffice-shel
 
 import type { ReactNode } from 'react';
 
-
 export default async function BackofficeLayout({
   children,
   params,

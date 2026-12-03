@@ -102,13 +102,8 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       header: 'Status',
       render: (row) => (
         <div className="space-y-1">
-          <StatusBadge
-            status={row.status}
-            label={statuses[row.status as keyof typeof statuses]}
-          />
-          {row.rejectReason && (
-            <p className="max-w-xs text-xs text-red-600">{row.rejectReason}</p>
-          )}
+          <StatusBadge status={row.status} label={statuses[row.status as keyof typeof statuses]} />
+          {row.rejectReason && <p className="max-w-xs text-xs text-red-600">{row.rejectReason}</p>}
         </div>
       ),
     },
@@ -166,12 +161,16 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
           labels: {
             previous: ui.previous,
             next: ui.next,
-            page: (p, total) => ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
+            page: (p, total) =>
+              ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
           },
         }}
       />
 
-      <Modal.Root open={Boolean(detailTarget)} onOpenChange={(open) => !open && setDetailTarget(null)}>
+      <Modal.Root
+        open={Boolean(detailTarget)}
+        onOpenChange={(open) => !open && setDetailTarget(null)}
+      >
         <Modal.Content>
           <Modal.Title>{detailTarget?.translations.vi.name}</Modal.Title>
           {detailTarget && (
@@ -194,8 +193,13 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
               </div>
               {detailTarget.translations.en && (
                 <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <p className="mb-1 text-xs font-semibold">EN: {detailTarget.translations.en.name}</p>
-                  <MarkdownPreview content={detailTarget.translations.en.description} emptyText="—" />
+                  <p className="mb-1 text-xs font-semibold">
+                    EN: {detailTarget.translations.en.name}
+                  </p>
+                  <MarkdownPreview
+                    content={detailTarget.translations.en.description}
+                    emptyText="—"
+                  />
                 </div>
               )}
               <div className="flex justify-end pt-2">

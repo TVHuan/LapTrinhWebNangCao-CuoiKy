@@ -9,7 +9,6 @@ import { ApplicationDetailClient } from '@/features/recruiter/applications/appli
 
 import type { RecruiterApplication } from '@ltwnc/shared';
 
-
 export default async function RecruiterApplicationDetailPage({
   params,
 }: {
