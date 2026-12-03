@@ -91,6 +91,19 @@ describe('useNotificationStream (T09)', () => {
     expect(result.current.connectionState).toBe('live');
   });
 
+  it('handles the backend "unread-count" event type (NestJS MessageEvent)', async () => {
+    const onNew = vi.fn();
+    const { result } = renderHook(() =>
+      useNotificationStream({ locale: 'vi', onNewNotification: onNew }),
+    );
+    await flush();
+    act(() => latest().open());
+
+    act(() => latest().emit({ count: 11 }, 'unread-count'));
+    expect(result.current.unreadCount).toBe(11);
+    expect(onNew).toHaveBeenCalledTimes(1);
+  });
+
   it('updates the count from message payloads and notifies the consumer', async () => {
     const onNew = vi.fn();
     const { result } = renderHook(() =>
