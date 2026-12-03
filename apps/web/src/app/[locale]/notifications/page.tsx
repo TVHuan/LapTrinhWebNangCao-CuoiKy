@@ -3,9 +3,15 @@ import {
   normalizeLocale,
   requireBackofficeUser,
 } from '@/components/backoffice/api-client';
+import Link from 'next/link';
+
+import { SiteHeader } from '@/components/layouts/public/site-header';
 import { NotificationsPageClient } from '@/features/notifications/components/notifications-page-client';
+import { roleHome } from '@/lib/routes';
 
 import type { NotificationItem } from '@ltwnc/shared';
+
+export const metadata = { robots: { index: false, follow: false } };
 
 export default async function NotificationsPage({
   params,
@@ -30,11 +36,22 @@ export default async function NotificationsPage({
   });
 
   return (
-    <NotificationsPageClient
-      locale={locale}
-      role={user.role}
-      initialData={data}
-      unreadOnly={unreadOnly}
-    />
+    <>
+      <SiteHeader
+        locale={locale}
+        user={{ name: user.name, role: user.role, avatarUrl: user.avatarUrl ?? null }}
+      />
+      <main id="main-content" className="container section">
+        <Link className="text-link mb-6" href={roleHome(user.role, locale)}>
+          ← {locale === 'vi' ? 'Quay lại tổng quan' : 'Back to overview'}
+        </Link>
+        <NotificationsPageClient
+          locale={locale}
+          role={user.role}
+          initialData={data}
+          unreadOnly={unreadOnly}
+        />
+      </main>
+    </>
   );
 }
