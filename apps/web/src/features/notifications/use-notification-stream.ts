@@ -115,6 +115,8 @@ export function useNotificationStream({
       };
 
       eventSource.onmessage = handleEvent;
+      // Backend NestJS phát `event: unread-count` với data `{ count }` (xem notification-stream.service).
+      eventSource.addEventListener('unread-count', handleEvent);
       eventSource.addEventListener('notification', handleEvent);
       eventSource.addEventListener('unread', handleEvent);
 
