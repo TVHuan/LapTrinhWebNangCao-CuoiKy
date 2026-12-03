@@ -110,14 +110,8 @@ export function RecruiterDashboardClient({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={msg.dashboard.totalApplications} value={stats.totals.total} />
-        <StatCard
-          label={msg.statuses.SUBMITTED}
-          value={stats.totals.byStatus.SUBMITTED ?? 0}
-        />
-        <StatCard
-          label={msg.statuses.INTERVIEW}
-          value={stats.totals.byStatus.INTERVIEW ?? 0}
-        />
+        <StatCard label={msg.statuses.SUBMITTED} value={stats.totals.byStatus.SUBMITTED ?? 0} />
+        <StatCard label={msg.statuses.INTERVIEW} value={stats.totals.byStatus.INTERVIEW ?? 0} />
         <StatCard label={msg.statuses.PASSED} value={stats.totals.byStatus.PASSED ?? 0} />
       </div>
 

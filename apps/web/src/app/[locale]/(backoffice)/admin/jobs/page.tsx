@@ -9,7 +9,6 @@ import { AdminJobsClient } from '@/features/admin/components/admin-jobs-client';
 
 import type { AdminJob } from '@ltwnc/shared';
 
-
 export default async function AdminJobsPage({
   params,
   searchParams,

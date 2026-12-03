@@ -7,7 +7,6 @@ import {
 } from '@/components/backoffice/api-client';
 import { JobForm } from '@/features/recruiter/jobs/job-form';
 
-
 export default async function NewRecruiterJobPage({
   params,
 }: {

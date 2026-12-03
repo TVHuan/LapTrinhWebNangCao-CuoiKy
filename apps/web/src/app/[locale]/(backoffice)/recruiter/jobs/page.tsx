@@ -9,7 +9,6 @@ import { JobsListClient } from '@/features/recruiter/jobs/jobs-list-client';
 
 import type { RecruiterJobListItem } from '@ltwnc/shared';
 
-
 export default async function RecruiterJobsPage({
   params,
   searchParams,

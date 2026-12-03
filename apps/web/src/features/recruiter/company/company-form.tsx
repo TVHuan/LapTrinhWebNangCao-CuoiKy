@@ -252,7 +252,9 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
             type="url"
             placeholder="https://example.com"
             error={errors.website?.message}
-            {...register('website', { setValueAs: (v: string) => (v.trim() === '' ? null : v.trim()) })}
+            {...register('website', {
+              setValueAs: (v: string) => (v.trim() === '' ? null : v.trim()),
+            })}
           />
           <Select
             label={t.size}

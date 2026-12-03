@@ -4,19 +4,10 @@ import { revalidatePath } from 'next/cache';
 
 import { Role, companyInfoSchema } from '@ltwnc/shared';
 
-import {
-  apiData,
-  assertBackofficeRole,
-  toActionError,
-} from '@/components/backoffice/api-client';
+import { apiData, assertBackofficeRole, toActionError } from '@/components/backoffice/api-client';
 
 import type { ActionResult } from '@/components/backoffice/api-client';
-import type {
-  CompanyInfoInput,
-  CompanyLogo,
-  Locale,
-  RecruiterCompany,
-} from '@ltwnc/shared';
+import type { CompanyInfoInput, CompanyLogo, Locale, RecruiterCompany } from '@ltwnc/shared';
 
 export async function updateRecruiterCompanyAction(
   locale: Locale,

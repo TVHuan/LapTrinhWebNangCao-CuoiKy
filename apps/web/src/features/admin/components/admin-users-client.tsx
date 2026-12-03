@@ -102,12 +102,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
       render: (row) => {
         const isSelf = row.id === currentUserId;
         return row.status === UserStatus.ACTIVE ? (
-          <Button
-            size="sm"
-            variant="danger"
-            disabled={isSelf}
-            onClick={() => setLockTarget(row)}
-          >
+          <Button size="sm" variant="danger" disabled={isSelf} onClick={() => setLockTarget(row)}>
             {msg.users.lock}
           </Button>
         ) : (
@@ -156,7 +151,8 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
           labels: {
             previous: ui.previous,
             next: ui.next,
-            page: (p, total) => ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
+            page: (p, total) =>
+              ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
           },
         }}
       />

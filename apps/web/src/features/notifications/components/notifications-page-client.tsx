@@ -173,7 +173,8 @@ export function NotificationsPageClient({
         labels={{
           previous: ui.previous,
           next: ui.next,
-          page: (p, total) => ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
+          page: (p, total) =>
+            ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
         }}
       />
     </div>

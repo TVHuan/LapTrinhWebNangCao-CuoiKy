@@ -270,13 +270,27 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-sm font-semibold">{msg.jobs.publishChecklistTitle}</h2>
         <ul className="mt-2 space-y-1 text-xs">
-          <li className={blockers.some((b) => b.field === 'translations.vi') ? 'text-amber-600' : 'text-green-700'}>
+          <li
+            className={
+              blockers.some((b) => b.field === 'translations.vi')
+                ? 'text-amber-600'
+                : 'text-green-700'
+            }
+          >
             • {msg.jobs.checkVi}
           </li>
-          <li className={blockers.some((b) => b.field === 'expiresAt') ? 'text-amber-600' : 'text-green-700'}>
+          <li
+            className={
+              blockers.some((b) => b.field === 'expiresAt') ? 'text-amber-600' : 'text-green-700'
+            }
+          >
             • {msg.jobs.checkExpires}
           </li>
-          <li className={blockers.some((b) => b.field === 'skills') ? 'text-amber-600' : 'text-green-700'}>
+          <li
+            className={
+              blockers.some((b) => b.field === 'skills') ? 'text-amber-600' : 'text-green-700'
+            }
+          >
             • {msg.jobs.checkSkills}
           </li>
         </ul>
@@ -325,7 +339,11 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
             />
           </div>
 
-          <Input label={msg.company.address} error={errors.address?.message} {...register('address')} />
+          <Input
+            label={msg.company.address}
+            error={errors.address?.message}
+            {...register('address')}
+          />
 
           <div className="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
             <label className="flex items-center gap-2 text-sm font-medium">

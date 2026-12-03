@@ -7,7 +7,6 @@ import { NotificationsPageClient } from '@/features/notifications/components/not
 
 import type { NotificationItem } from '@ltwnc/shared';
 
-
 export default async function NotificationsPage({
   params,
   searchParams,

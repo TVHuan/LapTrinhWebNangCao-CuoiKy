@@ -9,7 +9,6 @@ import { AdminUsersClient } from '@/features/admin/components/admin-users-client
 
 import type { AdminUser, UserRole } from '@ltwnc/shared';
 
-
 export default async function AdminUsersPage({
   params,
   searchParams,

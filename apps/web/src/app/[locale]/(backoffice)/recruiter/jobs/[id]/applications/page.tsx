@@ -10,7 +10,6 @@ import { JobApplicationsClient } from '@/features/recruiter/applications/job-app
 
 import type { RecruiterApplicationListItem, RecruiterJob } from '@ltwnc/shared';
 
-
 export default async function RecruiterJobApplicationsPage({
   params,
   searchParams,

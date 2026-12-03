@@ -10,7 +10,6 @@ import { JobForm } from '@/features/recruiter/jobs/job-form';
 
 import type { RecruiterJob } from '@ltwnc/shared';
 
-
 export default async function EditRecruiterJobPage({
   params,
 }: {
@@ -26,11 +25,6 @@ export default async function EditRecruiterJobPage({
   ]);
 
   return (
-    <JobForm
-      locale={locale}
-      job={job}
-      skillsCatalog={meta.skills}
-      locations={meta.locations}
-    />
+    <JobForm locale={locale} job={job} skillsCatalog={meta.skills} locations={meta.locations} />
   );
 }

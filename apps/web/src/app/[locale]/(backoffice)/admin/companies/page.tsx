@@ -9,7 +9,6 @@ import { AdminCompaniesClient } from '@/features/admin/components/admin-companie
 
 import type { AdminCompany } from '@ltwnc/shared';
 
-
 export default async function AdminCompaniesPage({
   params,
   searchParams,

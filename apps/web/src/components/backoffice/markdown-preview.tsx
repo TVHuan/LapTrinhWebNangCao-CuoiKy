@@ -37,7 +37,13 @@ function renderInline(text: string): ReactNode[] {
  * Safe Markdown renderer that produces React nodes directly (no raw HTML injection).
  * Supports headings (#, ##, ###), bullet lists (- / *), bold, inline code, and http(s) links.
  */
-export function MarkdownPreview({ content, emptyText = '' }: { content: string | null | undefined; emptyText?: string }) {
+export function MarkdownPreview({
+  content,
+  emptyText = '',
+}: {
+  content: string | null | undefined;
+  emptyText?: string;
+}) {
   const trimmed = content?.trim();
   if (!trimmed) {
     return emptyText ? <p className="text-sm text-slate-500">{emptyText}</p> : null;

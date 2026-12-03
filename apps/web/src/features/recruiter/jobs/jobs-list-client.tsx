@@ -174,12 +174,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
             </Button>
           )}
           {row.status === JobStatus.DRAFT && (
-            <Button
-              size="sm"
-              variant="danger"
-              disabled={busy}
-              onClick={() => setDeleteTarget(row)}
-            >
+            <Button size="sm" variant="danger" disabled={busy} onClick={() => setDeleteTarget(row)}>
               {msg.jobs.actions.delete}
             </Button>
           )}
@@ -218,11 +213,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
         })}
       </div>
 
-      <FilterBar
-        searchPlaceholder={ui.search}
-        submitLabel={ui.filter}
-        resetLabel={ui.reset}
-      />
+      <FilterBar searchPlaceholder={ui.search} submitLabel={ui.filter} resetLabel={ui.reset} />
 
       <DataTable
         columns={columns}
@@ -237,7 +228,8 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
           labels: {
             previous: ui.previous,
             next: ui.next,
-            page: (p, total) => ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
+            page: (p, total) =>
+              ui.pageOf.replace('{page}', String(p)).replace('{total}', String(total)),
           },
         }}
       />
