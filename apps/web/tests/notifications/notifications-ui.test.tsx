@@ -1,0 +1,223 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+
+import { NotificationType, Role } from '@ltwnc/shared';
+
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
+import { NotificationsPageClient } from '@/features/notifications/components/notifications-page-client';
+import viNotifications from '@/messages/vi/notifications.json';
+
+import type { NotificationItem } from '@ltwnc/shared';
+
+const pushMock = vi.fn();
+const refreshMock = vi.fn();
+let searchParams = new URLSearchParams();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: pushMock, refresh: refreshMock }),
+  usePathname: () => '/en/notifications',
+  useSearchParams: () => searchParams,
+}));
+
+const fetchNotificationsMock = vi.fn();
+const fetchUnreadCountMock = vi.fn();
+const markReadMock = vi.fn();
+const markAllMock = vi.fn();
+
+vi.mock('@/features/notifications/actions', () => ({
+  fetchNotificationsAction: (...a: unknown[]) => fetchNotificationsMock(...a),
+  fetchUnreadCountAction: (...a: unknown[]) => fetchUnreadCountMock(...a),
+  markNotificationReadAction: (...a: unknown[]) => markReadMock(...a),
+  markAllNotificationsReadAction: (...a: unknown[]) => markAllMock(...a),
+}));
+
+class StubEventSource {
+  static last: StubEventSource | null = null;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  onerror: (() => void) | null = null;
+  addEventListener = vi.fn();
+  close = vi.fn();
+  constructor() {
+    StubEventSource.last = this;
+  }
+}
+
+function item(overrides: Partial<NotificationItem> = {}): NotificationItem {
+  return {
+    id: 'n1',
+    type: NotificationType.JOB_HIDDEN,
+    data: { jobId: 'j1', jobTitle: { vi: 'Intern', en: null }, reason: 'Spam' },
+    title: 'Job hidden',
+    body: 'Your job was hidden',
+    readAt: null,
+    createdAt: '2026-12-01T10:00:00Z',
+    ...overrides,
+  } as NotificationItem;
+}
+
+const page = (data: NotificationItem[], totalPages = 1) => ({
+  data,
+  meta: { page: 1, limit: 20, total: data.length, totalPages },
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  searchParams = new URLSearchParams();
+  vi.stubGlobal('EventSource', StubEventSource);
+  fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 2 } });
+  markReadMock.mockResolvedValue({ ok: true });
+  markAllMock.mockResolvedValue({ ok: true, data: { updated: 2 } });
+});
+
+describe('NotificationBell', () => {
+  it('shows an accessible unread badge capped at 99+', async () => {
+    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 150 } });
+    render(<NotificationBell locale="en" initialUnreadCount={3} />);
+
+    expect(screen.getByLabelText('3 unread notifications')).toHaveTextContent('3');
+    expect(await screen.findByLabelText('150 unread notifications')).toHaveTextContent('99+');
+  });
+
+  it('mark all read clears the badge and the unread markers', async () => {
+    fetchNotificationsMock.mockResolvedValue({ ok: true, data: page([item()]) });
+    render(<NotificationBell locale="en" role={Role.RECRUITER} initialUnreadCount={2} />);
+    await screen.findByLabelText('2 unread notifications');
+
+    const bell = screen.getByRole('button', { name: 'Notifications' });
+    fireEvent.click(bell);
+    expect(bell).toHaveAttribute('aria-expanded', 'true');
+    const popover = await screen.findByRole('dialog', { name: 'Notifications' });
+    await within(popover).findByText('Job hidden');
+    expect(fetchNotificationsMock).toHaveBeenCalledWith('en', { page: 1, limit: 8 });
+
+    fireEvent.click(within(popover).getByRole('button', { name: 'Mark all as read' }));
+    await waitFor(() =>
+      expect(screen.queryByLabelText(/unread notifications/)).not.toBeInTheDocument(),
+    );
+    expect(within(popover).queryByRole('button', { name: 'Mark all as read' })).toBeNull();
+    expect(within(popover).getByText('Job hidden').closest('button')).toHaveClass('opacity-75');
+  });
+
+  it('read items navigate without re-marking; Escape and outside click close the popover', async () => {
+    fetchNotificationsMock.mockResolvedValue({
+      ok: true,
+      data: page([item({ readAt: '2026-12-01T11:00:00Z' })]),
+    });
+    render(<NotificationBell locale="en" role={Role.RECRUITER} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    await screen.findByText('Job hidden');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    await screen.findByText('Job hidden');
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    fireEvent.click(await screen.findByText('Job hidden'));
+    expect(markReadMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/en/recruiter/jobs/j1/edit'));
+  });
+
+  it('shows an error with retry, then the empty state', async () => {
+    fetchNotificationsMock.mockResolvedValueOnce({ ok: false, error: { statusCode: 500 } });
+    fetchNotificationsMock.mockResolvedValueOnce({ ok: true, data: page([]) });
+    render(<NotificationBell locale="vi" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thông báo' }));
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    fireEvent.click(retry);
+
+    expect(await screen.findByText(viNotifications.emptyTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/vi/notifications');
+  });
+
+  it('reloads the open list when the stream announces a new notification', async () => {
+    fetchNotificationsMock.mockResolvedValue({ ok: true, data: page([item()]) });
+    render(<NotificationBell locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    await screen.findByText('Job hidden');
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ unreadCount: 4 }) }),
+      );
+    });
+    await waitFor(() => expect(fetchNotificationsMock).toHaveBeenCalledTimes(2));
+    expect(await screen.findByLabelText('4 unread notifications')).toBeInTheDocument();
+  });
+});
+
+describe('NotificationsPageClient', () => {
+  it('opens a notification: marks it read, updates the count and routes by role', async () => {
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={page([
+          item({
+            id: 'n2',
+            type: NotificationType.APPLICATION_STATUS_CHANGED,
+            data: { applicationId: 'a9' } as never,
+            title: 'Status changed',
+          }),
+        ])}
+      />,
+    );
+    expect(await screen.findByText('2 unread notifications')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Status changed'));
+    await waitFor(() => expect(markReadMock).toHaveBeenCalledWith('en', 'n2'));
+    expect(pushMock).toHaveBeenCalledWith('/en/candidate/applications/a9');
+    expect(await screen.findByText('1 unread notifications')).toBeInTheDocument();
+  });
+
+  it('filters all/unread, paginates and marks everything read', async () => {
+    searchParams = new URLSearchParams('page=2');
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.RECRUITER}
+        unreadOnly
+        initialData={page([item()], 3)}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications');
+    fireEvent.click(screen.getByRole('button', { name: 'Unread' }));
+    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications?unread=true');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications?page=2');
+
+    const markAll = screen.getByRole('button', { name: 'Mark all as read' });
+    fireEvent.click(markAll);
+    await waitFor(() => expect(markAll).toBeDisabled());
+    expect(refreshMock).toHaveBeenCalled();
+    expect(screen.queryByText(/unread notifications/)).toBeNull();
+  });
+
+  it('reflects the stream connection state and shows the empty state', async () => {
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.RECRUITER}
+        unreadOnly={false}
+        initialData={page([])}
+      />,
+    );
+
+    expect(screen.getByText('No notifications yet')).toBeInTheDocument();
+    act(() => StubEventSource.last?.onopen?.());
+    expect(screen.getByText('Live')).toBeInTheDocument();
+    act(() => StubEventSource.last?.onerror?.());
+    expect(screen.getByText('Reconnecting...')).toBeInTheDocument();
+  });
+});

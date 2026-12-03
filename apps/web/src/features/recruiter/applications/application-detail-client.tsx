@@ -53,8 +53,11 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
     if (!res.ok) {
       if (
+        // 409: someone changed the status at the same moment. INVALID_TRANSITION: the page
+        // showed transitions for a status that is no longer current. Both mean stale data.
         res.error?.statusCode === 409 ||
-        res.error?.code === ErrorCode.APPLICATION_STATUS_CONFLICT
+        res.error?.code === ErrorCode.APPLICATION_STATUS_CONFLICT ||
+        res.error?.code === ErrorCode.APPLICATION_INVALID_TRANSITION
       ) {
         toast.error(msg.applications.conflictError);
         setPendingStatus(null);
