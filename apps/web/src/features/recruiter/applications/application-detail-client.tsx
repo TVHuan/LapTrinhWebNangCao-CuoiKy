@@ -138,7 +138,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
           </section>
 
           <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-base font-semibold">Profile Snapshot</h2>
+            <h2 className="text-base font-semibold">{msg.applications.snapshotTitle}</h2>
             {profile.basic && (
               <div className="text-sm">
                 <p className="font-medium">{profile.basic.headline}</p>
@@ -150,7 +150,9 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
             {profile.education.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold uppercase text-slate-500">Education</h3>
+                <h3 className="text-xs font-semibold uppercase text-slate-500">
+                  {msg.applications.education}
+                </h3>
                 <ul className="mt-2 space-y-2 text-sm">
                   {profile.education.map((edu, idx) => (
                     <li key={idx} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">
@@ -166,7 +168,9 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
             {profile.skills.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold uppercase text-slate-500">Skills</h3>
+                <h3 className="text-xs font-semibold uppercase text-slate-500">
+                  {msg.applications.skills}
+                </h3>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {profile.skills.map((skill) => (
                     <span
@@ -182,7 +186,9 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
             {profile.projects.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold uppercase text-slate-500">Projects</h3>
+                <h3 className="text-xs font-semibold uppercase text-slate-500">
+                  {msg.applications.projects}
+                </h3>
                 <ul className="mt-2 space-y-2 text-sm">
                   {profile.projects.map((proj, idx) => (
                     <li key={idx} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">

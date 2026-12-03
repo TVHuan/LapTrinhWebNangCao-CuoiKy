@@ -18,7 +18,8 @@
     "jobsByStatus": "Tin tuyển dụng theo trạng thái (Toàn thời gian)",
     "applicationsByStatus": "Đơn ứng tuyển theo trạng thái (Toàn thời gian)",
     "dailyApplications": "Đơn ứng tuyển theo ngày",
-    "topCompanies": "Top công ty nhận nhiều đơn"
+    "topCompanies": "Top công ty nhận nhiều đơn",
+    "daysOption": "{days} ngày"
   },
   "companies": {
     "title": "Quản lý doanh nghiệp",
@@ -51,5 +52,25 @@
     "unlockConfirmTitle": "Xác nhận mở khóa tài khoản",
     "unlockConfirmDesc": "Tài khoản sẽ có thể đăng nhập trở lại.",
     "selfBadge": "Bạn"
+  },
+  "table": {
+    "company": "Công ty",
+    "applications": "Số đơn",
+    "job": "Tin tuyển dụng",
+    "statusVisibility": "Trạng thái / Hiển thị",
+    "user": "Tài khoản",
+    "role": "Vai trò",
+    "status": "Trạng thái",
+    "visibility": "Hiển thị",
+    "all": "Tất cả"
+  },
+  "roles": {
+    "CANDIDATE": "Ứng viên",
+    "RECRUITER": "Nhà tuyển dụng",
+    "ADMIN": "Quản trị viên"
+  },
+  "userStatuses": {
+    "ACTIVE": "Đang hoạt động",
+    "LOCKED": "Đã khóa"
   }
 }

@@ -79,7 +79,17 @@
     "expiresAt": "Hạn nhận đơn",
     "skills": "Kỹ năng",
     "requiredSkill": "Bắt buộc",
-    "preferredSkill": "Ưu tiên"
+    "preferredSkill": "Ưu tiên",
+    "fields": {
+      "titleVi": "Tiêu đề (VI)",
+      "description": "Mô tả công việc (Markdown)",
+      "requirements": "Yêu cầu (Markdown)",
+      "benefits": "Quyền lợi (Markdown)",
+      "titleEn": "Tiêu đề (EN)",
+      "descriptionEn": "Mô tả công việc (EN)",
+      "requirementsEn": "Yêu cầu (EN)",
+      "benefitsEn": "Quyền lợi (EN)"
+    }
   },
   "applications": {
     "title": "Danh sách ứng viên",
@@ -93,7 +103,11 @@
     "internalNotesTitle": "Ghi chú nội bộ (Ứng viên không thấy)",
     "internalNotePlaceholder": "Nhập ghi chú nội bộ cho đội ngũ tuyển dụng...",
     "addNote": "Thêm ghi chú",
-    "conflictError": "Trạng thái đơn vừa thay đổi bởi thao tác khác. Dữ liệu đã được tải lại."
+    "conflictError": "Trạng thái đơn vừa thay đổi bởi thao tác khác. Dữ liệu đã được tải lại.",
+    "snapshotTitle": "Hồ sơ lúc nộp đơn",
+    "education": "Học vấn",
+    "skills": "Kỹ năng",
+    "projects": "Dự án"
   },
   "statuses": {
     "DRAFT": "Nháp",
@@ -108,5 +122,13 @@
     "PASSED": "Đạt",
     "FAILED": "Không đạt",
     "WITHDRAWN": "Đã rút"
+  },
+  "table": {
+    "job": "Tin tuyển dụng",
+    "candidate": "Ứng viên",
+    "cv": "CV",
+    "status": "Trạng thái",
+    "submitted": "Ngày nộp",
+    "all": "Tất cả"
   }
 }

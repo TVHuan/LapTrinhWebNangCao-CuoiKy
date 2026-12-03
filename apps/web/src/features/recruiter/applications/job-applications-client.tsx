@@ -56,7 +56,7 @@ export function JobApplicationsClient({
   const columns: DataTableColumn<RecruiterApplicationListItem>[] = [
     {
       key: 'candidate',
-      header: 'Candidate',
+      header: msg.table.candidate,
       render: (row) => (
         <div>
           <Link
@@ -74,12 +74,12 @@ export function JobApplicationsClient({
     },
     {
       key: 'cv',
-      header: 'CV',
+      header: msg.table.cv,
       render: (row) => <span className="text-xs">{row.cv.originalName}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: msg.table.status,
       render: (row) => (
         <StatusBadge
           status={row.status}
@@ -89,7 +89,7 @@ export function JobApplicationsClient({
     },
     {
       key: 'submittedAt',
-      header: 'Submitted',
+      header: msg.table.submitted,
       render: (row) =>
         new Date(row.submittedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN'),
     },
@@ -105,7 +105,7 @@ export function JobApplicationsClient({
 
         <div className="w-56">
           <Select
-            label="Status"
+            label={msg.table.status}
             placeholder={msg.jobs.tabs.all}
             value={activeStatus ?? ''}
             onChange={(event) => setStatusFilter(event.target.value)}

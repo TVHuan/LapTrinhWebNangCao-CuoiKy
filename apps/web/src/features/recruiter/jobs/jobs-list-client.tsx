@@ -131,7 +131,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     },
     {
       key: 'status',
-      header: 'Status',
+      header: msg.table.status,
       render: (row) => (
         <StatusBadge
           status={row.status}

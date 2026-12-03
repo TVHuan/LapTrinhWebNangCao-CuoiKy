@@ -413,24 +413,24 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
           <fieldset className="space-y-4 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
             <legend className="px-2 text-sm font-semibold">{msg.company.viSection}</legend>
             <Input
-              label="Title (VI)"
+              label={msg.jobs.fields.titleVi}
               error={errors.translations?.vi?.title?.message}
               {...register('translations.vi.title')}
             />
             <Textarea
-              label="Description (Markdown)"
+              label={msg.jobs.fields.description}
               rows={5}
               error={errors.translations?.vi?.description?.message}
               {...register('translations.vi.description')}
             />
             <Textarea
-              label="Requirements (Markdown)"
+              label={msg.jobs.fields.requirements}
               rows={4}
               error={errors.translations?.vi?.requirements?.message}
               {...register('translations.vi.requirements')}
             />
             <Textarea
-              label="Benefits (Markdown)"
+              label={msg.jobs.fields.benefits}
               rows={3}
               error={errors.translations?.vi?.benefits?.message}
               {...register('translations.vi.benefits')}
@@ -449,24 +449,24 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
             {includeEnglish && (
               <div className="space-y-4 pt-2">
                 <Input
-                  label="Title (EN)"
+                  label={msg.jobs.fields.titleEn}
                   error={errors.translations?.en?.title?.message}
                   {...register('translations.en.title')}
                 />
                 <Textarea
-                  label="Description (EN)"
+                  label={msg.jobs.fields.descriptionEn}
                   rows={5}
                   error={errors.translations?.en?.description?.message}
                   {...register('translations.en.description')}
                 />
                 <Textarea
-                  label="Requirements (EN)"
+                  label={msg.jobs.fields.requirementsEn}
                   rows={4}
                   error={errors.translations?.en?.requirements?.message}
                   {...register('translations.en.requirements')}
                 />
                 <Textarea
-                  label="Benefits (EN)"
+                  label={msg.jobs.fields.benefitsEn}
                   rows={3}
                   error={errors.translations?.en?.benefits?.message}
                   {...register('translations.en.benefits')}

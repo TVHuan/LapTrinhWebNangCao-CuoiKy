@@ -14,5 +14,12 @@
   "reset": "Đặt lại",
   "actions": "Thao tác",
   "fileTooLarge": "Tệp vượt quá dung lượng cho phép",
-  "fileWrongType": "Định dạng tệp không hợp lệ"
+  "fileWrongType": "Định dạng tệp không hợp lệ",
+  "backofficeNav": "Điều hướng quản trị",
+  "mobileNav": "Điều hướng trên di động",
+  "openMenu": "Mở menu",
+  "closeMenu": "Đóng menu",
+  "errorTitle": "Đã xảy ra lỗi",
+  "tryAgain": "Thử lại",
+  "breadcrumb": "Đường dẫn trang"
 }

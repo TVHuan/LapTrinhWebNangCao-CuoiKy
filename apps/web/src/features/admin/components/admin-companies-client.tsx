@@ -81,7 +81,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
   const columns: DataTableColumn<AdminCompany>[] = [
     {
       key: 'name',
-      header: 'Company',
+      header: msg.table.company,
       render: (row) => (
         <div>
           <button
@@ -99,7 +99,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
     },
     {
       key: 'status',
-      header: 'Status',
+      header: msg.table.status,
       render: (row) => (
         <div className="space-y-1">
           <StatusBadge status={row.status} label={statuses[row.status as keyof typeof statuses]} />
@@ -138,8 +138,8 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
         selects={[
           {
             key: 'status',
-            label: 'Status',
-            placeholder: 'All',
+            label: msg.table.status,
+            placeholder: msg.table.all,
             options: Object.values(CompanyStatus).map((status) => ({
               value: status,
               label: statuses[status as keyof typeof statuses],

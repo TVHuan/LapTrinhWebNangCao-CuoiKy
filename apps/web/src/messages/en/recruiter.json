@@ -79,7 +79,17 @@
     "expiresAt": "Application Deadline",
     "skills": "Skills",
     "requiredSkill": "Required",
-    "preferredSkill": "Preferred"
+    "preferredSkill": "Preferred",
+    "fields": {
+      "titleVi": "Title (VI)",
+      "description": "Description (Markdown)",
+      "requirements": "Requirements (Markdown)",
+      "benefits": "Benefits (Markdown)",
+      "titleEn": "Title (EN)",
+      "descriptionEn": "Description (EN)",
+      "requirementsEn": "Requirements (EN)",
+      "benefitsEn": "Benefits (EN)"
+    }
   },
   "applications": {
     "title": "Applicants",
@@ -93,7 +103,11 @@
     "internalNotesTitle": "Internal Notes (Hidden from candidate)",
     "internalNotePlaceholder": "Add an internal note for your hiring team...",
     "addNote": "Add Note",
-    "conflictError": "Application status was updated elsewhere. Latest data has been reloaded."
+    "conflictError": "Application status was updated elsewhere. Latest data has been reloaded.",
+    "snapshotTitle": "Profile snapshot",
+    "education": "Education",
+    "skills": "Skills",
+    "projects": "Projects"
   },
   "statuses": {
     "DRAFT": "Draft",
@@ -108,5 +122,13 @@
     "PASSED": "Passed",
     "FAILED": "Failed",
     "WITHDRAWN": "Withdrawn"
+  },
+  "table": {
+    "job": "Job",
+    "candidate": "Candidate",
+    "cv": "CV",
+    "status": "Status",
+    "submitted": "Submitted",
+    "all": "All"
   }
 }

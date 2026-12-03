@@ -67,12 +67,12 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
   const topColumns: DataTableColumn<AdminStats['topCompanies'][number]>[] = [
     {
       key: 'name',
-      header: 'Company',
+      header: msg.table.company,
       render: (row) => <span className="font-medium">{row.name}</span>,
     },
     {
       key: 'count',
-      header: 'Applications',
+      header: msg.table.applications,
       render: (row) => <span className="font-semibold tabular-nums">{row.applicationCount}</span>,
     },
   ];
@@ -90,10 +90,10 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
             value={String(stats.days)}
             onChange={(event) => router.push(`${pathname}?days=${event.target.value}`)}
             options={[
-              { value: '7', label: '7 days' },
-              { value: '30', label: '30 days' },
-              { value: '90', label: '90 days' },
-              { value: '365', label: '365 days' },
+              { value: '7', label: msg.dashboard.daysOption.replace('{days}', '7') },
+              { value: '30', label: msg.dashboard.daysOption.replace('{days}', '30') },
+              { value: '90', label: msg.dashboard.daysOption.replace('{days}', '90') },
+              { value: '365', label: msg.dashboard.daysOption.replace('{days}', '365') },
             ]}
           />
         </div>

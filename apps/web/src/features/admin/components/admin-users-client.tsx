@@ -74,7 +74,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
   const columns: DataTableColumn<AdminUser>[] = [
     {
       key: 'user',
-      header: 'User',
+      header: msg.table.user,
       render: (row) => (
         <div>
           <div className="flex items-center gap-2">
@@ -88,13 +88,13 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
     },
     {
       key: 'role',
-      header: 'Role',
-      render: (row) => <Badge tone="neutral">{row.role}</Badge>,
+      header: msg.table.role,
+      render: (row) => <Badge tone="neutral">{msg.roles[row.role]}</Badge>,
     },
     {
       key: 'status',
-      header: 'Status',
-      render: (row) => <StatusBadge status={row.status} />,
+      header: msg.table.status,
+      render: (row) => <StatusBadge status={row.status} label={msg.userStatuses[row.status]} />,
     },
     {
       key: 'actions',
@@ -125,15 +125,18 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
         selects={[
           {
             key: 'role',
-            label: 'Role',
-            placeholder: 'All',
-            options: USER_ROLES.map((r) => ({ value: r, label: r })),
+            label: msg.table.role,
+            placeholder: msg.table.all,
+            options: USER_ROLES.map((r) => ({ value: r, label: msg.roles[r] })),
           },
           {
             key: 'status',
-            label: 'Status',
-            placeholder: 'All',
-            options: Object.values(UserStatus).map((s) => ({ value: s, label: s })),
+            label: msg.table.status,
+            placeholder: msg.table.all,
+            options: Object.values(UserStatus).map((s) => ({
+              value: s,
+              label: msg.userStatuses[s],
+            })),
           },
         ]}
       />
