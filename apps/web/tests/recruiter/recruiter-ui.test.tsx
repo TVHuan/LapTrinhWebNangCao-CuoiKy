@@ -175,6 +175,21 @@ function futureLocal(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T10:00`;
 }
 
+function chooseDeadline(value: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Application Deadline · date' }));
+  const day = value.slice(0, 10);
+  let dayButton = document.querySelector<HTMLButtonElement>(`[data-day="${day}"] button`);
+  if (!dayButton) {
+    fireEvent.click(screen.getByRole('button', { name: /next month/i }));
+    dayButton = document.querySelector<HTMLButtonElement>(`[data-day="${day}"] button`);
+  }
+  expect(dayButton).not.toBeNull();
+  fireEvent.click(dayButton!);
+  fireEvent.change(screen.getByLabelText('Application Deadline · time'), {
+    target: { value: value.slice(11) },
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   window.localStorage.clear();
@@ -187,7 +202,9 @@ describe('JobForm (T04/T09)', () => {
     render(<JobForm locale="en" skillsCatalog={skillsCatalog} locations={[]} />);
 
     expect(screen.getByRole('heading', { name: 'Create Job' })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Work Mode'));
     expect(screen.getByRole('option', { name: 'Remote' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: 'On-site' }));
 
     fireEvent.change(screen.getByLabelText('Title (VI)'), {
       target: { value: '  Thuc tap Node  ' },
@@ -250,9 +267,7 @@ describe('JobForm (T04/T09)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'React' }));
     expect(publish).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Application Deadline'), {
-      target: { value: futureLocal() },
-    });
+    chooseDeadline(futureLocal());
 
     expect(publish).toBeEnabled();
     expect(screen.getByText(/Expiration date in the future/)).toHaveClass('text-green-700');
@@ -451,9 +466,7 @@ describe('JobsListClient', () => {
     expect(jobActions.reopen).not.toHaveBeenCalled();
 
     const value = futureLocal();
-    fireEvent.change(within(dialog).getByLabelText('Application Deadline'), {
-      target: { value },
-    });
+    chooseDeadline(value);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reopen Job' }));
     await waitFor(() =>
       expect(jobActions.reopen).toHaveBeenCalledWith('en', 'c1', {
@@ -499,10 +512,12 @@ describe('JobApplicationsClient + RecruiterDashboardClient', () => {
     expect(screen.getByText('alice.pdf')).toBeInTheDocument();
 
     const select = screen.getByLabelText('Status');
-    expect(select).toHaveValue(ApplicationStatus.SUBMITTED);
-    fireEvent.change(select, { target: { value: ApplicationStatus.INTERVIEW } });
+    expect(select).toHaveTextContent('Submitted');
+    fireEvent.click(select);
+    fireEvent.click(screen.getByRole('option', { name: 'Interview' }));
     expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?status=INTERVIEW');
-    fireEvent.change(select, { target: { value: '' } });
+    fireEvent.click(select);
+    fireEvent.click(screen.getByRole('option', { name: 'All' }));
     expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs');
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));

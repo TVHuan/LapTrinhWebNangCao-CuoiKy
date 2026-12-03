@@ -108,7 +108,7 @@ export function JobApplicationsClient({
             label={msg.table.status}
             placeholder={msg.jobs.tabs.all}
             value={activeStatus ?? ''}
-            onChange={(event) => setStatusFilter(event.target.value)}
+            onValueChange={setStatusFilter}
             options={Object.values(ApplicationStatus).map((status) => ({
               value: status,
               label: msg.statuses[status as keyof typeof msg.statuses],

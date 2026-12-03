@@ -95,7 +95,6 @@ mail-check: ## Gửi một email thử qua SMTP trong .env (dev: xem ở Mailpit
 
 ##@ Phát triển
 dev: ## Chạy API ở chế độ watch (build packages/shared trước)
-	npm run build --prefix ../.. -w @ltwnc/shared
 	npm run dev
 
 build: ## Build packages/shared và API

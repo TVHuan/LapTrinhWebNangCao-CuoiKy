@@ -17,6 +17,8 @@ describe('navigation and SEO boundaries', () => {
   );
   it('preserves a valid local job destination and filters', () =>
     expect(safeReturnTo('/en/jobs/test?q=react#apply')).toBe('/en/jobs/test?q=react#apply'));
+  it('preserves nested local return destinations used by account settings', () =>
+    expect(safeReturnTo('/vi/account?returnTo=%2Fvi')).toBe('/vi/account?returnTo=%2Fvi'));
   it('routes actual backend roles', () => {
     expect(roleHome('CANDIDATE', 'vi')).toBe('/vi/candidate');
     expect(roleHome('RECRUITER', 'en')).toBe('/en/recruiter');

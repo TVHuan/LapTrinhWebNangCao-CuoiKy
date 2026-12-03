@@ -102,7 +102,8 @@ describe('profile wizard interactions', () => {
     await user.type(screen.getByLabelText('School *'), 'University');
     await user.click(screen.getByRole('button', { name: '3. Skills' }));
     await user.click(screen.getByLabelText('TypeScript', { exact: true }));
-    await user.selectOptions(screen.getByLabelText('TypeScript level'), '4');
+    await user.click(screen.getByLabelText('TypeScript level'));
+    await user.click(screen.getByRole('option', { name: '4/5' }));
     expect(localStorage.getItem(draftKey('candidate-a'))).toContain('"level":4');
   });
   it('retains a draft and renders async field feedback when saving fails', async () => {
@@ -114,7 +115,7 @@ describe('profile wizard interactions', () => {
     renderEditor();
     await user.type(screen.getByLabelText('Professional headline *'), 'X');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
-    await screen.findByRole('alert');
+    await screen.findByText('Please review the highlighted fields.');
     expect(screen.getByLabelText('Professional headline *')).toHaveAttribute(
       'aria-invalid',
       'true',

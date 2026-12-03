@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
-import { Input } from '@/components/ui/input';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { StatusBadge } from '@/components/ui/status-badge';
 import enRecruiter from '@/messages/en/recruiter.json';
 import enUi from '@/messages/en/ui.json';
@@ -259,11 +259,11 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
         }}
         onConfirm={handleReopenConfirm}
       >
-        <Input
+        <DateTimePicker
           label={msg.jobs.expiresAt}
-          type="datetime-local"
           value={reopenExpiresAt}
-          onChange={(event) => setReopenExpiresAt(event.target.value)}
+          onChange={setReopenExpiresAt}
+          locale={locale}
         />
       </ConfirmDialog>
     </div>

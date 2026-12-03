@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { FilterPanel } from '@/features/public/filter-panel';
 import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { publicJobsQuerySchema, type PublicJobListItem } from '@ltwnc/shared';
 import { apiPage } from '@/lib/api/server';
 import { getMeta } from '@/lib/api/meta';
@@ -57,69 +61,79 @@ export default async function Jobs({
         <div className="container listing-layout">
           <FilterPanel title={vi ? 'Bộ lọc tìm kiếm' : 'Search filters'}>
             <form action={`/${locale}/jobs`}>
-              <label className="field">
-                {vi ? 'Từ khóa' : 'Keyword'}
-                <input name="q" placeholder={t.keyword} defaultValue={first(q.q)} maxLength={200} />
-              </label>
-              <label className="field">
-                {t.location}
-                <select name="locationId" defaultValue={first(q.locationId) ?? ''}>
-                  <option value="">{t.all}</option>
-                  {meta.status === 'fulfilled' &&
-                    meta.value.locations.map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label className="field">
-                {t.workMode}
-                <select name="workMode" defaultValue={first(q.workMode) ?? ''}>
-                  <option value="">{t.all}</option>
-                  <option value="ONSITE">{vi ? 'Tại văn phòng' : 'On-site'}</option>
-                  <option value="REMOTE">{vi ? 'Từ xa' : 'Remote'}</option>
-                  <option value="HYBRID">{vi ? 'Kết hợp (Hybrid)' : 'Hybrid'}</option>
-                </select>
-              </label>
-              <label className="field">
-                {t.skills}
-                <select
-                  multiple
-                  name="skills"
-                  defaultValue={Array.isArray(q.skills) ? q.skills : q.skills ? [q.skills] : []}
-                  size={4}
-                >
-                  {meta.status === 'fulfilled' &&
-                    meta.value.skills.map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.name}
-                      </option>
-                    ))}
-                </select>
-                <small>
-                  {vi
-                    ? 'Khớp ít nhất một kỹ năng. Giữ Ctrl/⌘ để chọn nhiều.'
-                    : 'Matches at least one skill. Hold Ctrl/⌘ to select more.'}
-                </small>
-              </label>
-              <label className="field">
-                {vi ? 'Sắp xếp' : 'Sort by'}
-                <select name="sort" defaultValue={first(q.sort) ?? 'newest'}>
-                  <option value="newest">{t.newest}</option>
-                  <option value="relevance">{t.relevance}</option>
-                  <option value="deadline">{t.closeDeadline}</option>
-                </select>
-              </label>
-              <label className="field-check">
-                <input
-                  type="checkbox"
-                  name="isPaid"
-                  value="true"
-                  defaultChecked={q.isPaid === 'true'}
-                />
-                {t.paid}
-              </label>
+              <Input
+                label={vi ? 'Từ khóa' : 'Keyword'}
+                name="q"
+                placeholder={t.keyword}
+                defaultValue={first(q.q)}
+                maxLength={200}
+              />
+              <Select
+                name="locationId"
+                label={t.location}
+                placeholder={t.all}
+                searchPlaceholder={vi ? 'Tìm địa điểm...' : 'Search locations...'}
+                emptyLabel={vi ? 'Không tìm thấy địa điểm' : 'No locations found'}
+                defaultValue={first(q.locationId) ?? ''}
+                options={
+                  meta.status === 'fulfilled'
+                    ? meta.value.locations.map((location) => ({
+                        value: location.id,
+                        label: location.name,
+                      }))
+                    : []
+                }
+              />
+              <Select
+                name="workMode"
+                label={t.workMode}
+                placeholder={t.all}
+                searchPlaceholder={vi ? 'Tìm hình thức...' : 'Search work modes...'}
+                emptyLabel={vi ? 'Không tìm thấy hình thức' : 'No work modes found'}
+                defaultValue={first(q.workMode) ?? ''}
+                options={[
+                  { value: 'ONSITE', label: vi ? 'Tại văn phòng' : 'On-site' },
+                  { value: 'REMOTE', label: vi ? 'Từ xa' : 'Remote' },
+                  { value: 'HYBRID', label: vi ? 'Kết hợp (Hybrid)' : 'Hybrid' },
+                ]}
+              />
+              <MultiSelect
+                name="skills"
+                label={t.skills}
+                placeholder={vi ? 'Chọn kỹ năng' : 'Choose skills'}
+                searchPlaceholder={vi ? 'Tìm kỹ năng...' : 'Search skills...'}
+                emptyLabel={vi ? 'Không có kỹ năng' : 'No skills'}
+                clearLabel={vi ? 'Xóa chọn' : 'Clear'}
+                values={Array.isArray(q.skills) ? q.skills : q.skills ? [q.skills] : []}
+                options={
+                  meta.status === 'fulfilled'
+                    ? meta.value.skills.map((skill) => ({ value: skill.id, label: skill.name }))
+                    : []
+                }
+                hint={
+                  vi
+                    ? 'Kết quả khớp ít nhất một kỹ năng đã chọn.'
+                    : 'Results match at least one selected skill.'
+                }
+              />
+              <Select
+                name="sort"
+                label={vi ? 'Sắp xếp' : 'Sort by'}
+                searchPlaceholder={vi ? 'Tìm cách sắp xếp...' : 'Search sort options...'}
+                emptyLabel={vi ? 'Không tìm thấy lựa chọn' : 'No options found'}
+                defaultValue={first(q.sort) ?? 'newest'}
+                options={[
+                  { value: 'newest', label: t.newest },
+                  { value: 'relevance', label: t.relevance },
+                  { value: 'deadline', label: t.closeDeadline },
+                ]}
+              />
+              <Checkbox
+                name="isPaid"
+                value="true"
+                defaultChecked={q.isPaid === 'true'}
+                label={t.paid}
+              />
               <button className="btn btn-primary">
                 <Search size={16} />
                 {t.filter}

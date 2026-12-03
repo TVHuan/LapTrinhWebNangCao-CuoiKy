@@ -227,8 +227,10 @@ describe('Pagination / DataTable / Select', () => {
     const select = screen.getByLabelText('Size');
     expect(select).toHaveAttribute('aria-invalid', 'true');
     expect(select).toHaveAccessibleDescription('Required');
-    expect(screen.getByRole('option', { name: 'Choose' })).toHaveValue('');
-    expect(screen.getByRole('option', { name: 'Big' })).toBeDisabled();
+    expect(select).toHaveTextContent('Choose');
+    fireEvent.click(select);
+    expect(screen.getByRole('option', { name: 'Choose' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Big' })).toHaveAttribute('data-disabled', 'true');
   });
 });
 

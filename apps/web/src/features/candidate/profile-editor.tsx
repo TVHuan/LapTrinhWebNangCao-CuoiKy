@@ -7,6 +7,12 @@ import { hydrate, saveStep, clearStep } from '@/store/slices/profile-draft-slice
 import { useDebounce } from '@/hooks/use-debounce';
 import { usePagination } from '@/hooks/use-pagination';
 import { saveProfile, type ProfileState } from './actions';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { MonthPicker } from '@/components/ui/month-picker';
 import {
   initialProfile,
   readDraft,
@@ -23,6 +29,7 @@ function Field({
   value,
   onChange,
   type = 'text',
+  locale = 'vi',
   error,
   required = false,
 }: {
@@ -31,28 +38,47 @@ function Field({
   value: string | number | null | undefined;
   onChange: (v: string) => void;
   type?: string;
+  locale?: Locale;
   error?: string;
   required?: boolean;
 }) {
+  if (type === 'date')
+    return (
+      <div className="field">
+        <DatePicker
+          label={label}
+          locale={locale}
+          value={String(value ?? '')}
+          onChange={onChange}
+          error={error}
+        />
+      </div>
+    );
+  if (type === 'month')
+    return (
+      <div className="field">
+        <MonthPicker
+          label={label}
+          locale={locale}
+          value={String(value ?? '')}
+          onChange={onChange}
+          error={error}
+        />
+      </div>
+    );
   return (
     <div className="field">
-      <label htmlFor={name}>{label}</label>
-      <input
+      <Input
         id={name}
         name={name}
         type={type}
+        label={label}
         value={value ?? ''}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${name}-error` : undefined}
+        onChange={(event) => onChange(event.target.value)}
+        error={error}
         required={required}
         step={type === 'number' ? '0.01' : undefined}
       />
-      {error && (
-        <span className="field-error" id={`${name}-error`}>
-          {error}
-        </span>
-      )}
     </div>
   );
 }
@@ -262,51 +288,38 @@ function ReadyProfileEditor({
                     name="dateOfBirth"
                     label={vi ? 'Ngày sinh' : 'Date of birth'}
                     type="date"
+                    locale={locale}
                     value={basic.dateOfBirth}
                     error={error('dateOfBirth')}
                     onChange={(v) => update('basic', { ...basic, dateOfBirth: v || null })}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="locationId">{t.location}</label>
-                  <select
+                  <Select
                     id="locationId"
-                    aria-invalid={!!error('locationId')}
-                    aria-describedby={error('locationId') ? 'locationId-error' : undefined}
+                    label={t.location}
+                    placeholder="—"
                     value={basic.locationId ?? ''}
-                    onChange={(e) =>
-                      update('basic', { ...basic, locationId: e.target.value || null })
+                    onValueChange={(value) =>
+                      update('basic', { ...basic, locationId: value || null })
                     }
-                  >
-                    <option value="">—</option>
-                    {locations.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </select>
-                  {error('locationId') && (
-                    <span className="field-error" id="locationId-error">
-                      {error('locationId')}
-                    </span>
-                  )}
+                    options={locations.map((location) => ({
+                      value: location.id,
+                      label: location.name,
+                    }))}
+                    error={error('locationId')}
+                  />
                 </div>
                 <div className="field">
-                  <label htmlFor="about">{vi ? 'Giới thiệu bản thân' : 'About you'}</label>
-                  <textarea
+                  <Textarea
                     id="about"
-                    aria-invalid={!!error('about')}
-                    aria-describedby={error('about') ? 'about-error' : undefined}
+                    label={vi ? 'Giới thiệu bản thân' : 'About you'}
                     value={basic.about ?? ''}
                     maxLength={3000}
                     rows={4}
-                    onChange={(e) => update('basic', { ...basic, about: e.target.value })}
+                    onChange={(event) => update('basic', { ...basic, about: event.target.value })}
+                    error={error('about')}
                   />
-                  {error('about') && (
-                    <span className="field-error" id="about-error">
-                      {error('about')}
-                    </span>
-                  )}
                 </div>
                 <h3 className="mb-4">{vi ? 'Liên kết cá nhân' : 'Personal links'}</h3>
                 {basic.links.map((link, i) => (
@@ -493,16 +506,16 @@ function ReadyProfileEditor({
                     ? 'Chọn ít nhất một kỹ năng. Tự đánh giá từ 1 (mới học) đến 5 (thành thạo).'
                     : 'Choose at least one skill. Rate yourself from 1 (beginner) to 5 (proficient).'}
                 </p>
-                <label className="field">
-                  {vi ? 'Tìm kỹ năng' : 'Find a skill'}
-                  <input
+                <div className="field">
+                  <Input
+                    label={vi ? 'Tìm kỹ năng' : 'Find a skill'}
                     value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
+                    onChange={(event) => {
+                      setSearch(event.target.value);
                       pagination.goToPage(1);
                     }}
                   />
-                </label>
+                </div>
                 {error('items') && (
                   <p className="field-error mb-4" role="alert" tabIndex={-1}>
                     {error('items')}
@@ -519,40 +532,34 @@ function ReadyProfileEditor({
                   const selected = model.skills.items.find((x) => x.skillId === skill.id);
                   return (
                     <div className="row-card" key={skill.id}>
-                      <label className="field-check mb-0">
-                        <input
-                          type="checkbox"
-                          checked={!!selected}
-                          onChange={(e) =>
-                            update('skills', {
-                              items: e.target.checked
-                                ? [...model.skills.items, { skillId: skill.id, level: 1 }]
-                                : model.skills.items.filter((x) => x.skillId !== skill.id),
-                            })
-                          }
-                        />
-                        {skill.name}
-                      </label>
+                      <Checkbox
+                        label={skill.name}
+                        checked={!!selected}
+                        onChange={(event) =>
+                          update('skills', {
+                            items: event.target.checked
+                              ? [...model.skills.items, { skillId: skill.id, level: 1 }]
+                              : model.skills.items.filter((x) => x.skillId !== skill.id),
+                          })
+                        }
+                      />
                       {selected && (
-                        <select
-                          aria-label={`${skill.name} ${vi ? 'mức độ' : 'level'}`}
-                          value={selected.level}
-                          onChange={(e) =>
+                        <Select
+                          ariaLabel={`${skill.name} ${vi ? 'mức độ' : 'level'}`}
+                          value={String(selected.level)}
+                          options={[1, 2, 3, 4, 5].map((level) => ({
+                            value: String(level),
+                            label: `${level}/5`,
+                          }))}
+                          className="w-24"
+                          onValueChange={(value) =>
                             update('skills', {
                               items: model.skills.items.map((x) =>
-                                x.skillId === skill.id
-                                  ? { ...x, level: Number(e.target.value) }
-                                  : x,
+                                x.skillId === skill.id ? { ...x, level: Number(value) } : x,
                               ),
                             })
                           }
-                        >
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <option key={n} value={n}>
-                              {n}/5
-                            </option>
-                          ))}
-                        </select>
+                        />
                       )}
                     </div>
                   );
@@ -652,33 +659,21 @@ function ReadyProfileEditor({
                       }
                     />
                     <div className="field">
-                      <label htmlFor={`items.${i}.description`}>
-                        {vi ? 'Mô tả' : 'Description'}
-                      </label>
-                      <textarea
+                      <Textarea
                         id={`items.${i}.description`}
+                        label={vi ? 'Mô tả' : 'Description'}
                         maxLength={3000}
-                        aria-invalid={!!error(`items.${i}.description`)}
-                        aria-describedby={
-                          error(`items.${i}.description`)
-                            ? `items.${i}.description-error`
-                            : undefined
-                        }
                         rows={3}
                         value={item.description ?? ''}
-                        onChange={(e) =>
+                        error={error(`items.${i}.description`)}
+                        onChange={(event) =>
                           update('projects', {
                             items: projects.map((x, n) =>
-                              n === i ? { ...x, description: e.target.value } : x,
+                              n === i ? { ...x, description: event.target.value } : x,
                             ),
                           })
                         }
                       />
-                      {error(`items.${i}.description`) && (
-                        <span className="field-error" id={`items.${i}.description-error`}>
-                          {error(`items.${i}.description`)}
-                        </span>
-                      )}
                     </div>
                     <div className="form-grid">
                       {(['startDate', 'endDate'] as const).map((k) => (

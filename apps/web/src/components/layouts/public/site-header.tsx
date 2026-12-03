@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { HeaderAccount } from './header-account';
-import type { HeaderUser } from '@/features/auth/header-user';
+import { getHeaderUser, type HeaderUser } from '@/features/auth/header-user';
 import { MobileMenu } from './mobile-menu';
 import { BriefcaseBusiness } from 'lucide-react';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
-export function SiteHeader({ locale, user }: { locale: Locale; user?: HeaderUser }) {
+export async function SiteHeader({ locale, user }: { locale: Locale; user?: HeaderUser | null }) {
   const t = dictionary(locale);
+  const headerUser = user === undefined ? await getHeaderUser() : user;
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -35,7 +36,7 @@ export function SiteHeader({ locale, user }: { locale: Locale; user?: HeaderUser
           >
             {locale === 'vi' ? 'EN' : 'VI'}
           </Link>
-          <HeaderAccount locale={locale} initialUser={user} />
+          <HeaderAccount locale={locale} initialUser={headerUser} />
           <MobileMenu locale={locale} />
         </div>
       </div>

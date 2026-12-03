@@ -54,6 +54,15 @@ và những phần auth cần nối backend được ghi trong [apps/web/README.
 
 ## Cổng dev
 
+`npm run dev:api` tự build `packages/shared` và kiểm tra kết nối PostgreSQL trước khi chạy NestJS.
+Nếu database local ở cổng `POSTGRES_PORT` (mặc định `5435`) chưa chạy, lệnh tự bật
+PostgreSQL và Mailpit bằng Docker Compose rồi chờ sẵn sàng. Docker Desktop cần được mở trước.
+Để bật riêng hạ tầng từ gốc repo, chạy `npm run infra:up`.
+Lệnh dev không seed lại dữ liệu. Máy mới vẫn cần chạy migration và seed theo hướng dẫn lần đầu.
+
+Nếu frontend báo `ECONNREFUSED localhost:4000`, kiểm tra terminal backend:
+API phải khởi động thành công và `http://localhost:4000/api/v1/health` phải trả về thành công.
+
 | Thành phần                | Địa chỉ                                                                               |
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | Frontend (Next.js)        | http://localhost:3000                                                                 |

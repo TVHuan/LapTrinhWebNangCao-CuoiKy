@@ -174,7 +174,9 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
 
       <div className="space-y-1 border-t border-[#e1e9e5] pt-4">
         <Link
-          href={`/${locale}/account`}
+          href={`/${locale}/account?returnTo=${encodeURIComponent(
+            `/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`,
+          )}`}
           onClick={() => setDrawerOpen(false)}
           className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]"
         >

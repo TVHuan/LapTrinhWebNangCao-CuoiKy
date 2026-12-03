@@ -4,6 +4,9 @@
   "private": true,
   "description": "REST API NestJS cho cổng tuyển dụng thực tập",
   "scripts": {
+    "env": "node scripts/env.mjs",
+    "infra:up": "docker compose up -d --wait --wait-timeout 60",
+    "predev": "npm run build --prefix ../.. -w @ltwnc/shared && node scripts/dev-prepare.mjs",
     "build": "nest build",
     "dev": "nest start --watch",
     "start": "node dist/main",

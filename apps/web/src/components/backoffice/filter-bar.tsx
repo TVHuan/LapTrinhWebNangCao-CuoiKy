@@ -82,7 +82,7 @@ export function FilterBar({
             placeholder={select.placeholder}
             options={select.options}
             value={searchParams.get(select.key) ?? ''}
-            onChange={(event) => updateParams({ [select.key]: event.target.value || null })}
+            onValueChange={(value) => updateParams({ [select.key]: value || null })}
           />
         </div>
       ))}

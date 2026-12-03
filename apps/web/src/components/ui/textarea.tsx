@@ -17,29 +17,36 @@ export function Textarea({ label, error, hint, className, id, rows = 4, ...props
   const hintId = `${fieldId}-hint`;
   const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ');
 
+  const textarea = (
+    <textarea
+      id={fieldId}
+      rows={rows}
+      className={cn(
+        'min-h-24 w-full rounded-lg border border-[#cfdcd3] bg-white px-3 py-2 text-sm text-[#172c29] shadow-sm outline-none transition',
+        'placeholder:text-[#62736f] focus-visible:outline-none focus:border-[#087f6b] focus:ring-0',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        error && 'border-red-500 focus:border-red-500 focus:ring-0',
+        className,
+      )}
+      {...props}
+      aria-invalid={error ? true : props['aria-invalid']}
+      aria-describedby={
+        [props['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined
+      }
+    />
+  );
+
+  if (!label && !hint && !error) return textarea;
   return (
     <div className="w-full space-y-2">
       {label && (
-        <label htmlFor={fieldId} className="text-sm font-medium">
+        <label htmlFor={fieldId} className="block text-sm font-medium text-[#172c29]">
           {label}
         </label>
       )}
-      <textarea
-        id={fieldId}
-        rows={rows}
-        className={cn(
-          'w-full rounded-lg border border-[#cfdcd3] bg-white px-3 py-2 text-sm text-[#172c29] outline-none transition',
-          'placeholder:text-[#62736f] focus:border-[#087f6b] focus:ring-2 focus:ring-[#087f6b]/15',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          error && 'border-red-500 focus:border-red-500',
-          className,
-        )}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy || undefined}
-        {...props}
-      />
+      {textarea}
       {hint && !error && (
-        <p id={hintId} className="text-xs text-slate-600 dark:text-slate-400">
+        <p id={hintId} className="text-xs text-[#62736f]">
           {hint}
         </p>
       )}

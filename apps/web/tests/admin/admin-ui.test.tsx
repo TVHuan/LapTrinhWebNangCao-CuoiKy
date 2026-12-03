@@ -265,7 +265,8 @@ describe('AdminJobsClient', () => {
     render(<AdminJobsClient locale="en" data={{ data: [], meta }} />);
 
     expect(screen.getByText('No data available')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Visibility'), { target: { value: 'true' } });
+    fireEvent.click(screen.getByLabelText('Visibility'));
+    fireEvent.click(screen.getByRole('option', { name: 'Hidden only' }));
     expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies?hidden=true');
 
     fireEvent.change(screen.getByPlaceholderText('Search'), { target: { value: '  react ' } });
@@ -362,8 +363,9 @@ describe('AdminDashboardClient', () => {
     );
 
     const range = screen.getByLabelText('Date range');
-    expect(range).toHaveValue('30');
-    fireEvent.change(range, { target: { value: '90' } });
+    expect(range).toHaveTextContent('30 days');
+    fireEvent.click(range);
+    fireEvent.click(screen.getByRole('option', { name: '90 days' }));
     expect(pushMock).toHaveBeenCalledWith('/en/admin/companies?days=90');
   });
 });

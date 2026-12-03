@@ -66,7 +66,10 @@ const company = {
   size: '11-50',
 };
 const recruiter = await account('recruiter', 'recruiter.qa@example.test', 'QA Recruiter', company);
-const candidate = await account('candidate', 'candidate.qa@example.test', 'QA Candidate');
+// Recommendations intentionally exclude jobs this candidate has already applied to. Use a fresh
+// candidate per run so retained QA data from earlier manual tests cannot make this assertion flaky.
+const candidateEmail = `candidate.qa.${Date.now()}@example.test`;
+const candidate = await account('candidate', candidateEmail, 'QA Candidate');
 const emptyCandidate = await account(
   'candidate',
   'candidate.empty.qa@example.test',
@@ -242,7 +245,7 @@ const output = {
   environment: 'localhost, PostgreSQL Docker, real Nest API',
   checks,
   jobUrl: `http://localhost:3000/vi/jobs/${slug}`,
-  candidateEmail: 'candidate.qa@example.test',
+  candidateEmail,
   recruiterEmail: 'recruiter.qa@example.test',
   limitations: [
     'Cloudinary credentials unavailable: real file upload/download not verified',

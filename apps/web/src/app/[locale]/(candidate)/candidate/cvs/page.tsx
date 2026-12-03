@@ -4,6 +4,7 @@ import { apiData } from '@/lib/api/server';
 import { ActionForm } from '@/features/candidate/action-form';
 import { EmptyState } from '@/features/public/components';
 import { dictionary } from '@/i18n/config';
+import { FileInput } from '@/components/ui/file-input';
 import type { Locale } from '@/lib/routes';
 export default async function Cvs({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params,
@@ -28,20 +29,14 @@ export default async function Cvs({ params }: { params: Promise<{ locale: Locale
           variant="btn-primary"
           disabled={cvs.length >= 5}
         >
-          <label className="field">
-            {vi ? 'Tệp CV (PDF)' : 'CV file (PDF)'}
-            <input
-              type="file"
-              name="file"
-              accept="application/pdf,.pdf"
-              required
-              disabled={cvs.length >= 5}
-            />
-            <small>
-              {vi ? 'PDF tối đa 5 MB · Tối đa 5 CV.' : 'PDF up to 5 MB · Maximum 5 CVs.'}{' '}
-              {cvs.length}/5
-            </small>
-          </label>
+          <FileInput
+            name="file"
+            label={vi ? 'Tệp CV (PDF)' : 'CV file (PDF)'}
+            accept="application/pdf,.pdf"
+            required
+            disabled={cvs.length >= 5}
+            hint={`${vi ? 'PDF tối đa 5 MB · Tối đa 5 CV.' : 'PDF up to 5 MB · Maximum 5 CVs.'} ${cvs.length}/5`}
+          />
         </ActionForm>
       </section>
       {cvs.length ? (

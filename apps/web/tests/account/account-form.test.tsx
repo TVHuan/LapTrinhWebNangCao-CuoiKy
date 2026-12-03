@@ -19,17 +19,15 @@ describe('account form feedback', () => {
     const name = screen.getByLabelText('Full name', { exact: true });
     await user.clear(name);
     await user.type(name, 'Updated QA Name');
-    await user.selectOptions(
-      screen.getByLabelText('Email and notification language', { exact: true }),
-      'en',
-    );
+    await user.click(screen.getByLabelText('Email and notification language', { exact: true }));
+    await user.click(screen.getByRole('option', { name: 'English' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByRole('alert');
     expect(name).toHaveValue('Updated QA Name');
     expect(name).toHaveAccessibleDescription('This name is invalid');
-    expect(screen.getByLabelText('Email and notification language', { exact: true })).toHaveValue(
-      'en',
-    );
+    expect(
+      screen.getByLabelText('Email and notification language', { exact: true }),
+    ).toHaveTextContent('English');
     await waitFor(() => expect(name).toHaveFocus());
   });
   it('blocks edits while a mutation is pending, then allows them again', async () => {

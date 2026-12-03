@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, Search, Sparkles, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, Search, ArrowUpRight, Check } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import type { PublicJobListItem, PublicCompanyListItem } from '@ltwnc/shared';
 import { apiPage } from '@/lib/api/server';
 import { getMeta } from '@/lib/api/meta';
@@ -53,7 +54,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <label className="sr-only" htmlFor="home-search">
                 {t.keyword}
               </label>
-              <input id="home-search" name="q" placeholder={t.keyword} maxLength={200} />
+              <Input id="home-search" name="q" placeholder={t.keyword} maxLength={200} />
               <button className="btn btn-primary">
                 {t.search}
                 <ArrowRight size={17} />
@@ -116,7 +117,6 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               </div>
             </div>
             <div className="floating-note">
-              <Sparkles size={22} />
               {vi ? 'Sẵn sàng cho bước tiếp theo?' : 'Ready for your next step?'}
             </div>
           </div>

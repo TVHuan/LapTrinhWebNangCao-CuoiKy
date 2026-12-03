@@ -5,6 +5,9 @@ import { updateAccount } from './actions';
 import type { Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
 import { validateAvatar } from './validation';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { FileInput } from '@/components/ui/file-input';
 import Image from 'next/image';
 import { UserAvatar } from './user-avatar';
 import type { MutationState } from '@/features/candidate/actions';
@@ -108,7 +111,8 @@ export function AccountForm({
             <>
               <label className="field">
                 <span id={`${prefix}-name-label`}> {t.name} </span>
-                <input
+                <Input
+                  id={`${prefix}-name`}
                   name="name"
                   aria-labelledby={`${prefix}-name-label`}
                   aria-invalid={!!state.fields?.name}
@@ -124,34 +128,28 @@ export function AccountForm({
                 />
                 {fieldError('name')}
               </label>
-              <label className="field">
-                <span id={`${prefix}-preferredLocale-label`}>
-                  {' '}
-                  {vi ? 'Ngôn ngữ email và thông báo' : 'Email and notification language'}{' '}
-                </span>
-                <select
+              <div className="field">
+                <Select
+                  id={`${prefix}-preferredLocale`}
                   name="preferredLocale"
-                  aria-labelledby={`${prefix}-preferredLocale-label`}
-                  aria-invalid={!!state.fields?.preferredLocale}
-                  aria-describedby={
-                    state.fields?.preferredLocale ? `${prefix}-preferredLocale-error` : undefined
-                  }
+                  label={vi ? 'Ngôn ngữ email và thông báo' : 'Email and notification language'}
                   value={profileValues.preferredLocale}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setProfileValues((current) => ({
                       ...current,
-                      preferredLocale: event.target.value as AuthUser['preferredLocale'],
+                      preferredLocale: value as AuthUser['preferredLocale'],
                     }))
                   }
-                >
-                  <option value="vi">Tiếng Việt</option>
-                  <option value="en">English</option>
-                </select>
-                {fieldError('preferredLocale')}
-              </label>
+                  options={[
+                    { value: 'vi', label: 'Tiếng Việt' },
+                    { value: 'en', label: 'English' },
+                  ]}
+                  error={state.fields?.preferredLocale}
+                />
+              </div>
               <label className="field">
                 Email
-                <input value={user.email} readOnly disabled />
+                <Input value={user.email} readOnly disabled />
               </label>
             </>
           )}
@@ -184,15 +182,14 @@ export function AccountForm({
                       : 'Your saved profile picture'}
                 </p>
               </div>
-              <label className="field">
-                <span id={`${prefix}-file-label`}> {vi ? 'Ảnh đại diện' : 'Avatar'} </span>
-                <input
-                  type="file"
+              <div className="field">
+                <FileInput
+                  id={`${prefix}-file`}
                   name="file"
-                  aria-labelledby={`${prefix}-file-label`}
-                  aria-invalid={!!state.fields?.file}
-                  aria-describedby={state.fields?.file ? `${prefix}-file-error` : undefined}
+                  label={vi ? 'Ảnh đại diện' : 'Avatar'}
                   accept="image/jpeg,image/png,image/webp"
+                  hint="JPG, PNG, WebP · ≤ 2 MB"
+                  error={state.fields?.file}
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     const error = file ? validateAvatar(file, locale) : null;
@@ -201,9 +198,7 @@ export function AccountForm({
                   }}
                   required
                 />
-                <small>JPG, PNG, WebP · ≤ 2 MB</small>
-                {fieldError('file')}
-              </label>
+              </div>
             </>
           )}
           {kind === 'password' && (
@@ -213,7 +208,8 @@ export function AccountForm({
                   {' '}
                   {vi ? 'Mật khẩu hiện tại' : 'Current password'}{' '}
                 </span>
-                <input
+                <Input
+                  id={`${prefix}-currentPassword`}
                   type="password"
                   name="currentPassword"
                   aria-labelledby={`${prefix}-currentPassword-label`}
@@ -236,7 +232,8 @@ export function AccountForm({
                   {' '}
                   {vi ? 'Mật khẩu mới' : 'New password'}{' '}
                 </span>
-                <input
+                <Input
+                  id={`${prefix}-newPassword`}
                   type="password"
                   name="newPassword"
                   aria-labelledby={`${prefix}-newPassword-label`}

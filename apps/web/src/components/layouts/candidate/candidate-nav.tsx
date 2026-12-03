@@ -34,7 +34,11 @@ export function CandidateNav({ locale }: { locale: Locale }) {
         return (
           <Link
             key={String(url)}
-            href={dest}
+            href={
+              url === '/account'
+                ? `${dest}?returnTo=${encodeURIComponent(`/${locale}/candidate`)}`
+                : dest
+            }
             aria-current={(url === '' ? path === dest : path.startsWith(dest)) ? 'page' : undefined}
           >
             <I size={18} />
