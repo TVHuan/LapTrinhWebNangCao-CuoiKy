@@ -23,7 +23,7 @@
     "statusApproved": "Công ty đã được duyệt và sẵn sàng đăng tin tuyển dụng.",
     "statusRejected": "Hồ sơ công ty bị từ chối. Vui lòng cập nhật theo lý do bên dưới và gửi lại.",
     "rejectReasonLabel": "Lý do từ chối",
-    "localDraftNotice": "Bản nháp cục bộ (chưa lưu lên máy chủ vì công ty chưa được duyệt).",
+    "localDraftNotice": "Có bản nháp chưa lưu được tự giữ trên trình duyệt này. Bấm \"Lưu\" để gửi lên máy chủ và chờ duyệt.",
     "logoLabel": "Logo công ty (PNG/JPG/WebP, tối đa 2 MB)",
     "website": "Website",
     "size": "Quy mô",
@@ -89,7 +89,15 @@
       "descriptionEn": "Mô tả công việc (EN)",
       "requirementsEn": "Yêu cầu (EN)",
       "benefitsEn": "Quyền lợi (EN)"
-    }
+    },
+    "workModes": {
+      "ONSITE": "Tại văn phòng",
+      "REMOTE": "Từ xa",
+      "HYBRID": "Kết hợp"
+    },
+    "companyNotApprovedTitle": "Công ty chưa được duyệt",
+    "companyNotApprovedDesc": "Bạn chỉ có thể tạo tin tuyển dụng sau khi quản trị viên duyệt hồ sơ công ty. Hãy hoàn thiện hồ sơ công ty trong lúc chờ.",
+    "goToCompany": "Đến hồ sơ công ty"
   },
   "applications": {
     "title": "Danh sách ứng viên",
