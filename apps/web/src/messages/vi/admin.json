@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "dashboard": "Tổng quan Admin",
+    "companies": "Duyệt công ty",
+    "jobs": "Quản lý tin",
+    "users": "Tài khoản",
+    "notifications": "Thông báo",
+    "account": "Tài khoản cá nhân",
+    "logout": "Đăng xuất"
+  },
+  "dashboard": {
+    "title": "Bảng điều khiển quản trị",
+    "subtitle": "Thống kê hệ thống tuyển dụng thực tập",
+    "daysRange": "Khoảng thời gian",
+    "allTimeLabel": "Toàn thời gian",
+    "rangeLabel": "Trong {days} ngày qua",
+    "pendingCompanies": "Công ty chờ duyệt",
+    "jobsByStatus": "Tin tuyển dụng theo trạng thái (Toàn thời gian)",
+    "applicationsByStatus": "Đơn ứng tuyển theo trạng thái (Toàn thời gian)",
+    "dailyApplications": "Đơn ứng tuyển theo ngày",
+    "topCompanies": "Top công ty nhận nhiều đơn"
+  },
+  "companies": {
+    "title": "Quản lý doanh nghiệp",
+    "approve": "Duyệt",
+    "reject": "Từ chối / Thu hồi",
+    "rejectTitle": "Từ chối hoặc thu hồi duyệt công ty",
+    "rejectDesc": "Vui lòng nhập lý do (tối thiểu 5 ký tự) để nhà tuyển dụng biết và chỉnh sửa.",
+    "reasonLabel": "Lý do từ chối",
+    "approveConfirmTitle": "Xác nhận duyệt công ty",
+    "approveConfirmDesc": "Công ty sẽ được phép đăng tin tuyển dụng công khai."
+  },
+  "jobs": {
+    "title": "Quản lý tin tuyển dụng",
+    "hide": "Ẩn tin",
+    "unhide": "Bỏ ẩn",
+    "hideTitle": "Ẩn tin tuyển dụng vi phạm",
+    "hideDesc": "Nhập lý do ẩn tin (tối thiểu 5 ký tự). Nhà tuyển dụng sẽ nhận được thông báo kèm lý do.",
+    "reasonLabel": "Lý do ẩn tin",
+    "unhideConfirmTitle": "Xác nhận bỏ ẩn tin",
+    "unhideConfirmDesc": "Tin tuyển dụng sẽ trở lại trạng thái hiển thị bình thường theo trạng thái đăng.",
+    "hiddenOnly": "Chỉ tin bị ẩn",
+    "allVisibility": "Tất cả hiển thị"
+  },
+  "users": {
+    "title": "Quản lý tài khoản",
+    "lock": "Khóa tài khoản",
+    "unlock": "Mở khóa",
+    "lockConfirmTitle": "Xác nhận khóa tài khoản",
+    "lockConfirmDesc": "Tài khoản bị khóa sẽ không thể đăng nhập. Lưu ý: khóa nhà tuyển dụng không tự động ẩn các tin đang đăng.",
+    "unlockConfirmTitle": "Xác nhận mở khóa tài khoản",
+    "unlockConfirmDesc": "Tài khoản sẽ có thể đăng nhập trở lại.",
+    "selfBadge": "Bạn"
+  }
+}

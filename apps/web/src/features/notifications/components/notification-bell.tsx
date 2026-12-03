@@ -1,0 +1,216 @@
+'use client';
+
+import { Bell } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import enNotifications from '@/messages/en/notifications.json';
+import viNotifications from '@/messages/vi/notifications.json';
+
+import {
+  fetchNotificationsAction,
+  markAllNotificationsReadAction,
+  markNotificationReadAction,
+} from '../actions';
+import { getNotificationHref } from '../notification-link';
+import { useNotificationStream } from '../use-notification-stream';
+
+import type { Locale, NotificationItem, UserRole } from '@ltwnc/shared';
+
+export interface NotificationBellProps {
+  locale: Locale;
+  role?: UserRole;
+  compact?: boolean;
+  initialUnreadCount?: number;
+}
+
+export function NotificationBell({
+  locale,
+  role,
+  compact = false,
+  initialUnreadCount = 0,
+}: NotificationBellProps) {
+  const router = useRouter();
+  const labels = locale === 'en' ? enNotifications : viNotifications;
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const loadRecent = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const res = await fetchNotificationsAction(locale, { page: 1, limit: 8 });
+    setLoading(false);
+    if (!res.ok || !res.data) {
+      setError(labels.error);
+      return;
+    }
+    setItems(res.data.data);
+  }, [locale, labels.error]);
+
+  const { unreadCount, setUnreadCount } = useNotificationStream({
+    locale,
+    initialUnreadCount,
+    onNewNotification: () => {
+      if (open) {
+        void loadRecent();
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
+  function handleTogglePopover() {
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    if (nextOpen) {
+      void loadRecent();
+    }
+  }
+
+  async function handleSelectItem(item: NotificationItem) {
+    if (!item.readAt) {
+      const res = await markNotificationReadAction(locale, item.id);
+      if (res.ok) {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+        setItems((prev) =>
+          prev.map((entry) =>
+            entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
+          ),
+        );
+      }
+    }
+    setOpen(false);
+    router.push(getNotificationHref(item, locale, role));
+  }
+
+  async function handleMarkAllRead() {
+    const res = await markAllNotificationsReadAction(locale);
+    if (res.ok) {
+      const now = new Date().toISOString();
+      setUnreadCount(0);
+      setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
+    }
+  }
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-label={labels.bellLabel}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={handleTogglePopover}
+        className="relative inline-flex items-center gap-1.5 rounded-lg border border-[#e1e9e5] bg-white px-2.5 py-2 text-sm text-[#172c29] hover:border-[#087f6b] hover:text-[#087f6b] focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none"
+      >
+        <Bell className="h-4 w-4" aria-hidden="true" />
+        {!compact && <span className="hidden sm:inline">{labels.bellLabel}</span>}
+        {unreadCount > 0 && (
+          <span
+            aria-label={labels.unreadCount.replace('{count}', String(unreadCount))}
+            className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#087f6b] px-1.5 py-0.5 text-[11px] font-semibold text-white"
+          >
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label={labels.title}
+          className="absolute right-0 z-50 mt-2 w-80 max-w-[90vw] rounded-xl border border-[#e1e9e5] bg-white text-[#172c29] shadow-xl sm:w-96"
+        >
+          <div className="flex items-center justify-between border-b border-[#e1e9e5] px-4 py-3">
+            <h2 className="text-sm font-semibold text-[#172c29]">{labels.title}</h2>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={handleMarkAllRead}
+                className="text-xs font-semibold text-[#087f6b] hover:underline"
+              >
+                {labels.markAllRead}
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-96 overflow-y-auto p-2">
+            {loading ? (
+              <div className="space-y-2 p-2">
+                <Skeleton className="h-14 w-full" />
+                <Skeleton className="h-14 w-full" />
+                <Skeleton className="h-14 w-full" />
+              </div>
+            ) : error ? (
+              <div className="space-y-2 p-4 text-center">
+                <p className="text-xs text-[#a22e22]">{error}</p>
+                <Button variant="outline" size="sm" onClick={loadRecent}>
+                  {labels.retry}
+                </Button>
+              </div>
+            ) : items.length === 0 ? (
+              <EmptyState title={labels.emptyTitle} className="border-0 p-6" />
+            ) : (
+              <ul className="divide-y divide-[#edf0ed]">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectItem(item)}
+                      className={`w-full rounded-lg px-3 py-2.5 text-left transition hover:bg-[#fbfcfb] ${
+                        item.readAt ? 'opacity-75' : 'bg-[#edf7f3]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#172c29]">{item.title}</p>
+                        {!item.readAt && (
+                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#087f6b]" />
+                        )}
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[#62736f]">
+                        {item.body}
+                      </p>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="border-t border-[#e1e9e5] px-4 py-2.5 text-center">
+            <Link
+              href={`/${locale}/notifications`}
+              onClick={() => setOpen(false)}
+              className="text-xs font-semibold text-[#087f6b] hover:underline"
+            >
+              {labels.viewAll}
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
