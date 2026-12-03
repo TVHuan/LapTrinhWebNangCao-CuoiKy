@@ -3,6 +3,7 @@ import type { CandidateProfile, CvFile, CandidateApplicationListItem } from '@lt
 import { requireUser } from '@/lib/auth/require-user';
 import { apiData, apiPage } from '@/lib/api/server';
 import { dictionary, statusLabel } from '@/i18n/config';
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { Locale } from '@/lib/routes';
 export default async function Overview({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params,
@@ -110,7 +111,7 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
                 {new Date(a.submittedAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
               </p>
             </div>
-            <span className="status-pill">{statusLabel(a.status, locale)}</span>
+            <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
           </Link>
         ))
       ) : (
