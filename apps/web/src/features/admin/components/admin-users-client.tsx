@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { USER_ROLES, UserStatus } from '@ltwnc/shared';
+import { USER_ROLES, UserStatus } from '@ltwnc/shared/client';
 
 import { FilterBar } from '@/components/backoffice/filter-bar';
 import { Badge } from '@/components/ui/badge';
@@ -41,9 +41,10 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
   const [isNavigating, startTransition] = useTransition();
 
   function changePage(nextPage: number) {
+    if (nextPage === data.meta.page) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
   async function handleLock() {
@@ -57,7 +58,6 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
     }
     setLockTarget(null);
     toast.success(msg.toasts.locked);
-    router.refresh();
   }
 
   async function handleUnlock() {
@@ -71,7 +71,6 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
     }
     setUnlockTarget(null);
     toast.success(msg.toasts.unlocked);
-    router.refresh();
   }
 
   const columns: DataTableColumn<AdminUser>[] = [
@@ -145,7 +144,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
       />
 
       <DataTable
-        loading={isNavigating}
+        refreshing={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

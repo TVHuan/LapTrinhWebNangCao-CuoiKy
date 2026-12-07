@@ -14,10 +14,12 @@ import {
   type Paginated,
   type PublicJobDetail,
   type PublicJobListItem,
+  type PublicPageIdentity,
+  type JobViewerContext,
   type PublicJobsQuery,
   type RecommendedJob,
 } from '@ltwnc/shared';
-import { In, Repository, type SelectQueryBuilder } from 'typeorm';
+import { In, Repository, type FindOptionsSelect, type SelectQueryBuilder } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
 import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { containsPattern } from '../../common/utils/search';
@@ -51,6 +53,34 @@ export const PUBLIC_JOB_RELATIONS = {
   company: { translations: true },
   location: true,
 } as const;
+export const PUBLIC_JOB_LIST_SELECT: FindOptionsSelect<Job> = {
+  id: true,
+  shortId: true,
+  status: true,
+  isHidden: true,
+  companyId: true,
+  expiresAt: true,
+  publishedAt: true,
+  workMode: true,
+  isPaid: true,
+  salaryMin: true,
+  salaryMax: true,
+  currency: true,
+  translations: { id: true, locale: true, slug: true, title: true },
+  skills: {
+    id: true,
+    skillId: true,
+    isRequired: true,
+    skill: { id: true, slug: true, nameVi: true, nameEn: true },
+  },
+  company: {
+    id: true,
+    status: true,
+    logoUrl: true,
+    translations: { id: true, locale: true, slug: true, name: true },
+  },
+  location: { id: true, nameVi: true, nameEn: true },
+};
 const DETAIL_RELATIONS = PUBLIC_JOB_RELATIONS;
 
 /**
@@ -94,10 +124,69 @@ export class PublicJobsService {
     @InjectRepository(SavedJob) private readonly savedJobs: Repository<SavedJob>,
   ) {}
 
+  async viewerContext(slug: string, lang: Locale, viewer: RequestUser): Promise<JobViewerContext> {
+    const shortId = shortIdFromSlug(slug);
+    if (!shortId) throw new AppException(ErrorCode.NOT_FOUND);
+    const job = await this.jobs.findOne({
+      where: { shortId },
+      relations: { company: true, skills: true, translations: true },
+      select: {
+        id: true,
+        status: true,
+        isHidden: true,
+        expiresAt: true,
+        company: { id: true, status: true },
+        skills: { id: true, skillId: true, isRequired: true },
+        translations: { id: true, locale: true },
+      },
+    });
+    if (!job || !isViewable(job) || !job.translations?.some((row) => row.locale === lang))
+      throw new AppException(ErrorCode.NOT_FOUND);
+    const where = { candidateId: viewer.id, jobId: job.id };
+    const [isSaved, hasApplied, skills] = await Promise.all([
+      this.savedJobs.existsBy(where),
+      this.jobs.manager.existsBy(Application, where),
+      this.candidateSkillIds(viewer.id),
+    ]);
+    const match = matchScore(skills, job.skills ?? []);
+    return {
+      isSaved,
+      hasApplied,
+      isAcceptingApplications: isOpen(job),
+      matchScore: match.score,
+      matchedSkillIds: match.matchedSkillIds,
+    };
+  }
+
+  async identity(slug: string, lang: Locale): Promise<PublicPageIdentity> {
+    const shortId = shortIdFromSlug(slug);
+    if (!shortId) throw new AppException(ErrorCode.NOT_FOUND);
+    const identity = await this.jobs
+      .createQueryBuilder('job')
+      .innerJoin('job.company', 'company')
+      .innerJoin('job.translations', 'translation', 'translation.locale = :lang', { lang })
+      .select('job.id', 'id')
+      .addSelect('job.companyId', 'companyId')
+      .addSelect('translation.slug', 'canonicalSlug')
+      .where('job.shortId = :shortId', { shortId })
+      .andWhere('job.status <> :draft AND job.isHidden = false AND company.status = :approved', {
+        draft: JobStatus.DRAFT,
+        approved: CompanyStatus.APPROVED,
+      })
+      .getRawOne<PublicPageIdentity>();
+    if (!identity) throw new AppException(ErrorCode.NOT_FOUND);
+    return identity;
+  }
+
   async list(query: PublicJobsQuery, lang: Locale): Promise<Paginated<PublicJobListItem>> {
     const builder = this.publicJobs(lang);
     if (query.q) {
-      builder.andWhere(`${SEARCH_TEXT} LIKE :pattern`, { pattern: containsPattern(query.q) });
+      builder.andWhere(
+        lang === 'vi'
+          ? 'tv.search_text LIKE :pattern'
+          : '(tl.search_text LIKE :pattern OR (tl.id IS NULL AND tv.search_text LIKE :pattern))',
+        { pattern: containsPattern(query.q) },
+      );
     }
     if (query.skills?.length) {
       builder.andWhere(
@@ -194,6 +283,9 @@ export class PublicJobsService {
         'NOT EXISTS (SELECT 1 FROM applications a WHERE a.job_id = job.id AND a.candidate_id = :candidateId)',
         { candidateId },
       )
+      .andWhere(
+        'EXISTS (SELECT 1 FROM job_skills matched WHERE matched.job_id = job.id AND matched.skill_id IN (:...skillIds))',
+      )
       .setParameter('skillIds', skillIds)
       .groupBy('job.id')
       .having(`COUNT(*) FILTER (WHERE ${SKILL_OWNED}) > 0`)
@@ -230,7 +322,11 @@ export class PublicJobsService {
   /** Nạp đủ quan hệ cho các tin theo đúng thứ tự `ids` (bước 2 của danh sách hai bước). */
   private async loadPublicJobs(ids: string[]): Promise<Job[]> {
     if (ids.length === 0) return [];
-    const jobs = await this.jobs.find({ where: { id: In(ids) }, relations: DETAIL_RELATIONS });
+    const jobs = await this.jobs.find({
+      where: { id: In(ids) },
+      relations: DETAIL_RELATIONS,
+      select: PUBLIC_JOB_LIST_SELECT,
+    });
     const byId = new Map(jobs.map((job) => [job.id, job]));
     return ids.flatMap((id) => {
       const job = byId.get(id);
@@ -254,9 +350,11 @@ export class PublicJobsService {
     query: { page: number; limit: number },
     lang: Locale,
   ): Promise<Paginated<PublicJobListItem>> {
-    const total = await builder.clone().orderBy().getCount();
     const { skip, take } = toSkipTake(query);
-    const rows = await builder.offset(skip).limit(take).getRawMany<{ id: string }>();
+    const [total, rows] = await Promise.all([
+      builder.clone().orderBy().getCount(),
+      builder.offset(skip).limit(take).getRawMany<{ id: string }>(),
+    ]);
     const jobs = await this.loadPublicJobs(rows.map((row) => row.id));
     return paginate(
       jobs.map((job) => toPublicJobListItem(job, lang)),

@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Role } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import { logoutAction } from '@/features/auth/actions';
 import { Spinner } from '@/components/ui/spinner';
@@ -273,7 +273,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             >
               {otherLocale.toUpperCase()}
             </Link>
-            <NotificationBell locale={locale} role={user.role} compact />
+            <NotificationBell userId={user.id} locale={locale} role={user.role} compact />
           </div>
         </header>
 

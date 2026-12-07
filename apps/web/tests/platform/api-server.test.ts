@@ -86,4 +86,16 @@ describe('server API transport', () => {
       message: 'Service unavailable. Please try again.',
     });
   });
+  it('public cached reads have stable headers and reject unpaginated envelopes at the boundary', async () => {
+    const fetch = vi.fn().mockImplementation(async () => Response.json({ data: [] }));
+    vi.stubGlobal('fetch', fetch);
+    await apiData('/jobs', { revalidate: 300 });
+    await apiData('/jobs', { revalidate: 300 });
+    expect(fetch.mock.calls[0][1].headers).toEqual(fetch.mock.calls[1][1].headers);
+    expect(fetch.mock.calls[0][1].headers['X-Request-Id']).toBeUndefined();
+    await expect(apiPage('/me/recommended-jobs')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+      statusCode: 502,
+    });
+  });
 });

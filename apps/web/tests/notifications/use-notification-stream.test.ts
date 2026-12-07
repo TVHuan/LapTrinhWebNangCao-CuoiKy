@@ -1,235 +1,159 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { act, renderHook } from '@testing-library/react';
-
-const fetchUnreadCountMock = vi.fn();
-
-vi.mock('@/features/notifications/actions', () => ({
-  fetchUnreadCountAction: (...args: unknown[]) => fetchUnreadCountMock(...args),
-}));
-
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { act, renderHook, cleanup } from '@testing-library/react';
+const read = vi.hoisted(() => vi.fn());
+vi.mock('@/features/notifications/client', () => ({ fetchUnreadCount: read }));
 import { useNotificationStream } from '@/features/notifications/use-notification-stream';
-
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  readonly url: string;
+class Source {
+  static instances: Source[] = [];
   onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent) => void) | null = null;
   onerror: (() => void) | null = null;
+  onmessage: ((e: MessageEvent) => void) | null = null;
+  listeners: Record<string, (e: MessageEvent) => void> = {};
   closed = false;
-  listeners: Record<string, Array<(event: MessageEvent) => void>> = {};
-
-  constructor(url: string) {
-    this.url = url;
-    FakeEventSource.instances.push(this);
+  constructor(readonly url: string) {
+    Source.instances.push(this);
   }
-
-  addEventListener(type: string, cb: (event: MessageEvent) => void) {
-    (this.listeners[type] ??= []).push(cb);
+  addEventListener(type: string, fn: (e: MessageEvent) => void) {
+    this.listeners[type] = fn;
   }
-
   close() {
     this.closed = true;
   }
-
-  open() {
-    this.onopen?.();
-  }
-
-  emit(data: unknown, type?: string) {
-    const event = new MessageEvent(type ?? 'message', {
-      data: typeof data === 'string' ? data : JSON.stringify(data),
-    });
-    if (type) this.listeners[type]?.forEach((cb) => cb(event));
-    else this.onmessage?.(event);
-  }
-
-  fail() {
-    this.onerror?.();
+  emit(count: number, revision?: string) {
+    this.listeners['unread-count'](
+      new MessageEvent('unread-count', { data: JSON.stringify({ count, revision }) }),
+    );
   }
 }
-
-const latest = () => FakeEventSource.instances[FakeEventSource.instances.length - 1];
-
-/** Lets pending promise callbacks (the mocked server action) settle inside act(). */
-async function flush() {
-  await act(async () => {
-    await Promise.resolve();
+const latest = () => Source.instances.at(-1)!;
+const flush = () =>
+  act(async () => {
     await Promise.resolve();
   });
-}
-
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
-  FakeEventSource.instances = [];
-  vi.stubGlobal('EventSource', FakeEventSource);
-  fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 5 } });
+  Source.instances = [];
+  vi.stubGlobal('EventSource', Source);
+  read.mockResolvedValue({ ok: true, data: { count: 3, revision: 'a' } });
 });
-
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-
-describe('useNotificationStream (T09)', () => {
-  it('opens one SSE connection, syncs the initial count and goes live on open', async () => {
-    const { result } = renderHook(() =>
-      useNotificationStream({ locale: 'en', initialUnreadCount: 1 }),
-    );
-
-    expect(result.current.unreadCount).toBe(1);
-    expect(result.current.connectionState).toBe('connecting');
-    expect(FakeEventSource.instances).toHaveLength(1);
-    expect(latest().url).toBe('/api/notifications/stream');
-
-    await flush();
-    expect(fetchUnreadCountMock).toHaveBeenCalledWith('en');
-    expect(result.current.unreadCount).toBe(5);
-
-    act(() => latest().open());
-    expect(result.current.connectionState).toBe('live');
+describe('shared notification channel', () => {
+  it('shares one stream across consumers without initial count GET or initial refresh', async () => {
+    const changed = vi.fn();
+    const a = renderHook(() => useNotificationStream({ locale: 'en', onNewNotification: changed }));
+    const b = renderHook(() => useNotificationStream({ locale: 'en' }));
+    expect(Source.instances).toHaveLength(1);
+    expect(read).not.toHaveBeenCalled();
+    act(() => {
+      latest().onopen?.();
+      latest().emit(3, 'a');
+    });
+    expect(a.result.current.connectionState).toBe('live');
+    expect(b.result.current.unreadCount).toBe(3);
+    expect(changed).not.toHaveBeenCalled();
+    act(() => latest().emit(3, 'b'));
+    expect(changed).toHaveBeenCalledTimes(1);
+    a.unmount();
+    expect(latest().closed).toBe(false);
+    b.unmount();
+    expect(latest().closed).toBe(true);
   });
-
-  it('handles the backend "unread-count" event type (NestJS MessageEvent)', async () => {
-    const onNew = vi.fn();
+  it('reconciles live streams so changes from another API instance reach the list', async () => {
+    const changed = vi.fn();
     const { result } = renderHook(() =>
-      useNotificationStream({ locale: 'vi', onNewNotification: onNew }),
+      useNotificationStream({ locale: 'en', onNewNotification: changed }),
     );
-    await flush();
-    act(() => latest().open());
-
-    act(() => latest().emit({ count: 11 }, 'unread-count'));
-    expect(result.current.unreadCount).toBe(11);
-    expect(onNew).toHaveBeenCalledTimes(1);
-  });
-
-  it('updates the count from message payloads and notifies the consumer', async () => {
-    const onNew = vi.fn();
-    const { result } = renderHook(() =>
-      useNotificationStream({ locale: 'vi', onNewNotification: onNew }),
-    );
-    await flush();
-    act(() => latest().open());
-
-    act(() => latest().emit({ unreadCount: 9 }));
-    expect(result.current.unreadCount).toBe(9);
-
-    act(() => latest().emit({ count: 3 }, 'notification'));
+    act(() => latest().emit(3, 'a'));
+    read.mockResolvedValue({ ok: true, data: { count: 3, revision: 'new-item-and-read' } });
+    await act(async () => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(changed).toHaveBeenCalledTimes(1);
     expect(result.current.unreadCount).toBe(3);
-    expect(onNew).toHaveBeenCalledTimes(2);
-
-    // Unknown / malformed payloads fall back to re-fetching the count.
-    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 11 } });
-    act(() => latest().emit('not json', 'unread'));
-    await flush();
-    expect(result.current.unreadCount).toBe(11);
-
-    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 12 } });
-    act(() => latest().emit({ hello: 'world' }));
-    await flush();
-    expect(result.current.unreadCount).toBe(12);
-    expect(onNew).toHaveBeenCalledTimes(4);
   });
-
-  it('reconnects with exponential backoff after errors and resets retries once live', async () => {
-    const { result } = renderHook(() => useNotificationStream({ locale: 'en' }));
-    await flush();
-
-    const first = latest();
-    act(() => first.fail());
-    expect(first.closed).toBe(true);
-    expect(result.current.connectionState).toBe('reconnecting');
-
-    act(() => vi.advanceTimersByTime(1999));
-    expect(FakeEventSource.instances).toHaveLength(1);
-    act(() => vi.advanceTimersByTime(1));
-    expect(FakeEventSource.instances).toHaveLength(2);
-
-    act(() => latest().fail());
-    act(() => vi.advanceTimersByTime(3999));
-    expect(FakeEventSource.instances).toHaveLength(2);
-    act(() => vi.advanceTimersByTime(1));
-    expect(FakeEventSource.instances).toHaveLength(3);
-
-    act(() => latest().open());
-    expect(result.current.connectionState).toBe('live');
-
-    // Retries were reset: the next failure waits the base delay (2s) again.
-    act(() => latest().fail());
-    act(() => vi.advanceTimersByTime(2000));
-    expect(FakeEventSource.instances).toHaveLength(4);
+  it('coalesces count refreshes and never subtracts an SSE-confirmed count twice', async () => {
+    let resolve!: (value: unknown) => void;
+    read.mockImplementation(() => new Promise((r) => (resolve = r)));
+    const { result } = renderHook(() => useNotificationStream({ locale: 'vi' }));
+    act(() => latest().emit(5, 'a'));
+    void result.current.refreshUnreadCount();
+    void result.current.refreshUnreadCount();
+    expect(read).toHaveBeenCalledTimes(1);
+    act(() => latest().emit(4, 'b'));
+    await act(async () => resolve({ ok: true, data: { count: 5, revision: 'a' } }));
+    expect(result.current.unreadCount).toBe(4);
   });
-
-  it('falls back to 30s polling after more than 3 consecutive SSE failures', async () => {
+  it('fallback polling uses GET and reconnects after repeated failures', async () => {
     const { result } = renderHook(() => useNotificationStream({ locale: 'en' }));
-    await flush();
-
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      act(() => latest().fail());
-      act(() => vi.advanceTimersByTime(15_000));
+    for (let attempt = 0; attempt < 4; attempt++) {
+      act(() => latest().onerror?.());
+      if (attempt < 3) act(() => vi.advanceTimersByTime(15000));
     }
-    expect(FakeEventSource.instances).toHaveLength(4);
-
-    act(() => latest().fail());
+    await flush();
     expect(result.current.connectionState).toBe('polling');
-
-    fetchUnreadCountMock.mockClear();
-    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 42 } });
-    act(() => vi.advanceTimersByTime(30_000));
-    await flush();
-
-    expect(fetchUnreadCountMock).toHaveBeenCalledTimes(1);
-    expect(result.current.unreadCount).toBe(42);
-    expect(FakeEventSource.instances).toHaveLength(4);
+    const before = Source.instances.length;
+    await act(async () => vi.advanceTimersByTime(60000));
+    expect(Source.instances.length).toBeGreaterThan(before);
   });
-
-  it('closes the source and cancels timers on unmount', async () => {
-    const { unmount } = renderHook(() => useNotificationStream({ locale: 'en' }));
+  it('stops hidden polling and disconnects/reconciles on visibility changes', async () => {
+    renderHook(() => useNotificationStream({ locale: 'en' }));
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(latest().closed).toBe(true);
+    await act(async () => vi.advanceTimersByTime(30000));
+    expect(read).not.toHaveBeenCalled();
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
     await flush();
-    const source = latest();
-    act(() => source.fail());
-
-    unmount();
-    act(() => vi.advanceTimersByTime(60_000));
-
-    expect(source.closed).toBe(true);
-    expect(FakeEventSource.instances).toHaveLength(1);
-
-    const { unmount: unmountLive } = renderHook(() => useNotificationStream({ locale: 'en' }));
-    const live = latest();
-    unmountLive();
-    expect(live.closed).toBe(true);
+    expect(Source.instances).toHaveLength(2);
+    expect(read).toHaveBeenCalledTimes(1);
   });
-
-  it('does nothing while disabled and polls when EventSource is unavailable', async () => {
-    renderHook(() => useNotificationStream({ locale: 'en', enabled: false }));
-    expect(FakeEventSource.instances).toHaveLength(0);
-    expect(fetchUnreadCountMock).not.toHaveBeenCalled();
-
+  it('supports browsers without EventSource and disabled consumers', async () => {
+    renderHook(() => useNotificationStream({ locale: 'vi', enabled: false }));
+    expect(Source.instances).toHaveLength(0);
     vi.stubGlobal('EventSource', undefined);
     const { result } = renderHook(() => useNotificationStream({ locale: 'en' }));
     await flush();
-    expect(fetchUnreadCountMock).toHaveBeenCalledTimes(1);
     expect(result.current.connectionState).toBe('polling');
-
-    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 7 } });
-    act(() => vi.advanceTimersByTime(30_000));
-    await flush();
-    expect(fetchUnreadCountMock).toHaveBeenCalledTimes(2);
-    expect(result.current.unreadCount).toBe(7);
+    expect(result.current.unreadCount).toBe(3);
   });
-
-  it('refreshUnreadCount re-reads the count on demand and ignores failed responses', async () => {
-    const { result } = renderHook(() => useNotificationStream({ locale: 'en' }));
-    await flush();
-
-    fetchUnreadCountMock.mockResolvedValue({ ok: false, error: { statusCode: 500 } });
-    await act(() => result.current.refreshUnreadCount());
-    expect(result.current.unreadCount).toBe(5);
-
-    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 0 } });
-    await act(() => result.current.refreshUnreadCount());
-    expect(result.current.unreadCount).toBe(0);
+  it('does not leak counts from the previous account after the last unsubscribe', () => {
+    const a = renderHook(() => useNotificationStream({ locale: 'en' }));
+    act(() => latest().emit(99));
+    a.unmount();
+    const b = renderHook(() => useNotificationStream({ locale: 'en' }));
+    expect(b.result.current.unreadCount).toBe(0);
   });
+});
+
+it('switches stream and clears previous counts when the account changes in place', () => {
+  const { result, rerender } = renderHook(
+    ({ userId }) => useNotificationStream({ locale: 'en', userId }),
+    { initialProps: { userId: 'account-a' } },
+  );
+  act(() => latest().emit(9, 'private-a'));
+  const old = latest();
+  rerender({ userId: 'account-b' });
+  expect(old.closed).toBe(true);
+  expect(result.current.unreadCount).toBe(0);
+  expect(Source.instances).toHaveLength(2);
+  act(() => latest().emit(2, 'private-b'));
+  expect(result.current.unreadCount).toBe(2);
+});
+it('backs off when connections repeatedly open then immediately fail', () => {
+  const { result } = renderHook(() => useNotificationStream({ locale: 'en', userId: 'unstable' }));
+  for (let attempt = 0; attempt < 4; attempt++) {
+    act(() => {
+      latest().onopen?.();
+      latest().onerror?.();
+    });
+    if (attempt < 3) act(() => vi.advanceTimersByTime(1000 * 2 ** (attempt + 1)));
+  }
+  expect(result.current.connectionState).toBe('polling');
 });

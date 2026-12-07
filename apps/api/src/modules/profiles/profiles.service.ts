@@ -17,8 +17,6 @@ import { Education } from './entities/education.entity';
 import { Project } from './entities/project.entity';
 import { EMPTY_PROFILE, fromYearMonth, toCandidateProfile } from './profile.mapper';
 
-const RELATIONS = { education: true, skills: { skill: true }, projects: true } as const;
-
 /**
  * Hồ sơ ứng viên 4 bước (mục 5.6 của đặc tả). Mỗi bước một PUT, thay toàn bộ dữ liệu của bước đó
  * trong một transaction, rồi đánh dấu bước đã xong. Hồ sơ tạo khi lưu bước đầu tiên.
@@ -27,11 +25,26 @@ const RELATIONS = { education: true, skills: { skill: true }, projects: true } a
 export class ProfilesService {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
-  async get(userId: string, lang: Locale): Promise<CandidateProfileDto> {
-    const profile = await this.dataSource.getRepository(CandidateProfile).findOne({
+  async get(
+    userId: string,
+    lang: Locale,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<CandidateProfileDto> {
+    const profile = await manager.getRepository(CandidateProfile).findOne({
       where: { userId },
-      relations: RELATIONS,
     });
+    if (profile) {
+      const education = await manager
+        .getRepository(Education)
+        .find({ where: { profileId: profile.id } });
+      const skills = await manager
+        .getRepository(CandidateSkill)
+        .find({ where: { profileId: profile.id }, relations: { skill: true } });
+      const projects = await manager
+        .getRepository(Project)
+        .find({ where: { profileId: profile.id } });
+      Object.assign(profile, { education, skills, projects });
+    }
     return profile ? toCandidateProfile(profile, lang) : EMPTY_PROFILE;
   }
 
@@ -39,14 +52,20 @@ export class ProfilesService {
    * Hồ sơ hiện tại để chụp vào đơn ứng tuyển (`profileSnapshot`). Tên kỹ năng theo tiếng Việt;
    * vẫn giữ `skillId`, `slug` để hiển thị ngôn ngữ khác.
    */
-  async snapshot(userId: string): Promise<ProfileSnapshot['profile']> {
-    const { basic, education, skills, projects } = await this.get(userId, 'vi');
+  async snapshot(
+    userId: string,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<ProfileSnapshot['profile']> {
+    const { basic, education, skills, projects } = await this.get(userId, 'vi', manager);
     return { basic, education, skills, projects };
   }
 
   /** Các bước đã xong; chưa có hồ sơ thì rỗng. Dùng khi kiểm điều kiện nộp đơn. */
-  async completedSteps(userId: string): Promise<ProfileStep[]> {
-    const profile = await this.dataSource.getRepository(CandidateProfile).findOne({
+  async completedSteps(
+    userId: string,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<ProfileStep[]> {
+    const profile = await manager.getRepository(CandidateProfile).findOne({
       where: { userId },
       select: { id: true, completedSteps: true },
     });

@@ -1,4 +1,3 @@
-import { getMessages } from '@/i18n/server';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/lib/routes';
 import { LocaleProvider } from '@/providers/locale-provider';
@@ -15,10 +14,10 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <LocaleProvider locale={locale} messages={await getMessages(locale)}>
+    <LocaleProvider locale={locale}>
       <div lang={locale}>{children}</div>
     </LocaleProvider>
   );
 }
 
-export const dynamicParams = false;
+// Locale is validated above. Disabling dynamicParams here also blocks new job slugs.

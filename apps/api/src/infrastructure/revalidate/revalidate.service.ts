@@ -32,6 +32,26 @@ export class RevalidateService {
 
   /** Gửi và trả về có thành công không. Không bao giờ ném lỗi. */
   async send(tags: string[]): Promise<boolean> {
+    const batches: string[][] = [];
+    let batch: string[] = [];
+    for (const tag of new Set(tags)) {
+      if (
+        batch.length &&
+        (batch.length >= 100 ||
+          Buffer.byteLength(JSON.stringify({ tags: [...batch, tag] })) > 15_000)
+      ) {
+        batches.push(batch);
+        batch = [];
+      }
+      batch.push(tag);
+    }
+    if (batch.length) batches.push(batch);
+    let success = true;
+    for (const tags of batches) if (!(await this.sendBatch(tags))) success = false;
+    return success;
+  }
+
+  private async sendBatch(tags: string[]): Promise<boolean> {
     const { url, secret } = this.config;
     if (!url || !secret) {
       this.logger.debug(`Bỏ qua revalidate (chưa đặt REVALIDATE_URL): ${tags.join(', ')}`);

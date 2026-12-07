@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { getJobContext, type JobContext } from './job-context';
+import type { JobContext } from './job-context';
+import { fetchJobContext } from './job-context-client';
 import Link from 'next/link';
 import type { PublicJobDetail } from '@ltwnc/shared';
 import { ActionForm } from './action-form';
@@ -8,13 +9,19 @@ import type { Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-export function JobActions({ job, locale }: { job: PublicJobDetail; locale: Locale }) {
+export function JobActions({
+  job,
+  locale,
+}: {
+  job: Pick<PublicJobDetail, 'id' | 'slug' | 'skills' | 'isAcceptingApplications'>;
+  locale: Locale;
+}) {
   const [context, setContext] = useState<JobContext | null>(null),
     t = dictionary(locale),
     vi = locale === 'vi';
   useEffect(() => {
     let active = true;
-    getJobContext(locale, job.slug)
+    fetchJobContext(locale, job.slug)
       .then((value) => {
         if (active) setContext(value);
       })
@@ -31,7 +38,7 @@ export function JobActions({ job, locale }: { job: PublicJobDetail; locale: Loca
     };
   }, [locale, job.slug, vi]);
   const reload = useCallback(() => {
-    void getJobContext(locale, job.slug)
+    void fetchJobContext(locale, job.slug)
       .then(setContext)
       .catch(() => {
         setContext({

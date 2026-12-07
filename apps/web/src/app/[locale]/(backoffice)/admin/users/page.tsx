@@ -1,4 +1,4 @@
-import { Role, USER_ROLES, UserStatus } from '@ltwnc/shared';
+import { Role, USER_ROLES, UserStatus } from '@ltwnc/shared/client';
 
 import {
   apiPage,

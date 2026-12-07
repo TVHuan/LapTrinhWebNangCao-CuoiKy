@@ -4,12 +4,14 @@ import {
   changeApplicationStatusSchema,
   createApplicationNoteSchema,
   LOCALES,
+  paginationQuerySchema,
   myApplicationsQuerySchema,
   recruiterApplicationsQuerySchema,
 } from '@ltwnc/shared';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
+export class ApplicationNotesQueryDto extends createZodDto(paginationQuerySchema) {}
 export class ApplyDto extends createZodDto(applySchema) {}
 export class MyApplicationsQueryDto extends createZodDto(myApplicationsQuerySchema) {}
 export class CreateApplicationNoteDto extends createZodDto(createApplicationNoteSchema) {}
@@ -94,6 +96,14 @@ export class RecruiterApplicationDto extends createZodDto(
     snapshotTakenAt: z.iso.datetime(),
     history,
     allowedTransitions: z.array(status),
+    notesMeta: z
+      .object({
+        page: z.number().int(),
+        limit: z.number().int(),
+        total: z.number().int(),
+        totalPages: z.number().int(),
+      })
+      .optional(),
     notes: z.array(note).meta({ description: 'Ghi chú nội bộ, mới nhất lên trước' }),
   }),
 ) {}

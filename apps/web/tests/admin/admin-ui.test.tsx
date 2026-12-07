@@ -139,7 +139,7 @@ describe('AdminCompaniesClient', () => {
     fireEvent.click(confirm);
     await waitFor(() => expect(actions.reject).toHaveBeenCalledWith('en', 'c1', 'Fake tax code'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(refreshMock).toHaveBeenCalled();
+    expect(refreshMock).not.toHaveBeenCalled();
   });
 
   it('cancelling reject clears the reason and error', () => {
@@ -214,7 +214,7 @@ describe('AdminCompaniesClient', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(pushMock).toHaveBeenCalledWith('/en/admin/companies?page=2');
+    expect(pushMock).toHaveBeenCalledWith('/en/admin/companies?page=2', { scroll: false });
   });
 });
 
@@ -257,7 +257,7 @@ describe('AdminJobsClient', () => {
 
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unhide Job' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(refreshMock).toHaveBeenCalledTimes(1);
+    expect(refreshMock).not.toHaveBeenCalled();
   });
 
   it('filter bar pushes query params and resets page', () => {
@@ -267,14 +267,14 @@ describe('AdminJobsClient', () => {
     expect(screen.getByText('No data available')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Visibility'));
     fireEvent.click(screen.getByRole('option', { name: 'Hidden only' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies?hidden=true');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies?hidden=true', { scroll: false });
 
     fireEvent.change(screen.getByPlaceholderText('Search'), { target: { value: '  react ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies?q=react');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies?q=react', { scroll: false });
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/admin/companies', { scroll: false });
     expect(screen.getByPlaceholderText('Search')).toHaveValue('');
   });
 });
@@ -366,6 +366,6 @@ describe('AdminDashboardClient', () => {
     expect(range).toHaveTextContent('30 days');
     fireEvent.click(range);
     fireEvent.click(screen.getByRole('option', { name: '90 days' }));
-    expect(pushMock).toHaveBeenCalledWith('/en/admin/companies?days=90');
+    expect(pushMock).toHaveBeenCalledWith('/en/admin/companies?days=90', { scroll: false });
   });
 });

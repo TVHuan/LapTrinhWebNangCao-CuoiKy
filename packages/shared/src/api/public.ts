@@ -1,7 +1,16 @@
+import type { CvFile } from './cv';
+import type { UserRole } from '../enums/enums';
 import type { WorkMode } from '../enums/enums';
 import type { Locale } from '../enums/locale';
 import type { CompanySize } from '../schemas/company.schema';
 import type { Currency } from '../schemas/job.schema';
+
+/** Lightweight identity lookup, without descriptions or rendered Markdown. */
+export interface PublicPageIdentity {
+  id: string;
+  canonicalSlug: string;
+  companyId?: string;
+}
 
 /** Danh mục đã chọn tên theo ngôn ngữ (tỉnh/thành, ngành). */
 export interface NamedRef {
@@ -120,4 +129,18 @@ export interface PublicCompanyDetail extends PublicCompanyListItem {
   website: string | null;
   size: CompanySize | null;
   address: string | null;
+}
+
+/** Browser-safe personalization; public job text is deliberately excluded. */
+export interface JobViewerContext {
+  role?: UserRole;
+  isSaved?: boolean;
+  hasApplied?: boolean;
+  canApply?: boolean;
+  isAcceptingApplications?: boolean;
+  matchScore?: number;
+  matchedSkillIds?: string[];
+  missingStep?: string;
+  cvs?: CvFile[];
+  error?: string;
 }

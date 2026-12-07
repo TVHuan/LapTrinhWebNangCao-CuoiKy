@@ -1,11 +1,13 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useState, useSyncExternalStore } from 'react';
+import { useDraftStorage } from '@/hooks/use-draft-storage';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { COMPANY_SIZES, CompanyStatus, companyInfoSchema } from '@ltwnc/shared';
+import { COMPANY_SIZES, companyInfoSchema } from '@ltwnc/shared';
+import { CompanyStatus } from '@ltwnc/shared/client';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -39,32 +41,46 @@ export interface CompanyFormProps {
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
-export function CompanyForm({ locale, company, industries, locations }: CompanyFormProps) {
+function ReadyCompanyForm({ locale, company, industries, locations }: CompanyFormProps) {
   const t = (locale === 'en' ? enRecruiter : viRecruiter).company;
   const statuses = (locale === 'en' ? enRecruiter : viRecruiter).statuses;
   const ui = locale === 'en' ? enUi : viUi;
 
   const hadEnglish = Boolean(company.translations.en);
-  const [includeEnglish, setIncludeEnglish] = useState(hadEnglish);
+  const draftKey = `recruiter_company_draft_${company.id}`;
+  const [restored] = useState<CompanyInfoInput | null>(() => {
+    if (company.status === CompanyStatus.APPROVED) return null;
+    try {
+      const parsed = JSON.parse(
+        localStorage.getItem(draftKey) ?? 'null',
+      ) as CompanyInfoInput | null;
+      return parsed && typeof parsed.translations?.vi?.name === 'string'
+        ? { ...parsed, website: parsed.website?.trim() || null }
+        : null;
+    } catch {
+      return null;
+    }
+  });
+  const [includeEnglish, setIncludeEnglish] = useState(
+    restored ? Boolean(restored.translations.en) : hadEnglish,
+  );
   const [logoUrl, setLogoUrl] = useState(company.logoUrl);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [confirmDropEnglishOpen, setConfirmDropEnglishOpen] = useState(false);
   const [pendingSubmit, setPendingSubmit] = useState<CompanyInfoInput | null>(null);
-  const [hasLocalDraft, setHasLocalDraft] = useState(false);
-
-  const draftKey = `recruiter_company_draft_${company.id}`;
+  const [hasLocalDraft, setHasLocalDraft] = useState(Boolean(restored));
 
   const {
     register,
     control,
     handleSubmit,
-    watch,
     reset,
     setError,
-    getValues,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<CompanyInfoInput>({
     resolver: zodResolver(companyInfoSchema),
+    values: restored ?? undefined,
+    resetOptions: { keepDefaultValues: true },
     defaultValues: {
       website: company.website ?? '',
       size: company.size ?? undefined,
@@ -86,37 +102,8 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
     },
   });
 
-  // Restore local draft for unapproved companies if present
-  useEffect(() => {
-    if (company.status === CompanyStatus.APPROVED) return;
-    try {
-      const raw = window.localStorage.getItem(draftKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as CompanyInfoInput;
-        // A draft identical to the saved server data is not an unsaved change.
-        if (JSON.stringify(parsed) === JSON.stringify(getValues())) {
-          window.localStorage.removeItem(draftKey);
-          return;
-        }
-        reset(parsed, { keepDefaultValues: true });
-        setIncludeEnglish(Boolean(parsed.translations?.en));
-        setHasLocalDraft(true);
-      }
-    } catch {
-      // Ignore malformed storage
-    }
-  }, [company.status, draftKey, getValues, reset]);
-
-  const watched = watch();
-  useEffect(() => {
-    // Only persist real edits, so a freshly loaded or just-saved form leaves no "draft".
-    if (company.status === CompanyStatus.APPROVED || !isDirty) return;
-    try {
-      window.localStorage.setItem(draftKey, JSON.stringify(watched));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [company.status, draftKey, isDirty, watched]);
+  const watched = useWatch({ control });
+  useDraftStorage(draftKey, watched, company.status !== CompanyStatus.APPROVED && isDirty);
 
   async function submitToServer(payload: CompanyInfoInput) {
     const res = await updateRecruiterCompanyAction(locale, payload);
@@ -263,7 +250,8 @@ export function CompanyForm({ locale, company, industries, locations }: CompanyF
             placeholder="https://example.com"
             error={errors.website?.message}
             {...register('website', {
-              setValueAs: (v: string) => (v.trim() === '' ? null : v.trim()),
+              setValueAs: (value: unknown) =>
+                typeof value === 'string' ? value.trim() || null : null,
             })}
           />
           <Controller
@@ -403,4 +391,18 @@ function payloadToFormValues(payload: CompanyInfoInput): CompanyInfoInput {
         : null,
     },
   };
+}
+
+const subscribeReady = () => () => {};
+export function CompanyForm(props: CompanyFormProps) {
+  const ready = useSyncExternalStore(
+    subscribeReady,
+    () => true,
+    () => false,
+  );
+  return ready ? (
+    <ReadyCompanyForm key={props.company.id} {...props} />
+  ) : (
+    <p role="status">Đang tải / Loading…</p>
+  );
 }

@@ -16,6 +16,7 @@ import {
 } from '../../common/swagger/api-response.decorators';
 import {
   PublicCompaniesQueryDto,
+  PublicPageIdentityDto,
   PublicCompanyDetailDto,
   PublicCompanyListItemDto,
 } from '../../common/swagger/public.dto';
@@ -53,5 +54,13 @@ export class PublicCompaniesController {
   @ApiErrorResponses(HttpStatus.NOT_FOUND)
   detail(@Param('slug') slug: string, @Lang() lang: Locale): Promise<PublicCompanyDetail> {
     return this.companiesPublicService.detail(slug, lang);
+  }
+
+  @Get(':slug/identity')
+  @ApiOperation({ summary: 'Canonical identity without company content' })
+  @ApiDataResponse(PublicPageIdentityDto)
+  @ApiErrorResponses(HttpStatus.NOT_FOUND)
+  identity(@Param('slug') slug: string, @Lang() lang: Locale) {
+    return this.companiesPublicService.identity(slug, lang);
   }
 }

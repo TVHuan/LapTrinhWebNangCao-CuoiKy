@@ -55,8 +55,8 @@ export class ApplicationStatusEmailService {
         companyName: pick(application.job?.company?.translations, locale)?.name ?? '',
         status,
         note,
-        // Route trang đơn của ứng viên bên frontend chưa chốt: tạm về trang chủ theo ngôn ngữ.
-        url: `${this.app.frontendUrl}/${locale}`,
+        // Link directly to the immutable application snapshot and status history.
+        url: `${this.app.frontendUrl}/${locale}/candidate/applications/${application.id}`,
       },
       (key, args) => this.i18n.t(key, { lang: locale, args }),
     );

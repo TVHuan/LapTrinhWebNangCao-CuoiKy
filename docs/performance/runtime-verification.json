@@ -1,0 +1,34 @@
+{
+  "environment": "Local production Next.js build + NestJS/PostgreSQL",
+  "checks": [
+    {
+      "check": "Recruiter initial HTML: one identity request across all layouts/page",
+      "apiCalls": 3,
+      "elapsedMs": 780
+    },
+    {
+      "check": "Warm detail fbac53f1-96d9-4a87-9ecb-df7e22e981c3: only lightweight identity, zero content refetch",
+      "elapsedMs": 101
+    },
+    {
+      "check": "Warm detail 91ba5376-6a76-49ab-aa44-c49753db6611: only lightweight identity, zero content refetch",
+      "elapsedMs": 109
+    },
+    {
+      "check": "Entity webhook refreshes one job and retains an unrelated job cache"
+    },
+    {
+      "check": "Recommendations render without profile preflight or missing pagination metadata"
+    },
+    {
+      "check": "Job context: one protected backend request, zero identity/profile/detail preflights"
+    },
+    {
+      "check": "Notification list GET avoids action dispatch and /auth/me preflight"
+    },
+    {
+      "check": "Preserved 404, canonical 308, private redirect and browser-safe session"
+    }
+  ],
+  "limitation": "Initial HTTP/RSC behavior and API counts; client interactions/SSE covered separately by regression tests. Timings are local samples, not production p95."
+}

@@ -6,6 +6,7 @@ import { User } from '../../users/entities/user.entity';
  * Refresh token xoay vòng (mục 6 của đặc tả). Chỉ lưu hash SHA-256, không lưu token gốc.
  * Các token cùng một phiên đăng nhập chung `familyId`; phát hiện dùng lại thì thu hồi cả family.
  */
+@Index('idx_refresh_tokens_expires_at', { synchronize: false })
 @Entity('refresh_tokens')
 export class RefreshToken extends AppBaseEntity {
   @Index('idx_refresh_tokens_user_id')

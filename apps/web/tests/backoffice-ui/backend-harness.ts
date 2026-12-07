@@ -39,6 +39,7 @@ export function installBackend(role: UserRole | null, handler: RouteHandler, use
   const calls: RecordedCall[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = new URL(String(input));
+    url.searchParams.delete('lang');
     const path = url.pathname.replace(/^\/api\/v1/, '') + url.search;
     const headers = new Headers(init.headers);
     const rawBody = init.body;

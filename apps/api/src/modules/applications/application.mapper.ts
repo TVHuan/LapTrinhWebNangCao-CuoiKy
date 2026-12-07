@@ -111,7 +111,7 @@ export function toRecruiterApplication(
 /** Ghi chú (kèm author) → mới nhất lên trước. */
 export function toNotes(rows: ApplicationNote[] | undefined): ApplicationNoteDto[] {
   return [...(rows ?? [])]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id))
     .map((row) => ({
       id: row.id,
       content: row.content,

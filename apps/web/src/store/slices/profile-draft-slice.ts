@@ -1,5 +1,10 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-export type ProfileDraft = { userId: string; version: 1; steps: Record<string, unknown> };
+export type ProfileDraft = {
+  userId: string;
+  version: 1;
+  steps: Record<string, unknown>;
+  storageError?: boolean;
+};
 const initialState: ProfileDraft = { userId: '', version: 1, steps: {} };
 const slice = createSlice({
   name: 'profileDraft',
@@ -10,6 +15,7 @@ const slice = createSlice({
       if (state.userId !== action.payload.userId) {
         state.userId = action.payload.userId;
         state.steps = {};
+        state.storageError = false;
       }
       state.steps[action.payload.step] = action.payload.value;
     },

@@ -1,3 +1,4 @@
+import type { PaginationMeta } from './response';
 import type { ApplicationStatus, JobStatus } from '../enums/enums';
 
 /** Số đơn theo từng trạng thái; trạng thái không có đơn vẫn có mặt với giá trị 0. */
@@ -28,7 +29,7 @@ export interface AdminStats {
 /** Số đơn của một tin trong `GET /recruiter/stats`. */
 export interface RecruiterJobStats {
   jobId: string;
-  /** Tiêu đề bản vi. */
+  /** Title localized to the requested locale, falling back to Vietnamese. */
   title: string;
   status: JobStatus;
   isHidden: boolean;
@@ -40,4 +41,5 @@ export interface RecruiterJobStats {
 export interface RecruiterStats {
   totals: { total: number; byStatus: ApplicationCounts };
   jobs: RecruiterJobStats[];
+  jobsMeta?: PaginationMeta;
 }

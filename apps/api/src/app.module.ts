@@ -9,7 +9,7 @@ import { I18nModule } from 'nestjs-i18n';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
-import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { httpTimingMiddleware } from './common/middleware/http-timing.middleware';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { localeMiddleware } from './common/middleware/locale.middleware';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware';
@@ -97,12 +97,11 @@ import { SeoModule } from './modules/seo/seo.module';
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_PIPE, useClass: AppZodValidationPipe },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
-    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
   ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(requestIdMiddleware, localeMiddleware).forRoutes('*path');
+    consumer.apply(requestIdMiddleware, httpTimingMiddleware, localeMiddleware).forRoutes('*path');
   }
 }

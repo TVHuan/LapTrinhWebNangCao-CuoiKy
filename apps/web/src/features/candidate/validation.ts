@@ -1,4 +1,4 @@
-import { CV_MAX_BYTES } from '@ltwnc/shared';
+import { CV_MAX_BYTES } from '@ltwnc/shared/client';
 export function validateCv(
   file: { name: string; type: string; size: number },
   locale: 'vi' | 'en',

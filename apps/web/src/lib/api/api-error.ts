@@ -13,7 +13,8 @@ export function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
 
   return (
     typeof value.statusCode === 'number' &&
-    (typeof value.message === 'string' || Array.isArray(value.message))
+    typeof value.message === 'string' &&
+    typeof value.code === 'string'
   );
 }
 
@@ -22,7 +23,7 @@ export function getErrorMessage(error: unknown): string {
     const data: unknown = error.response?.data;
 
     if (isApiErrorResponse(data)) {
-      return Array.isArray(data.message) ? data.message.join(', ') : data.message;
+      return data.message;
     }
 
     if (error.code === 'ECONNABORTED') {

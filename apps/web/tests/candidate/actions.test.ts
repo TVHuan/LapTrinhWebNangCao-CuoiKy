@@ -1,16 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('@/lib/auth/require-user', () => ({ requireUser: vi.fn() }));
+vi.mock('@/lib/auth/require-user', () => ({ requireSessionUser: vi.fn() }));
 vi.mock('@/lib/api/server', () => ({ apiData: vi.fn(), apiVoid: vi.fn() }));
-import { requireUser } from '@/lib/auth/require-user';
+import { requireSessionUser } from '@/lib/auth/require-user';
 import { apiData, apiVoid } from '@/lib/api/server';
+import { revalidatePath } from 'next/cache';
 import { candidateAction, saveProfile } from '@/features/candidate/actions';
 import { ApiRequestError } from '@/lib/api/errors';
 import { id, authResponse, profile } from '../platform/fixtures';
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(requireUser).mockResolvedValue({ user: authResponse.user, token: 'private' });
+  vi.mocked(requireSessionUser).mockResolvedValue({ user: authResponse.user, token: 'private' });
   vi.mocked(apiData).mockResolvedValue({});
   vi.mocked(apiVoid).mockResolvedValue(undefined);
 });
@@ -26,7 +27,7 @@ describe('candidate operations with async API', () => {
       expect.objectContaining({ method, token: 'private' }),
     );
     expect(state.success).toBeTruthy();
-    expect(requireUser).toHaveBeenCalledWith(['CANDIDATE'], 'vi');
+    expect(requireSessionUser).toHaveBeenCalledWith(['CANDIDATE'], 'vi');
   });
   it.each([
     ['withdraw', 'POST', `/me/applications/${id}/withdraw`],
@@ -45,7 +46,7 @@ describe('candidate operations with async API', () => {
     expect(apiData).not.toHaveBeenCalled();
   });
   it('propagates server auth denial instead of claiming success', async () => {
-    vi.mocked(requireUser).mockRejectedValue(new Error('redirect'));
+    vi.mocked(requireSessionUser).mockRejectedValue(new Error('redirect'));
     await expect(candidateAction('vi', 'save', id, {}, new FormData())).rejects.toThrow('redirect');
     expect(apiVoid).not.toHaveBeenCalled();
   });
@@ -120,6 +121,10 @@ describe('candidate operations with async API', () => {
     vi.mocked(apiData).mockResolvedValue(profile);
     const r = await saveProfile('en', 'projects', { items: [] });
     expect(r.profile).toEqual(profile);
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+      ['/en/candidate'],
+      ['/en/candidate/recommended-jobs'],
+    ]);
     expect(apiData).toHaveBeenCalledWith(
       '/me/profile/projects',
       expect.objectContaining({ method: 'PUT', body: { items: [] } }),

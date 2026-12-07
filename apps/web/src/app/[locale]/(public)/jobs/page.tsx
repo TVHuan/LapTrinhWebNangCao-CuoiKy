@@ -39,7 +39,7 @@ export default async function Jobs({
           { locale },
         )
       : Promise.reject(new Error('Invalid filters')),
-    getMeta(locale),
+    getMeta(locale, ['skills', 'locations']),
   ]);
   return (
     <>
@@ -67,7 +67,7 @@ export default async function Jobs({
                 name="q"
                 placeholder={t.keyword}
                 defaultValue={first(q.q)}
-                maxLength={200}
+                maxLength={100}
               />
               <Select
                 name="locationId"

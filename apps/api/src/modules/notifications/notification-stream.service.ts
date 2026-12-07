@@ -14,7 +14,8 @@ import {
   takeUntil,
   timer,
 } from 'rxjs';
-import { IsNull, Repository, type QueryRunner } from 'typeorm';
+import { Repository, type QueryRunner } from 'typeorm';
+import { notificationState } from './notification-state';
 import { Notification } from './entities/notification.entity';
 
 /** Gửi một sự kiện `ping` định kỳ để proxy (Render, Vercel) không cắt kết nối đang rảnh. */
@@ -80,8 +81,8 @@ export class NotificationStreamService implements OnModuleDestroy {
   stream(userId: string, expiresAt?: number): Observable<MessageEvent> {
     const counts = merge(of(userId), this.changed.pipe(filter((id) => id === userId))).pipe(
       // Lần đổi mới hơn thì bỏ kết quả đếm cũ đang chờ: luôn gửi số mới nhất.
-      switchMap(() => from(this.notifications.countBy({ userId, readAt: IsNull() }))),
-      map((count): MessageEvent => ({ type: 'unread-count', data: { count } })),
+      switchMap(() => from(notificationState(this.notifications, userId))),
+      map((data): MessageEvent => ({ type: 'unread-count', data })),
     );
     const pings = interval(HEARTBEAT_MS).pipe(
       map((): MessageEvent => ({ type: 'ping', data: {} })),

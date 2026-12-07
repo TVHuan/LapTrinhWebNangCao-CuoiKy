@@ -39,6 +39,7 @@ export class JobExpiryService {
         RevalidateTag.company(row.company_id),
       ]),
       RevalidateTag.JOBS_LIST,
+      RevalidateTag.COMPANIES_LIST,
       RevalidateTag.SITEMAP,
     ]);
     return closed.map((row) => row.id);

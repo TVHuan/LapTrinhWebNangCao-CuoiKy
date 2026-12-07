@@ -1,9 +1,6 @@
 import Link from 'next/link';
-import {
-  ApplicationStatus,
-  myApplicationsQuerySchema,
-  type CandidateApplicationListItem,
-} from '@ltwnc/shared';
+import { myApplicationsQuerySchema, type CandidateApplicationListItem } from '@ltwnc/shared';
+import { ApplicationStatus } from '@ltwnc/shared/client';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiPage } from '@/lib/api/server';
 import { EmptyState, Pagination } from '@/features/public/components';

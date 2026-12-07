@@ -133,7 +133,7 @@ export class CompaniesService {
       await this.cloudinary.deleteImage(uploaded.publicId);
       throw error;
     }
-    if (company.logoPublicId) await this.cloudinary.deleteImage(company.logoPublicId);
+    if (company.logoPublicId) void this.cloudinary.deleteImage(company.logoPublicId);
     if (company.status === CompanyStatus.APPROVED) this.revalidate.notify(companyTags(company.id));
     return { logoUrl: uploaded.url };
   }

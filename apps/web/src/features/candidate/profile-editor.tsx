@@ -1,6 +1,8 @@
 'use client';
-import { useEffect, useState, useTransition, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState, useTransition, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import { ReduxProvider } from '@/providers/redux-provider';
+import { useDraftStorage } from '@/hooks/use-draft-storage';
 import type { CandidateProfile, SkillItem, LocationItem } from '@ltwnc/shared';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { hydrate, saveStep, clearStep } from '@/store/slices/profile-draft-slice';
@@ -82,6 +84,7 @@ function Field({
     </div>
   );
 }
+const EMPTY_DRAFT: Partial<ProfileModel> = {};
 function ReadyProfileEditor({
   locale,
   userId,
@@ -99,35 +102,33 @@ function ReadyProfileEditor({
   initialStep?: Step;
   returnTo?: string;
 }) {
-  const [restored] = useState(() => {
-    try {
-      return { steps: readDraft(localStorage.getItem(draftKey(userId)), userId), error: '' };
-    } catch {
-      return {
-        steps: null,
-        error:
-          locale === 'vi'
-            ? 'Không thể lưu nháp trên thiết bị.'
-            : 'Local draft storage is unavailable.',
-      };
-    }
-  });
   const t = dictionary(locale),
     vi = locale === 'vi',
     dispatch = useAppDispatch(),
     [step, setStep] = useState<Step>(initialStep),
     [serverProfile, setServerProfile] = useState(profile),
-    [localError, setLocalError] = useState(restored.error),
+    [localError, setLocalError] = useState(''),
     [result, setResult] = useState<ProfileState>({}),
     [pending, startTransition] = useTransition(),
     [search, setSearch] = useState(''),
     focus = useRef<HTMLDivElement>(null);
   const draft = useAppSelector((state) => state.profileDraft);
-  const activeDraft = draft.userId === userId ? draft.steps : (restored.steps ?? {});
-  const model = { ...initialProfile(serverProfile), ...activeDraft } as ProfileModel;
+  const activeDraft = draft.userId === userId ? draft.steps : EMPTY_DRAFT;
+  const initial = useMemo(() => initialProfile(serverProfile), [serverProfile]);
+  const model = useMemo(
+    () => ({ ...initial, ...activeDraft }) as ProfileModel,
+    [initial, activeDraft],
+  );
+  const persistedDraft = useMemo(
+    () => ({ version: 1, userId, steps: activeDraft }),
+    [userId, activeDraft],
+  );
   const dirty = Object.keys(activeDraft).length > 0;
   const debounced = useDebounce(search, 200),
-    filtered = skills.filter((s) => s.name.toLowerCase().includes(debounced.toLowerCase())),
+    filtered = useMemo(
+      () => skills.filter((s) => s.name.toLowerCase().includes(debounced.toLowerCase())),
+      [skills, debounced],
+    ),
     pagination = usePagination(filtered, 8);
   const labels = {
     basic: vi ? 'Thông tin cơ bản' : 'Basic information',
@@ -136,8 +137,17 @@ function ReadyProfileEditor({
     projects: vi ? 'Dự án (tùy chọn)' : 'Projects (optional)',
   };
   useEffect(() => {
-    dispatch(hydrate({ userId, version: 1, steps: restored.steps ?? {} }));
-  }, [userId, dispatch, restored]);
+    // Render the server profile immediately. Restore only once per account after
+    // hydration; switching local steps must not remount or wait for storage.
+    let restored: Partial<ProfileModel> = {};
+    let storageError = false;
+    try {
+      restored = readDraft(localStorage.getItem(draftKey(userId)), userId) ?? {};
+    } catch {
+      storageError = true;
+    }
+    dispatch(hydrate({ userId, version: 1, steps: restored, storageError }));
+  }, [userId, dispatch]);
   useEffect(() => {
     if (result.error && !pending)
       (
@@ -147,18 +157,11 @@ function ReadyProfileEditor({
   }, [result, pending]);
   function update<K extends Step>(key: K, value: ProfileModel[K]) {
     dispatch(saveStep({ userId, step: key, value }));
-    try {
-      const saved = readDraft(localStorage.getItem(draftKey(userId)), userId) ?? {};
-      localStorage.setItem(
-        draftKey(userId),
-        JSON.stringify({ version: 1, userId, steps: { ...saved, [key]: value } }),
-      );
-    } catch {
-      setLocalError(
-        vi ? 'Không lưu được nháp trên thiết bị này.' : 'Unable to save a local draft.',
-      );
-    }
   }
+  useDraftStorage(draftKey(userId), persistedDraft, draft.userId === userId, () =>
+    setLocalError(vi ? 'Không lưu được nháp trên thiết bị này.' : 'Unable to save a local draft.'),
+  );
+
   function submit() {
     setResult({});
     startTransition(async () => {
@@ -240,6 +243,11 @@ function ReadyProfileEditor({
         <h2>{labels[step]}</h2>
         <p className="text-xs mb-5" role="status">
           {localError ||
+            (draft.userId === userId && draft.storageError
+              ? vi
+                ? 'Không thể đọc nháp trên thiết bị.'
+                : 'Local draft storage is unavailable.'
+              : '') ||
             (dirty
               ? vi
                 ? 'Có nháp trên thiết bị · Chưa đồng bộ lên tài khoản'
@@ -765,16 +773,10 @@ function ReadyProfileEditor({
   );
 }
 
-const subscribe = () => () => {};
 export default function ProfileEditor(props: Parameters<typeof ReadyProfileEditor>[0]) {
-  const ready = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  return ready ? (
-    <ReadyProfileEditor key={props.userId} {...props} />
-  ) : (
-    <p role="status">Đang tải / Loading…</p>
+  return (
+    <ReduxProvider key={props.userId}>
+      <ReadyProfileEditor {...props} />
+    </ReduxProvider>
   );
 }

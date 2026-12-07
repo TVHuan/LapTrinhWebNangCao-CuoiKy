@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { JobStatus } from '@ltwnc/shared';
+import { JobStatus } from '@ltwnc/shared/client';
 
 import { FilterBar } from '@/components/backoffice/filter-bar';
 import { Badge } from '@/components/ui/badge';
@@ -45,6 +45,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
   const [reopenTarget, setReopenTarget] = useState<RecruiterJobListItem | null>(null);
   const [reopenExpiresAt, setReopenExpiresAt] = useState('');
   const [busy, setBusy] = useState(false);
+  const [closingId, setClosingId] = useState<string | null>(null);
   const [isNavigating, startTransition] = useTransition();
 
   const tabs: Array<{ key: string; label: string; status?: JobStatus }> = [
@@ -55,6 +56,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
   ];
 
   function selectTab(status?: JobStatus) {
+    if (status === activeStatus) return;
     const params = new URLSearchParams(searchParams.toString());
     params.delete('page');
     if (status) {
@@ -63,24 +65,27 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
       params.delete('status');
     }
     const qs = params.toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
   function changePage(nextPage: number) {
+    if (nextPage === data.meta.page) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
   async function handleCloseJob(job: RecruiterJobListItem) {
+    if (busy) return;
+    setClosingId(job.id);
     setBusy(true);
     const res = await closeRecruiterJobAction(locale, job.id);
+    setClosingId(null);
     setBusy(false);
     if (!res.ok) {
       toast.error(res.error?.message ?? 'Error');
       return;
     }
-    router.refresh();
   }
 
   async function handleDeleteConfirm() {
@@ -93,7 +98,6 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
       return;
     }
     setDeleteTarget(null);
-    router.refresh();
   }
 
   async function handleReopenConfirm() {
@@ -108,7 +112,6 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     }
     setReopenTarget(null);
     setReopenExpiresAt('');
-    router.refresh();
   }
 
   const columns: DataTableColumn<RecruiterJobListItem>[] = [
@@ -160,7 +163,13 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
             {msg.jobs.actions.applications}
           </Link>
           {row.status === JobStatus.PUBLISHED && (
-            <Button size="sm" variant="outline" loading={busy} onClick={() => handleCloseJob(row)}>
+            <Button
+              size="sm"
+              variant="outline"
+              loading={closingId === row.id}
+              disabled={busy}
+              onClick={() => handleCloseJob(row)}
+            >
               {msg.jobs.actions.close}
             </Button>
           )}
@@ -217,7 +226,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
       <FilterBar searchPlaceholder={ui.search} submitLabel={ui.filter} resetLabel={ui.reset} />
 
       <DataTable
-        loading={isNavigating}
+        refreshing={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

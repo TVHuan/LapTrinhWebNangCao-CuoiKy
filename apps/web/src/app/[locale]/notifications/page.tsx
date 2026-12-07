@@ -39,13 +39,14 @@ export default async function NotificationsPage({
     <>
       <SiteHeader
         locale={locale}
-        user={{ name: user.name, role: user.role, avatarUrl: user.avatarUrl ?? null }}
+        user={{ id: user.id, name: user.name, role: user.role, avatarUrl: user.avatarUrl ?? null }}
       />
       <main id="main-content" className="container section">
         <Link className="text-link mb-6" href={roleHome(user.role, locale)}>
           ← {locale === 'vi' ? 'Quay lại tổng quan' : 'Back to overview'}
         </Link>
         <NotificationsPageClient
+          userId={user.id}
           locale={locale}
           role={user.role}
           initialData={data}

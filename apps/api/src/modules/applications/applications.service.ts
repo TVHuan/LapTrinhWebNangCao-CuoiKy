@@ -15,7 +15,7 @@ import {
   type Paginated,
   type ProfileSnapshot,
 } from '@ltwnc/shared';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
 import { localizedText } from '../../common/utils/localized-text';
 import { paginate, toSkipTake } from '../../common/utils/paginate';
@@ -62,34 +62,45 @@ export class ApplicationsService {
     input: ApplyInput,
     lang: Locale,
   ): Promise<CandidateApplication> {
-    const job = await this.jobs.findOne({
-      where: { id: jobId },
-      relations: { company: true, translations: true },
-    });
-    if (!job || !isViewable(job)) throw new AppException(ErrorCode.NOT_FOUND);
-    if (!isOpen(job)) throw new AppException(ErrorCode.JOB_NOT_ACCEPTING);
-
-    const completion = profileCompletion(await this.profilesService.completedSteps(candidateId));
-    if (!completion.canApply) {
-      throw new AppException(
-        ErrorCode.PROFILE_INCOMPLETE,
-        undefined,
-        completion.missingRequired.map((step) => ({
-          field: step,
-          message: ValidationMessage.PROFILE_STEP_INCOMPLETE,
-        })),
-      );
-    }
-
-    const cv = await this.cvsService.findUsable(candidateId, input.cvFileId);
-    if (!cv) throw new AppException(ErrorCode.CV_INVALID);
-
-    const snapshot = await this.takeSnapshot(candidateId);
-    const recruiterId = job.company?.ownerId;
-    if (!recruiterId) throw new AppException(ErrorCode.INTERNAL_ERROR);
     let applicationId: string;
     try {
       applicationId = await this.dataSource.transaction(async (manager) => {
+        await manager.query('SELECT id FROM jobs WHERE id = $1 FOR SHARE', [jobId]);
+        await manager.query(
+          'SELECT c.id FROM companies c JOIN jobs j ON j.company_id = c.id WHERE j.id = $1 FOR SHARE OF c',
+          [jobId],
+        );
+        const job = await manager.getRepository(Job).findOne({
+          where: { id: jobId },
+          relations: { company: true, translations: true },
+        });
+        if (!job || !isViewable(job)) throw new AppException(ErrorCode.NOT_FOUND);
+        if (!isOpen(job)) throw new AppException(ErrorCode.JOB_NOT_ACCEPTING);
+
+        await manager.query('SELECT id FROM users WHERE id = $1 FOR SHARE', [candidateId]);
+        await manager.query('SELECT id FROM candidate_profiles WHERE user_id = $1 FOR SHARE', [
+          candidateId,
+        ]);
+        const completion = profileCompletion(
+          await this.profilesService.completedSteps(candidateId, manager),
+        );
+        if (!completion.canApply) {
+          throw new AppException(
+            ErrorCode.PROFILE_INCOMPLETE,
+            undefined,
+            completion.missingRequired.map((step) => ({
+              field: step,
+              message: ValidationMessage.PROFILE_STEP_INCOMPLETE,
+            })),
+          );
+        }
+
+        const cv = await this.cvsService.findUsable(candidateId, input.cvFileId, manager);
+        if (!cv) throw new AppException(ErrorCode.CV_INVALID);
+
+        const snapshot = await this.takeSnapshot(candidateId, manager);
+        const recruiterId = job.company?.ownerId;
+        if (!recruiterId) throw new AppException(ErrorCode.INTERNAL_ERROR);
         const repository = manager.getRepository(Application);
         const application = await repository.save(
           repository.create({
@@ -139,6 +150,22 @@ export class ApplicationsService {
     const [rows, total] = await this.applications.findAndCount({
       where: { candidateId, ...(query.status ? { status: query.status } : {}) },
       relations: { job: JOB_RELATIONS },
+      select: {
+        id: true,
+        status: true,
+        submittedAt: true,
+        updatedAt: true,
+        job: {
+          id: true,
+          shortId: true,
+          translations: { id: true, locale: true, title: true, slug: true },
+          company: {
+            id: true,
+            logoUrl: true,
+            translations: { id: true, locale: true, slug: true, name: true },
+          },
+        },
+      },
       order: { submittedAt: 'DESC', id: 'ASC' },
       skip,
       take,
@@ -193,12 +220,15 @@ export class ApplicationsService {
     return toCandidateApplication(application, lang);
   }
 
-  private async takeSnapshot(candidateId: string): Promise<ProfileSnapshot> {
-    const user = await this.usersService.findById(candidateId);
+  private async takeSnapshot(
+    candidateId: string,
+    manager: EntityManager,
+  ): Promise<ProfileSnapshot> {
+    const user = await this.usersService.findById(candidateId, manager);
     if (!user) throw new AppException(ErrorCode.NOT_FOUND);
     return {
       candidate: { name: user.name, email: user.email, avatarUrl: user.avatarUrl },
-      profile: await this.profilesService.snapshot(candidateId),
+      profile: await this.profilesService.snapshot(candidateId, manager),
       takenAt: new Date().toISOString(),
     };
   }

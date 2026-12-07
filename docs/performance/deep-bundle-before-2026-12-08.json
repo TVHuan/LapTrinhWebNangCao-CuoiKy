@@ -1,0 +1,156 @@
+{
+  "stage": "before",
+  "route": "/[locale]/candidate/profile",
+  "initialClientJsFiles": 20,
+  "initialClientJsBytes": 1414235,
+  "moduleCount": 634,
+  "zodBytes": 566423,
+  "sharedIndexModules": [
+    {
+      "path": "[project]/packages/shared/dist/api/admin.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/application.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/auth.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/company.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/cv.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/job.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/meta.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/notification.js",
+      "bytes": 78
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/profile.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/public.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/response.js",
+      "bytes": 291
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/revalidate.js",
+      "bytes": 312
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/seo.js",
+      "bytes": 138
+    },
+    {
+      "path": "[project]/packages/shared/dist/api/stats.js",
+      "bytes": 79
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/application-status.js",
+      "bytes": 1130
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/cv-file.js",
+      "bytes": 298
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/job-lifecycle.js",
+      "bytes": 747
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/job-posting-jsonld.js",
+      "bytes": 1703
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/job-visibility.js",
+      "bytes": 312
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/match-score.js",
+      "bytes": 423
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/profile-completion.js",
+      "bytes": 677
+    },
+    {
+      "path": "[project]/packages/shared/dist/enums/enums.js",
+      "bytes": 1207
+    },
+    {
+      "path": "[project]/packages/shared/dist/enums/locale.js",
+      "bytes": 229
+    },
+    {
+      "path": "[project]/packages/shared/dist/errors/error-codes.js",
+      "bytes": 1414
+    },
+    {
+      "path": "[project]/packages/shared/dist/index.js",
+      "bytes": 1069
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/admin.schema.js",
+      "bytes": 1045
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/application.schema.js",
+      "bytes": 1005
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/auth.schema.js",
+      "bytes": 2086
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/company.schema.js",
+      "bytes": 898
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/job.schema.js",
+      "bytes": 2301
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/notification.schema.js",
+      "bytes": 270
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/pagination.schema.js",
+      "bytes": 491
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/profile.schema.js",
+      "bytes": 2150
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/public.schema.js",
+      "bytes": 1057
+    },
+    {
+      "path": "[project]/packages/shared/dist/schemas/seo.schema.js",
+      "bytes": 280
+    },
+    {
+      "path": "[project]/packages/shared/dist/utils/text.js",
+      "bytes": 27510
+    }
+  ],
+  "note": "Turbopack production analyzer: union of bootstrap/render-dependent client JS groups, excluding async groups; raw module bytes, not download bytes or browser render time.",
+  "initialCalendarBytes": 42721
+}

@@ -21,7 +21,7 @@ export function HeaderAccount({
     pathname === `/${locale}/account` ? roleHome(current?.role ?? 'CANDIDATE', locale) : pathname;
   return current ? (
     <>
-      <NotificationBell locale={locale} role={current.role} compact />
+      <NotificationBell userId={current.id} locale={locale} role={current.role} compact />
       <Link
         className="login-link account-link"
         href={`/${locale}/account?returnTo=${encodeURIComponent(accountReturnTo)}`}

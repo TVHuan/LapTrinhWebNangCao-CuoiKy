@@ -1,3 +1,4 @@
+import type { PaginationMeta } from './response';
 import type { ApplicationStatus } from '../enums/enums';
 import type { Locale } from '../enums/locale';
 import type { CandidateProfile } from './profile';
@@ -70,6 +71,7 @@ export interface RecruiterApplication extends RecruiterApplicationListItem {
   allowedTransitions: ApplicationStatus[];
   /** Ghi chú nội bộ, mới nhất lên trước. Chỉ nhà tuyển dụng thấy. */
   notes: ApplicationNote[];
+  notesMeta?: PaginationMeta;
 }
 
 /** Ghi chú nội bộ của nhà tuyển dụng về một đơn; chỉ thêm, không sửa, không xóa. */

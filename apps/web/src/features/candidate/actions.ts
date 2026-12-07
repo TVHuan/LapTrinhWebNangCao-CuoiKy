@@ -11,7 +11,7 @@ import {
   skillsStepSchema,
   projectsStepSchema,
 } from '@ltwnc/shared';
-import { requireUser } from '@/lib/auth/require-user';
+import { requireSessionUser } from '@/lib/auth/require-user';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { ApiRequestError, errorMessage } from '@/lib/api/errors';
 import { validateCv } from './validation';
@@ -41,7 +41,7 @@ export async function candidateAction(
   _state: MutationState,
   form: FormData,
 ): Promise<MutationState> {
-  const { token } = await requireUser(['CANDIDATE'], locale);
+  const { token } = await requireSessionUser(['CANDIDATE'], locale);
   if (operation !== 'cv-upload' && !z.uuid().safeParse(id).success) return { error: 'Invalid ID' };
   try {
     if (operation === 'save')
@@ -92,8 +92,11 @@ export async function candidateAction(
         success: locale === 'vi' ? 'Đã gửi đơn ứng tuyển.' : 'Application submitted.',
       };
     }
-    revalidatePath(`/${locale}/candidate`, 'layout');
-    revalidatePath(`/${locale}/jobs`, 'layout');
+    if (operation.startsWith('cv-')) revalidatePath(`/${locale}/candidate/cvs`);
+    else if (operation === 'withdraw') {
+      revalidatePath(`/${locale}/candidate/applications`);
+      revalidatePath(`/${locale}/candidate/applications/${id}`);
+    } else revalidatePath(`/${locale}/candidate/saved-jobs`);
     return { success: locale === 'vi' ? 'Đã cập nhật thành công.' : 'Updated successfully.' };
   } catch (error) {
     return {
@@ -117,7 +120,7 @@ export async function saveProfile(
   step: string,
   payload: unknown,
 ): Promise<ProfileState> {
-  const { token } = await requireUser(['CANDIDATE'], locale);
+  const { token } = await requireSessionUser(['CANDIDATE'], locale);
   const schemas = {
     basic: basicProfileSchema,
     education: educationStepSchema,
@@ -146,7 +149,9 @@ export async function saveProfile(
       token,
       locale,
     });
-    revalidatePath(`/${locale}/candidate`, 'layout');
+    // The editor commits the returned profile locally; do not rerender its layout.
+    revalidatePath(`/${locale}/candidate`);
+    revalidatePath(`/${locale}/candidate/recommended-jobs`);
     return {
       profile,
       success: locale === 'vi' ? 'Đã lưu lên tài khoản.' : 'Saved to your account.',

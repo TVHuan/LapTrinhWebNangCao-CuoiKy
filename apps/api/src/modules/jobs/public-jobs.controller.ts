@@ -17,6 +17,7 @@ import {
 } from '../../common/swagger/api-response.decorators';
 import {
   CompanyJobsQueryDto,
+  PublicPageIdentityDto,
   PublicJobDetailDto,
   PublicJobListItemDto,
   PublicJobsQueryDto,
@@ -48,6 +49,14 @@ export class PublicJobsController {
     @Lang() lang: Locale,
   ): Promise<Paginated<PublicJobListItem>> {
     return this.publicJobsService.list(query, lang);
+  }
+
+  @Get('jobs/:slug/identity')
+  @ApiOperation({ summary: 'Canonical identity without loading job content' })
+  @ApiDataResponse(PublicPageIdentityDto)
+  @ApiErrorResponses(HttpStatus.NOT_FOUND)
+  identity(@Param('slug') slug: string, @Lang() lang: Locale) {
+    return this.publicJobsService.identity(slug, lang);
   }
 
   @Get('jobs/:slug')

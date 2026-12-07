@@ -50,7 +50,6 @@ export function ActionForm({
     if (state.applicationId)
       router.push(`/${locale}/candidate/applications/${state.applicationId}`);
     else if (state.success) {
-      router.refresh();
       onSuccess?.();
     }
     if (state.url) window.location.assign(state.url);

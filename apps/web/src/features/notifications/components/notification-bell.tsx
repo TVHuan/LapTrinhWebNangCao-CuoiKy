@@ -12,11 +12,8 @@ import { Spinner } from '@/components/ui/spinner';
 import enNotifications from '@/messages/en/notifications.json';
 import viNotifications from '@/messages/vi/notifications.json';
 
-import {
-  fetchNotificationsAction,
-  markAllNotificationsReadAction,
-  markNotificationReadAction,
-} from '../actions';
+import { markAllNotificationsReadAction, markNotificationReadAction } from '../actions';
+import { fetchNotifications } from '../client';
 import { getNotificationHref } from '../notification-link';
 import { useNotificationStream } from '../use-notification-stream';
 
@@ -24,6 +21,7 @@ import type { Locale, NotificationItem, UserRole } from '@ltwnc/shared';
 
 export interface NotificationBellProps {
   locale: Locale;
+  userId?: string;
   role?: UserRole;
   compact?: boolean;
   initialUnreadCount?: number;
@@ -31,35 +29,58 @@ export interface NotificationBellProps {
 
 export function NotificationBell({
   locale,
+  userId,
   role,
   compact = false,
   initialUnreadCount = 0,
 }: NotificationBellProps) {
   const router = useRouter();
-  const [isNavigating, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const labels = locale === 'en' ? enNotifications : viNotifications;
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [busyAll, setBusyAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const scope = `${locale}:${userId ?? 'session'}`;
+  const [sourceScope, setSourceScope] = useState(scope);
+  if (sourceScope !== scope) {
+    setSourceScope(scope);
+    setItems([]);
+    setOpen(false);
+    setLoading(false);
+    setHasLoaded(false);
+    setError(null);
+  }
+  const requestSequence = useRef(0);
+  useEffect(() => {
+    requestSequence.current += 1;
+    return () => {
+      requestSequence.current += 1;
+    };
+  }, [locale, userId]);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const loadRecent = useCallback(async () => {
+    const sequence = ++requestSequence.current;
     setLoading(true);
     setError(null);
-    const res = await fetchNotificationsAction(locale, { page: 1, limit: 8 });
+    const res = await fetchNotifications(locale, { page: 1, limit: 8 });
+    if (sequence !== requestSequence.current) return;
     setLoading(false);
     if (!res.ok || !res.data) {
       setError(labels.error);
       return;
     }
     setItems(res.data.data);
+    setHasLoaded(true);
   }, [locale, labels.error]);
 
-  const { unreadCount, setUnreadCount } = useNotificationStream({
+  const { unreadCount, refreshUnreadCount } = useNotificationStream({
     locale,
+    userId,
     initialUnreadCount,
     onNewNotification: () => {
       if (open) {
@@ -101,7 +122,7 @@ export function NotificationBell({
       if (!item.readAt) {
         const res = await markNotificationReadAction(locale, item.id);
         if (res.ok) {
-          setUnreadCount((prev) => Math.max(0, prev - 1));
+          void refreshUnreadCount();
           setItems((prev) =>
             prev.map((entry) =>
               entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
@@ -122,7 +143,7 @@ export function NotificationBell({
       const res = await markAllNotificationsReadAction(locale);
       if (res.ok) {
         const now = new Date().toISOString();
-        setUnreadCount(0);
+        void refreshUnreadCount();
         setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
       }
     } finally {
@@ -140,11 +161,7 @@ export function NotificationBell({
         onClick={handleTogglePopover}
         className="relative inline-flex items-center gap-1.5 rounded-lg border border-[#e1e9e5] bg-white px-2.5 py-2 text-sm text-[#172c29] hover:border-[#087f6b] hover:text-[#087f6b] focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none"
       >
-        {isNavigating || loading ? (
-          <Spinner className="text-[#087f6b]" label={locale === 'vi' ? 'Đang mở' : 'Opening'} />
-        ) : (
-          <Bell className="h-4 w-4" aria-hidden="true" />
-        )}
+        <Bell className="h-4 w-4" aria-hidden="true" />
         {!compact && <span className="hidden sm:inline">{labels.bellLabel}</span>}
         {unreadCount > 0 && (
           <span
@@ -182,14 +199,19 @@ export function NotificationBell({
             )}
           </div>
 
-          <div className="max-h-96 overflow-y-auto p-2">
-            {loading ? (
+          <div className="max-h-96 overflow-y-auto p-2" aria-busy={loading || undefined}>
+            {hasLoaded && error && (
+              <p role="alert" className="p-2 text-xs text-[#a22e22]">
+                {error}
+              </p>
+            )}
+            {loading && !hasLoaded ? (
               <div className="space-y-2 p-2">
                 <Skeleton className="h-14 w-full" />
                 <Skeleton className="h-14 w-full" />
                 <Skeleton className="h-14 w-full" />
               </div>
-            ) : error ? (
+            ) : error && !hasLoaded ? (
               <div className="space-y-2 p-4 text-center">
                 <p className="text-xs text-[#a22e22]">{error}</p>
                 <Button variant="outline" size="sm" loading={loading} onClick={loadRecent}>

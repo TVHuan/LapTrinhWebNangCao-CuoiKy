@@ -58,6 +58,8 @@ export type NotificationItem = NotificationPayload & {
 
 export interface UnreadCount {
   count: number;
+  /** Changes when items/read state change, even if the unread count is unchanged. */
+  revision?: string;
 }
 
 export interface ReadAllResult {

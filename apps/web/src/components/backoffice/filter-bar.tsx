@@ -36,6 +36,12 @@ export function FilterBar({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
+  const urlQuery = searchParams.get('q') ?? '';
+  const [previousQuery, setPreviousQuery] = useState(urlQuery);
+  if (previousQuery !== urlQuery) {
+    setPreviousQuery(urlQuery);
+    setQuery(urlQuery);
+  }
   const [isNavigating, startTransition] = useTransition();
 
   function updateParams(updates: Record<string, string | null>) {
@@ -48,8 +54,13 @@ export function FilterBar({
         params.set(key, value);
       }
     }
+    const current = new URLSearchParams(searchParams.toString());
+    current.sort();
+    const next = new URLSearchParams(params);
+    next.sort();
+    if (next.toString() === current.toString()) return;
     const qs = params.toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
   function handleSubmit(event: FormEvent) {
@@ -59,12 +70,14 @@ export function FilterBar({
 
   function handleReset() {
     setQuery('');
-    startTransition(() => router.push(pathname));
+    if (!searchParams.toString()) return;
+    startTransition(() => router.push(pathname, { scroll: false }));
   }
 
   return (
     <form
       onSubmit={handleSubmit}
+      aria-busy={isNavigating || undefined}
       className="flex flex-wrap items-end gap-3 rounded-xl border border-[#e1e9e5] bg-white p-4"
     >
       <div className="min-w-[200px] flex-1">
@@ -89,7 +102,7 @@ export function FilterBar({
       ))}
 
       <div className="flex gap-2">
-        <Button type="submit" size="md" loading={isNavigating}>
+        <Button type="submit" size="md" disabled={isNavigating}>
           {submitLabel}
         </Button>
         <Button
@@ -97,7 +110,7 @@ export function FilterBar({
           variant="outline"
           size="md"
           onClick={handleReset}
-          loading={isNavigating}
+          disabled={isNavigating}
         >
           {resetLabel}
         </Button>

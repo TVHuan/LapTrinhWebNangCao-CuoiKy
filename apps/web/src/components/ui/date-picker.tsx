@@ -1,13 +1,12 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { format } from 'date-fns';
 import { CalendarDays, ChevronDown } from 'lucide-react';
-import { useId, useState } from 'react';
+import { lazy, Suspense, useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { Calendar } from './calendar';
+const Calendar = lazy(() => import('./calendar').then((module) => ({ default: module.Calendar })));
 
 import type { Locale } from '@/lib/routes';
 import type { Matcher } from 'react-day-picker';
@@ -89,26 +88,40 @@ export function DatePicker({
             <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
           </button>
         </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content
-            align="start"
-            sideOffset={5}
-            className="calendar-popover z-[110] rounded-xl border border-[#d7e2dc] bg-white shadow-xl outline-none"
-          >
-            <Calendar
-              mode="single"
-              autoFocus
-              locale={locale}
-              selected={selected}
-              disabled={disabledDays.length ? disabledDays : undefined}
-              defaultMonth={selected}
-              onSelect={(date) => {
-                onChange(date ? format(date, 'yyyy-MM-dd') : '');
-                setOpen(false);
-              }}
-            />
-          </Popover.Content>
-        </Popover.Portal>
+        {open && (
+          <Popover.Portal>
+            <Popover.Content
+              align="start"
+              sideOffset={5}
+              className="calendar-popover z-[110] rounded-xl border border-[#d7e2dc] bg-white shadow-xl outline-none"
+            >
+              <Suspense
+                fallback={
+                  <p role="status" className="p-4 text-sm">
+                    {locale === 'vi' ? 'Đang mở lịch…' : 'Loading calendar…'}
+                  </p>
+                }
+              >
+                <Calendar
+                  mode="single"
+                  autoFocus
+                  locale={locale}
+                  selected={selected}
+                  disabled={disabledDays.length ? disabledDays : undefined}
+                  defaultMonth={selected}
+                  onSelect={(date) => {
+                    onChange(
+                      date
+                        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+                        : '',
+                    );
+                    setOpen(false);
+                  }}
+                />
+              </Suspense>
+            </Popover.Content>
+          </Popover.Portal>
+        )}
       </Popover.Root>
       {hint && !error && (
         <p id={hintId} className="text-xs text-[#62736f]">

@@ -175,8 +175,9 @@ function futureLocal(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T10:00`;
 }
 
-function chooseDeadline(value: string) {
+async function chooseDeadline(value: string) {
   fireEvent.click(screen.getByRole('button', { name: 'Application Deadline · date' }));
+  await screen.findByRole('grid', {}, { timeout: 5000 });
   const day = value.slice(0, 10);
   let dayButton = document.querySelector<HTMLButtonElement>(`[data-day="${day}"] button`);
   if (!dayButton) {
@@ -267,14 +268,14 @@ describe('JobForm (T04/T09)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'React' }));
     expect(publish).toBeDisabled();
-    chooseDeadline(futureLocal());
+    await chooseDeadline(futureLocal());
 
     expect(publish).toBeEnabled();
     expect(screen.getByText(/Expiration date in the future/)).toHaveClass('text-green-700');
 
     fireEvent.click(publish);
     await waitFor(() => expect(jobActions.publish).toHaveBeenCalledWith('en', 'job-1'));
-    expect(refreshMock).toHaveBeenCalled();
+    expect(refreshMock).not.toHaveBeenCalled();
   });
 
   it('edit mode: hidden notice, close action error toast, update + refresh, preview and paid salary', async () => {
@@ -326,7 +327,7 @@ describe('JobForm (T04/T09)', () => {
       salaryMax: 5000000,
       translations: { en: { title: 'React Intern' } },
     });
-    await waitFor(() => expect(refreshMock).toHaveBeenCalled());
+    await waitFor(() => expect(refreshMock).not.toHaveBeenCalled());
 
     const previewToggle = screen.getByRole('button', { name: 'Preview' });
     expect(previewToggle).toHaveAttribute('aria-pressed', 'false');
@@ -335,8 +336,8 @@ describe('JobForm (T04/T09)', () => {
       'aria-pressed',
       'true',
     );
-    expect(screen.getByRole('heading', { name: 'Thuc tap React' })).toBeInTheDocument();
-    expect(screen.getByText('React')).toContainHTML('React');
+    expect(await screen.findByRole('heading', { name: 'Thuc tap React' })).toBeInTheDocument();
+    expect(await screen.findByText('React')).toContainHTML('React');
     expect(screen.queryByRole('button', { name: 'Save Draft' })).not.toBeInTheDocument();
   });
 });
@@ -421,13 +422,19 @@ describe('JobsListClient', () => {
     expect(within(closedRow).getByRole('button', { name: 'Reopen Job' })).toBeInTheDocument();
 
     expect(screen.getByRole('tab', { name: 'Draft' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Draft' }));
+    expect(pushMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('tab', { name: 'Published' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?q=react&status=PUBLISHED');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?q=react&status=PUBLISHED', {
+      scroll: false,
+    });
     fireEvent.click(screen.getByRole('tab', { name: 'All' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?q=react');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?q=react', { scroll: false });
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?page=2&q=react');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?page=2&q=react', {
+      scroll: false,
+    });
   });
 
   it('delete requires confirmation; failed delete keeps the dialog open', async () => {
@@ -449,7 +456,7 @@ describe('JobsListClient', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(jobActions.remove).toHaveBeenLastCalledWith('en', 'd1');
-    expect(refreshMock).toHaveBeenCalled();
+    expect(refreshMock).not.toHaveBeenCalled();
   });
 
   it('reopen needs a new deadline before calling the action; close refreshes', async () => {
@@ -466,7 +473,7 @@ describe('JobsListClient', () => {
     expect(jobActions.reopen).not.toHaveBeenCalled();
 
     const value = futureLocal();
-    chooseDeadline(value);
+    await chooseDeadline(value);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reopen Job' }));
     await waitFor(() =>
       expect(jobActions.reopen).toHaveBeenCalledWith('en', 'c1', {
@@ -515,13 +522,15 @@ describe('JobApplicationsClient + RecruiterDashboardClient', () => {
     expect(select).toHaveTextContent('Submitted');
     fireEvent.click(select);
     fireEvent.click(screen.getByRole('option', { name: 'Interview' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?status=INTERVIEW');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?status=INTERVIEW', {
+      scroll: false,
+    });
     fireEvent.click(select);
     fireEvent.click(screen.getByRole('option', { name: 'All' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs', { scroll: false });
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?page=1');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?page=1', { scroll: false });
   });
 
   it('dashboard shows company CTA only when not approved and renders stats/chart', async () => {
@@ -720,7 +729,7 @@ describe('ApplicationDetailClient extras', () => {
       to: ApplicationStatus.INTERVIEW,
       note: 'See you Monday',
     });
-    expect(refreshMock).toHaveBeenCalledTimes(1);
+    expect(refreshMock).not.toHaveBeenCalled();
   });
 
   it('shows internal notes read-only (no edit/delete) and ignores blank notes', async () => {

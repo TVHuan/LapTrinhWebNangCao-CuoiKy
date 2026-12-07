@@ -121,8 +121,12 @@ export class CvsService {
   }
 
   /** CV chưa xóa của chính ứng viên, dùng khi nộp đơn; không có thì null (nơi gọi trả CV_INVALID). */
-  findUsable(candidateId: string, id: string): Promise<CvFile | null> {
-    return this.cvs.findOneBy({ id, candidateId, deletedAt: IsNull() });
+  findUsable(candidateId: string, id: string, manager?: EntityManager): Promise<CvFile | null> {
+    return (manager ? manager.getRepository(CvFile) : this.cvs).findOneBy({
+      id,
+      candidateId,
+      deletedAt: IsNull(),
+    });
   }
 
   /**

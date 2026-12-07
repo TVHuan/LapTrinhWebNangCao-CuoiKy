@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { CompanyStatus } from '@ltwnc/shared';
+import { CompanyStatus } from '@ltwnc/shared/client';
 
 import { FilterBar } from '@/components/backoffice/filter-bar';
 import { MarkdownPreview } from '@/components/backoffice/markdown-preview';
@@ -48,9 +48,10 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
   const [isNavigating, startTransition] = useTransition();
 
   function changePage(nextPage: number) {
+    if (nextPage === data.meta.page) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
   async function handleApprove() {
@@ -64,7 +65,6 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
     }
     setApproveTarget(null);
     toast.success(msg.toasts.approved);
-    router.refresh();
   }
 
   async function handleReject() {
@@ -84,7 +84,6 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
     setRejectTarget(null);
     setReason('');
     toast.success(msg.toasts.rejected);
-    router.refresh();
   }
 
   const columns: DataTableColumn<AdminCompany>[] = [
@@ -158,7 +157,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       />
 
       <DataTable
-        loading={isNavigating}
+        refreshing={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

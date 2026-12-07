@@ -128,7 +128,7 @@ describe('Thông báo theo thời gian thực: SSE (e2e)', () => {
     const sse = await stream(hr);
     expect(sse.status).toBe(200);
     expect(sse.contentType).toContain('text/event-stream');
-    expect(await sse.next()).toEqual({ type: 'unread-count', data: { count: 0 } });
+    expect(await sse.next()).toMatchObject({ type: 'unread-count', data: { count: 0 } });
   });
 
   it('có đơn mới: nhận số +1 sau commit; nộp trùng (409) không có sự kiện; đọc hết về 0', async () => {
@@ -137,13 +137,13 @@ describe('Thông báo theo thời gian thực: SSE (e2e)', () => {
     const { session, cvId } = await candidateWithCv();
 
     await apply(session, cvId, 201);
-    expect(await sse.next()).toEqual({ type: 'unread-count', data: { count: 1 } });
+    expect(await sse.next()).toMatchObject({ type: 'unread-count', data: { count: 1 } });
 
     await apply(session, cvId, 409);
     expect(await sse.next(800)).toBeNull();
 
     await http().post('/api/v1/me/notifications/read-all').set(bearer(hr)).expect(200);
-    expect(await sse.next()).toEqual({ type: 'unread-count', data: { count: 0 } });
+    expect(await sse.next()).toMatchObject({ type: 'unread-count', data: { count: 0 } });
   });
 
   it('nhiều tab cùng nhận', async () => {
@@ -152,8 +152,8 @@ describe('Thông báo theo thời gian thực: SSE (e2e)', () => {
     await second.next();
     const { session, cvId } = await candidateWithCv();
     await apply(session, cvId, 201);
-    expect((await first.next())?.data).toEqual({ count: 1 });
-    expect((await second.next())?.data).toEqual({ count: 1 });
+    expect((await first.next())?.data).toMatchObject({ count: 1 });
+    expect((await second.next())?.data).toMatchObject({ count: 1 });
     await http().post('/api/v1/me/notifications/read-all').set(bearer(hr)).expect(200);
   });
 

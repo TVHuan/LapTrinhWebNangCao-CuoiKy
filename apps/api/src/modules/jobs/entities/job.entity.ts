@@ -6,6 +6,7 @@ import { Location } from '../../meta/entities/location.entity';
 import { JobSkill } from './job-skill.entity';
 import { JobTranslation } from './job-translation.entity';
 
+@Index('idx_jobs_company_updated_order', { synchronize: false })
 @Entity('jobs')
 /** Lọc tin công khai: PUBLISHED, không ẩn, còn hạn (mục 4 của đặc tả). */
 @Index('idx_jobs_status_hidden_expires', ['status', 'isHidden', 'expiresAt'])

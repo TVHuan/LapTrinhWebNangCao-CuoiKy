@@ -1,4 +1,4 @@
-import { Role } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import {
   apiData,
@@ -21,7 +21,7 @@ export default async function RecruiterCompanyPage({
 
   const [company, meta] = await Promise.all([
     apiData<RecruiterCompany>('/recruiter/company', { locale, token }),
-    getMetaCatalog(locale),
+    getMetaCatalog(locale, ['industries', 'locations']),
   ]);
 
   return (

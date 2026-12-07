@@ -20,9 +20,11 @@ const fetchUnreadCountMock = vi.fn();
 const markReadMock = vi.fn();
 const markAllMock = vi.fn();
 
+vi.mock('@/features/notifications/client', () => ({
+  fetchNotifications: (...args: unknown[]) => fetchNotificationsMock(...args),
+  fetchUnreadCount: (...args: unknown[]) => fetchUnreadCountMock(...args),
+}));
 vi.mock('@/features/notifications/actions', () => ({
-  fetchNotificationsAction: (...args: unknown[]) => fetchNotificationsMock(...args),
-  fetchUnreadCountAction: (...args: unknown[]) => fetchUnreadCountMock(...args),
   markNotificationReadAction: (...args: unknown[]) => markReadMock(...args),
   markAllNotificationsReadAction: (...args: unknown[]) => markAllMock(...args),
 }));
@@ -33,6 +35,13 @@ class MockEventSource {
   onerror: (() => void) | null = null;
   addEventListener = vi.fn();
   close = vi.fn();
+  constructor() {
+    queueMicrotask(() => {
+      void fetchUnreadCountMock().then((res: { data: { count: number } }) =>
+        this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(res.data) })),
+      );
+    });
+  }
 }
 
 describe('Notifications (T08)', () => {

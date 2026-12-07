@@ -6,7 +6,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AppException } from '../../../common/exceptions/app.exception';
 import type { RequestUser } from '../../../common/types/request-user';
 import { jwtConfig } from '../../../config/jwt.config';
-import { toRequestUser } from '../../users/user.mapper';
+import { toRequestUser, toAuthUser } from '../../users/user.mapper';
 import { UsersService } from '../../users/users.service';
 import { isJwtPayload } from '../jwt-payload';
 
@@ -46,6 +46,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     const requestUser = toRequestUser(user);
+    requestUser.authUser = toAuthUser(user);
     if (payload.exp !== undefined) requestUser.tokenExpiresAt = payload.exp * 1000;
     return requestUser;
   }

@@ -1,4 +1,4 @@
-import { CompanyStatus, Role } from '@ltwnc/shared';
+import { CompanyStatus, Role } from '@ltwnc/shared/client';
 
 import {
   apiPage,

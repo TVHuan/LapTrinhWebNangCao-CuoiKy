@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import { safeExternalUrl } from '@/lib/urls';
 import { permanentRedirect } from 'next/navigation';
-import type { PublicJobListItem } from '@ltwnc/shared';
-import { getCompany } from '@/features/public/data';
-import { apiPage } from '@/lib/api/server';
+import { getCompany, getCompanyJobs } from '@/features/public/data';
 import { seoAlternates } from '@/lib/seo';
 import { CompanyLogo, JobCard, Pagination, EmptyState } from '@/features/public/components';
 import { first, type SearchQuery } from '@/features/public/query';
@@ -23,15 +21,14 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Company({ params, searchParams }: Props) {
   const { locale, slug } = await params,
-    c = await getCompany(slug, locale),
     q = await searchParams,
     t = dictionary(locale);
+  const page = Math.max(1, Number(first(q.page)) || 1);
+  const [c, jobs] = await Promise.all([
+    getCompany(slug, locale),
+    getCompanyJobs(slug, locale, page),
+  ]);
   if (slug !== c.canonicalSlug) permanentRedirect(`/${locale}/companies/${c.canonicalSlug}`);
-  const page = Math.max(1, Number(first(q.page)) || 1),
-    jobs = await apiPage<PublicJobListItem>(
-      `/companies/${encodeURIComponent(slug)}/jobs?page=${page}&limit=12`,
-      { locale },
-    );
   return (
     <>
       <section className="page-heading">

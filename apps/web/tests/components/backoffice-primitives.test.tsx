@@ -251,14 +251,14 @@ describe('MarkdownPreview / StatusBarChart', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Title' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Sub' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 4, name: 'Small' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Title' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Sub' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Small' })).toBeInTheDocument();
     expect(screen.getByText('bold').tagName).toBe('STRONG');
     expect(screen.getByText('code').tagName).toBe('CODE');
     expect(screen.getByRole('link', { name: 'docs' })).toHaveAttribute(
       'rel',
-      'noopener noreferrer',
+      'noopener noreferrer nofollow',
     );
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(container.querySelector('img')).toBeNull();
@@ -396,4 +396,35 @@ describe('BackofficeShell', () => {
     fireEvent.click(screen.getByRole('button', { name: viAdmin.nav.logout }));
     expect(logoutMock).toHaveBeenCalledWith('vi');
   });
+});
+
+it('retains existing table rows and pagination during a refresh without loading skeletons', () => {
+  const { container, rerender } = render(
+    <DataTable
+      columns={[
+        { key: 'name', header: 'Name', render: (row: { id: string; name: string }) => row.name },
+      ]}
+      rows={[{ id: '1', name: 'Existing result' }]}
+      getRowKey={(row) => row.id}
+      refreshing
+      emptyTitle="Empty"
+      pagination={{ page: 1, limit: 20, totalPages: 2, onPageChange: vi.fn() }}
+    />,
+  );
+  expect(screen.getByText('Existing result')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+  expect(container.querySelector('[aria-busy=true]')).not.toBeNull();
+  expect(screen.queryByRole('status', { name: 'Loading data' })).toBeNull();
+  expect(container.querySelector('.animate-pulse')).toBeNull();
+  rerender(
+    <DataTable
+      columns={[]}
+      rows={[]}
+      getRowKey={() => ''}
+      refreshing
+      emptyTitle="No matches yet"
+    />,
+  );
+  expect(screen.getByText('No matches yet')).toBeInTheDocument();
+  expect(container.querySelector('.animate-pulse')).toBeNull();
 });
