@@ -4,6 +4,7 @@ import {
   Briefcase,
   BriefcaseBusiness,
   Building2,
+  Tags,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -87,6 +88,11 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             label: adminNav.users,
             icon: <Users className="h-4 w-4" />,
           },
+          {
+            href: `/${locale}/admin/catalogs`,
+            label: locale === 'vi' ? 'Danh mục' : 'Catalogs',
+            icon: <Tags className="h-4 w-4" />,
+          },
         ]
       : [
           {
@@ -134,8 +140,8 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div className="space-y-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain">
         <div className="space-y-2 px-2">
           <Link
             href={`/${locale}`}
@@ -179,7 +185,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
         </nav>
       </div>
 
-      <div className="space-y-1 border-t border-[#e1e9e5] pt-4">
+      <div className="mt-auto shrink-0 space-y-1 border-t border-[#e1e9e5] pt-4">
         <Link
           href={`/${locale}/account?returnTo=${encodeURIComponent(
             `/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`,
@@ -221,7 +227,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
 
   return (
     <div className="flex min-h-screen bg-[#fbfcfb] text-[#172c29]">
-      <aside className="hidden w-64 shrink-0 border-r border-[#e1e9e5] bg-white lg:block">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start border-r border-[#e1e9e5] bg-white lg:flex">
         {sidebarContent}
       </aside>
 
@@ -233,8 +239,8 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
           aria-label={ui.mobileNav}
         >
           <div className="fixed inset-0 bg-[#0c251e]/50" onClick={() => setDrawerOpen(false)} />
-          <aside className="relative z-10 w-64 bg-white shadow-xl">
-            <div className="flex justify-end p-2">
+          <aside className="relative z-10 flex h-full min-h-0 w-64 flex-col bg-white shadow-xl">
+            <div className="flex shrink-0 justify-end p-2">
               <button
                 type="button"
                 aria-label={ui.closeMenu}
