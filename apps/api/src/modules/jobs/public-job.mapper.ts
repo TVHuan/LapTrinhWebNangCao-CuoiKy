@@ -82,6 +82,7 @@ export function toPublicJobListItem(job: Job, lang: Locale): PublicJobListItem {
     company: companySummary(job.company, lang),
     location: namedRef(job.location, lang),
     workMode: job.workMode,
+    workModeName: job.workModeCatalog ? localizedName(job.workModeCatalog, lang) : job.workMode,
     isPaid: job.isPaid,
     salaryMin: job.salaryMin,
     salaryMax: job.salaryMax,

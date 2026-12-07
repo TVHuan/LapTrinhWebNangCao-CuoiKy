@@ -7,7 +7,6 @@ import {
   recruiterJobsQuerySchema,
   reopenJobSchema,
   updateJobSchema,
-  WorkMode,
 } from '@ltwnc/shared';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
@@ -39,7 +38,7 @@ export class RecruiterJobDto extends createZodDto(
     status,
     isHidden: z.boolean(),
     hiddenReason: z.string().nullable(),
-    workMode: z.enum(Object.values(WorkMode)),
+    workMode: z.string(),
     isPaid: z.boolean(),
     salaryMin: z.number().int().nullable(),
     salaryMax: z.number().int().nullable(),

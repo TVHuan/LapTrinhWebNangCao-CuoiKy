@@ -3,6 +3,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm
 import { AppBaseEntity } from '../../../common/entities/app-base.entity';
 import { Company } from '../../companies/entities/company.entity';
 import { Location } from '../../meta/entities/location.entity';
+import { WorkModeCatalog } from '../../meta/entities/work-mode.entity';
 import { JobSkill } from './job-skill.entity';
 import { JobTranslation } from './job-translation.entity';
 
@@ -40,12 +41,19 @@ export class Job extends AppBaseEntity {
   hiddenReason: string | null;
 
   @Column({
-    type: 'enum',
-    enum: Object.values(WorkMode),
-    enumName: 'work_mode',
+    type: 'varchar',
+    length: 40,
     default: WorkMode.ONSITE,
   })
   workMode: WorkMode;
+
+  @ManyToOne(() => WorkModeCatalog, { onDelete: 'RESTRICT', onUpdate: 'CASCADE' })
+  @JoinColumn({
+    name: 'work_mode',
+    referencedColumnName: 'code',
+    foreignKeyConstraintName: 'fk_jobs_work_mode',
+  })
+  workModeCatalog?: WorkModeCatalog;
 
   @Column({ type: 'boolean', default: false })
   isPaid: boolean;

@@ -4,6 +4,7 @@ import { Industry } from './entities/industry.entity';
 import { Location } from './entities/location.entity';
 import { Skill } from './entities/skill.entity';
 import { MetaService } from './meta.service';
+import { WorkModeCatalog } from './entities/work-mode.entity';
 
 const location = (code: string, nameVi: string, nameEn: string): Location =>
   ({ id: `id-${code}`, code, nameVi, nameEn }) as Location;
@@ -22,6 +23,7 @@ describe('MetaService', () => {
         { provide: getRepositoryToken(Skill), useValue: skills },
         { provide: getRepositoryToken(Industry), useValue: industries },
         { provide: getRepositoryToken(Location), useValue: locations },
+        { provide: getRepositoryToken(WorkModeCatalog), useValue: { find: jest.fn() } },
       ],
     }).compile();
     service = moduleRef.get(MetaService);
@@ -58,5 +60,15 @@ describe('MetaService', () => {
     await expect(service.listIndustries('vi')).resolves.toEqual([
       { id: 'i1', slug: 'retail', name: 'Bán lẻ' },
     ]);
+  });
+
+  it('lọc kỹ năng theo lĩnh vực trước khi trả dữ liệu', async () => {
+    skills.find.mockResolvedValue([
+      { id: 's1', slug: 'seo', nameVi: 'SEO', nameEn: 'SEO', industryId: 'marketing' } as Skill,
+    ]);
+    await expect(service.listSkills('vi', 'marketing')).resolves.toEqual([
+      { id: 's1', slug: 'seo', name: 'SEO', industryId: 'marketing' },
+    ]);
+    expect(skills.find).toHaveBeenCalledWith({ where: { industryId: 'marketing' } });
   });
 });

@@ -5,7 +5,12 @@ import { z } from 'zod';
 const name = z.string().meta({ description: 'Tên theo ?lang (vi mặc định)' });
 
 export class SkillItemDto extends createZodDto(
-  z.object({ id: z.uuid(), slug: z.string().meta({ example: 'nestjs' }), name }),
+  z.object({
+    id: z.uuid(),
+    slug: z.string().meta({ example: 'nestjs' }),
+    name,
+    industryId: z.uuid(),
+  }),
 ) {}
 
 export class IndustryItemDto extends createZodDto(
@@ -14,4 +19,8 @@ export class IndustryItemDto extends createZodDto(
 
 export class LocationItemDto extends createZodDto(
   z.object({ id: z.uuid(), code: z.string().meta({ example: 'ha-noi' }), name }),
+) {}
+
+export class WorkModeItemDto extends createZodDto(
+  z.object({ id: z.uuid(), code: z.string(), name }),
 ) {}

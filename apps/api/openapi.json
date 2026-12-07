@@ -1622,6 +1622,16 @@
         "operationId": "MetaController_skills",
         "parameters": [
           {
+            "name": "industryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1749,7 +1759,52 @@
             }
           }
         },
-        "summary": "Danh sách 34 tỉnh/thành, xếp theo tên",
+        "summary": "Danh sách địa điểm do Admin quản lý, xếp theo tên",
+        "tags": [
+          "Meta"
+        ]
+      }
+    },
+    "/api/v1/meta/work-modes": {
+      "get": {
+        "operationId": "MetaController_workModes",
+        "parameters": [
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "vi",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkModeItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "tags": [
           "Meta"
         ]
@@ -2605,16 +2660,24 @@
             }
           },
           {
+            "name": "industryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
             "name": "workMode",
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ONSITE",
-                "REMOTE",
-                "HYBRID"
-              ]
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[A-Z0-9]+(?:_[A-Z0-9]+)*$",
+              "type": "string"
             }
           },
           {
@@ -5153,6 +5216,222 @@
         ]
       }
     },
+    "/api/v1/admin/catalogs/{kind}": {
+      "get": {
+        "operationId": "AdminCatalogsController_list",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "industries",
+                "skills",
+                "locations",
+                "work-modes"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminCatalogItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin – Catalogs"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCatalogsController_create",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "industries",
+                "skills",
+                "locations",
+                "work-modes"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminCatalogItemDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin – Catalogs"
+        ]
+      }
+    },
+    "/api/v1/admin/catalogs/{kind}/{id}": {
+      "patch": {
+        "operationId": "AdminCatalogsController_update",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "industries",
+                "skills",
+                "locations",
+                "work-modes"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminCatalogItemDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin – Catalogs"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminCatalogsController_remove",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "industries",
+                "skills",
+                "locations",
+                "work-modes"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Admin – Catalogs"
+        ]
+      }
+    },
     "/api/v1/admin/companies": {
       "get": {
         "description": "Lọc theo `status` (vd PENDING để xem công ty chờ duyệt) và `q` (tên, gõ không dấu được).",
@@ -7473,12 +7752,18 @@
           "name": {
             "type": "string",
             "description": "Tên theo ?lang (vi mặc định)"
+          },
+          "industryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
           "id",
           "slug",
-          "name"
+          "name",
+          "industryId"
         ]
       },
       "IndustryItemDto": {
@@ -7515,6 +7800,28 @@
           "code": {
             "type": "string",
             "example": "ha-noi"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên theo ?lang (vi mặc định)"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "WorkModeItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
           },
           "name": {
             "type": "string",
@@ -7695,12 +8002,7 @@
             "nullable": true
           },
           "workMode": {
-            "type": "string",
-            "enum": [
-              "ONSITE",
-              "REMOTE",
-              "HYBRID"
-            ]
+            "type": "string"
           },
           "isPaid": {
             "type": "boolean"
@@ -7889,11 +8191,9 @@
           "workMode": {
             "default": "ONSITE",
             "type": "string",
-            "enum": [
-              "ONSITE",
-              "REMOTE",
-              "HYBRID"
-            ]
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[A-Z0-9]+(?:_[A-Z0-9]+)*$"
           },
           "isPaid": {
             "default": false,
@@ -8039,11 +8339,9 @@
         "properties": {
           "workMode": {
             "type": "string",
-            "enum": [
-              "ONSITE",
-              "REMOTE",
-              "HYBRID"
-            ]
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[A-Z0-9]+(?:_[A-Z0-9]+)*$"
           },
           "isPaid": {
             "type": "boolean"
@@ -10337,6 +10635,70 @@
         },
         "required": [
           "to"
+        ]
+      },
+      "AdminCatalogItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "key": {
+            "type": "string"
+          },
+          "nameVi": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "industryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "nameVi",
+          "nameEn",
+          "industryId"
+        ]
+      },
+      "CatalogInputDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*$"
+          },
+          "nameVi": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "industryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "key",
+          "nameVi",
+          "nameEn"
         ]
       },
       "AdminCompanyDto": {

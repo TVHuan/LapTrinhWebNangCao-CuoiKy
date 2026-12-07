@@ -51,6 +51,7 @@ const PUBLIC_ROUTES = new Set([
   'GET /meta/skills',
   'GET /meta/industries',
   'GET /meta/locations',
+  'GET /meta/work-modes',
   'GET /seo/sitemap',
   'GET /seo/static-params',
   'GET /health',
