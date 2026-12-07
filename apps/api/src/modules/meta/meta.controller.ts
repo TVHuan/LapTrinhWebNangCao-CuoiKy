@@ -1,4 +1,6 @@
-import { Controller, Get, Header } from '@nestjs/common';
+import { Controller, Get, Header, Query } from '@nestjs/common';
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   LOCALES,
@@ -10,11 +12,12 @@ import {
 import { Lang } from '../../common/decorators/lang.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ApiDataResponse } from '../../common/swagger/api-response.decorators';
-import { IndustryItemDto, LocationItemDto, SkillItemDto } from './dto/meta.dto';
+import { IndustryItemDto, LocationItemDto, SkillItemDto, WorkModeItemDto } from './dto/meta.dto';
 import { MetaService } from './meta.service';
 
-/** Danh mục ít đổi: cho trình duyệt và Next cache 1 ngày (mục 9 của đặc tả). */
-const CACHE_ONE_DAY = 'public, max-age=86400';
+/** Next caches by tag; browsers must revalidate after administrators edit catalogs. */
+const CATALOG_CACHE_CONTROL = 'public, max-age=0, must-revalidate';
+export class SkillsQueryDto extends createZodDto(z.object({ industryId: z.uuid().optional() })) {}
 
 @ApiTags('Meta')
 @ApiQuery({ name: 'lang', enum: LOCALES, required: false })
@@ -24,15 +27,15 @@ export class MetaController {
   constructor(private readonly metaService: MetaService) {}
 
   @Get('skills')
-  @Header('Cache-Control', CACHE_ONE_DAY)
+  @Header('Cache-Control', CATALOG_CACHE_CONTROL)
   @ApiOperation({ summary: 'Danh sách kỹ năng, xếp theo tên' })
   @ApiDataResponse(SkillItemDto, { isArray: true })
-  skills(@Lang() lang: Locale): Promise<SkillItem[]> {
-    return this.metaService.listSkills(lang);
+  skills(@Lang() lang: Locale, @Query() query: SkillsQueryDto): Promise<SkillItem[]> {
+    return this.metaService.listSkills(lang, query.industryId);
   }
 
   @Get('industries')
-  @Header('Cache-Control', CACHE_ONE_DAY)
+  @Header('Cache-Control', CATALOG_CACHE_CONTROL)
   @ApiOperation({ summary: 'Danh sách ngành, xếp theo tên' })
   @ApiDataResponse(IndustryItemDto, { isArray: true })
   industries(@Lang() lang: Locale): Promise<IndustryItem[]> {
@@ -40,10 +43,17 @@ export class MetaController {
   }
 
   @Get('locations')
-  @Header('Cache-Control', CACHE_ONE_DAY)
-  @ApiOperation({ summary: 'Danh sách 34 tỉnh/thành, xếp theo tên' })
+  @Header('Cache-Control', CATALOG_CACHE_CONTROL)
+  @ApiOperation({ summary: 'Danh sách địa điểm do Admin quản lý, xếp theo tên' })
   @ApiDataResponse(LocationItemDto, { isArray: true })
   locations(@Lang() lang: Locale): Promise<LocationItem[]> {
     return this.metaService.listLocations(lang);
+  }
+
+  @Get('work-modes')
+  @ApiDataResponse(WorkModeItemDto, { isArray: true })
+  @Header('Cache-Control', CATALOG_CACHE_CONTROL)
+  workModes(@Lang() lang: Locale) {
+    return this.metaService.listWorkModes(lang);
   }
 }

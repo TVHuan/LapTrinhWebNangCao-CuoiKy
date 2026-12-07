@@ -13,13 +13,38 @@ export interface CatalogSeedResult {
 }
 
 /**
- * Ghi danh mục theo khoá ổn định (slug/code): có rồi thì cập nhật tên, chưa có thì thêm.
+ * Chỉ bổ sung mục chưa có; không ghi đè tên/quan hệ Admin đã chỉnh.
  * Không xóa rồi tạo lại, để id giữ nguyên khi tin tuyển, hồ sơ đã trỏ tới.
  * Mục bị bỏ khỏi file dữ liệu không tự xóa khỏi DB.
  */
 export async function seedCatalogs(manager: EntityManager): Promise<CatalogSeedResult> {
-  await manager.getRepository(Skill).upsert([...SKILLS], ['slug']);
-  await manager.getRepository(Industry).upsert([...INDUSTRIES], ['slug']);
-  await manager.getRepository(Location).upsert([...LOCATIONS], ['code']);
+  await manager
+    .createQueryBuilder()
+    .insert()
+    .into(Industry)
+    .values([...INDUSTRIES])
+    .orIgnore()
+    .execute();
+  await manager
+    .createQueryBuilder()
+    .insert()
+    .into(Location)
+    .values([...LOCATIONS])
+    .orIgnore()
+    .execute();
+  const industries = await manager.getRepository(Industry).find();
+  const skills = SKILLS.map((skill) => {
+    const slug = ['digital-marketing', 'seo', 'content-writing', 'photoshop'].includes(skill.slug)
+      ? 'marketing-media'
+      : ['english', 'japanese'].includes(skill.slug)
+        ? 'education'
+        : ['communication', 'teamwork'].includes(skill.slug)
+          ? 'consulting'
+          : 'it-software';
+    const parent = industries.find((industry) => industry.slug === slug);
+    if (!parent) throw new Error(`Missing seed industry: ${slug}`);
+    return { ...skill, industryId: parent.id };
+  });
+  await manager.createQueryBuilder().insert().into(Skill).values(skills).orIgnore().execute();
   return { skills: SKILLS.length, industries: INDUSTRIES.length, locations: LOCATIONS.length };
 }

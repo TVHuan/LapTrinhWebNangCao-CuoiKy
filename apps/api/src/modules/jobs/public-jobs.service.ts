@@ -25,6 +25,7 @@ import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { containsPattern } from '../../common/utils/search';
 import type { RequestUser } from '../../common/types/request-user';
 import { Job } from './entities/job.entity';
+import { WorkModeCatalog } from '../meta/entities/work-mode.entity';
 import { SavedJob } from './entities/saved-job.entity';
 import { Application } from '../applications/entities/application.entity';
 import { CandidateSkill } from '../profiles/entities/candidate-skill.entity';
@@ -48,6 +49,7 @@ export function shortIdFromSlug(slug: string): string | null {
 
 /** Quan hệ cần để dựng tin công khai (danh sách, chi tiết, tin đã lưu). */
 export const PUBLIC_JOB_RELATIONS = {
+  workModeCatalog: true,
   translations: true,
   skills: { skill: true },
   company: { translations: true },
@@ -62,6 +64,7 @@ export const PUBLIC_JOB_LIST_SELECT: FindOptionsSelect<Job> = {
   expiresAt: true,
   publishedAt: true,
   workMode: true,
+  workModeCatalog: { id: true, code: true, nameVi: true, nameEn: true },
   isPaid: true,
   salaryMin: true,
   salaryMax: true,
@@ -179,6 +182,12 @@ export class PublicJobsService {
   }
 
   async list(query: PublicJobsQuery, lang: Locale): Promise<Paginated<PublicJobListItem>> {
+    if (
+      query.workMode &&
+      !(await this.jobs.manager.existsBy(WorkModeCatalog, { code: query.workMode }))
+    ) {
+      throw new AppException(ErrorCode.INVALID_REFERENCE);
+    }
     const builder = this.publicJobs(lang);
     if (query.q) {
       builder.andWhere(
@@ -190,8 +199,16 @@ export class PublicJobsService {
     }
     if (query.skills?.length) {
       builder.andWhere(
-        'EXISTS (SELECT 1 FROM job_skills js WHERE js.job_id = job.id AND js.skill_id IN (:...skills))',
-        { skills: query.skills },
+        `EXISTS (SELECT 1 FROM job_skills js JOIN skills s ON s.id = js.skill_id
+          WHERE js.job_id = job.id AND js.skill_id IN (:...skills)
+          ${query.industryId ? 'AND s.industry_id = :industryId' : ''})`,
+        { skills: query.skills, industryId: query.industryId },
+      );
+    }
+    if (query.industryId && !query.skills?.length) {
+      builder.andWhere(
+        'EXISTS (SELECT 1 FROM job_skills jis JOIN skills sis ON sis.id = jis.skill_id WHERE jis.job_id = job.id AND sis.industry_id = :industryId)',
+        { industryId: query.industryId },
       );
     }
     if (query.locationId)

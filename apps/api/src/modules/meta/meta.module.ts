@@ -5,10 +5,13 @@ import { Location } from './entities/location.entity';
 import { Skill } from './entities/skill.entity';
 import { MetaController } from './meta.controller';
 import { MetaService } from './meta.service';
+import { WorkModeCatalog } from './entities/work-mode.entity';
+import { CatalogAdminService } from './catalog-admin.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Skill, Industry, Location])],
+  imports: [TypeOrmModule.forFeature([Skill, Industry, Location, WorkModeCatalog])],
   controllers: [MetaController],
-  providers: [MetaService],
+  providers: [MetaService, CatalogAdminService],
+  exports: [CatalogAdminService],
 })
 export class MetaModule {}

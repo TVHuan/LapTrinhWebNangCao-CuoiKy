@@ -27,14 +27,14 @@ describe('/meta (e2e)', () => {
 
   const http = () => request(app.getHttpServer());
 
-  it('GET /meta/locations trả 34 tỉnh/thành, không cần đăng nhập, cache 1 ngày', async () => {
+  it('GET /meta/locations trả 34 tỉnh/thành, không cần đăng nhập, yêu cầu kiểm tra lại cache', async () => {
     const res = await http().get('/api/v1/meta/locations').expect(200);
     const items = (res.body as { data: LocationItem[] }).data;
     expect(items).toHaveLength(34);
     expect(items).toContainEqual(
       expect.objectContaining({ code: 'ho-chi-minh', name: 'TP. Hồ Chí Minh' }),
     );
-    expect(res.headers['cache-control']).toBe('public, max-age=86400');
+    expect(res.headers['cache-control']).toBe('public, max-age=0, must-revalidate');
   });
 
   it('?lang=en trả tên tiếng Anh', async () => {

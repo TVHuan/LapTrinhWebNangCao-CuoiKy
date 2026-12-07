@@ -8,14 +8,17 @@ import { AdminCompaniesController } from './admin-companies.controller';
 import { AdminJobsController } from './admin-jobs.controller';
 import { AdminStatsController } from './admin-stats.controller';
 import { AdminUsersController } from './admin-users.controller';
+import { MetaModule } from '../meta/meta.module';
+import { AdminCatalogsController } from './admin-catalogs.controller';
 
 /**
  * API quản trị (`/admin/*`, chỉ ADMIN). Controller ở đây chỉ nhận HTTP; nghiệp vụ nằm trong service
  * của module sở hữu dữ liệu (vd CompaniesAdminService thuộc module companies).
  */
 @Module({
-  imports: [CompaniesModule, JobsModule, UsersModule, AuthModule, StatsModule],
+  imports: [CompaniesModule, JobsModule, UsersModule, AuthModule, StatsModule, MetaModule],
   controllers: [
+    AdminCatalogsController,
     AdminCompaniesController,
     AdminJobsController,
     AdminUsersController,
