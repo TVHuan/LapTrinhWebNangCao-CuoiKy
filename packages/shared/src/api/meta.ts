@@ -6,6 +6,7 @@ export interface SkillItem {
   id: string;
   slug: string;
   name: string;
+  industryId?: string;
 }
 
 export interface IndustryItem {
@@ -18,4 +19,19 @@ export interface LocationItem {
   id: string;
   code: string;
   name: string;
+}
+
+export interface WorkModeItem {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export type CatalogKind = 'industries' | 'skills' | 'locations' | 'work-modes';
+export interface AdminCatalogItem {
+  id: string;
+  key: string;
+  nameVi: string;
+  nameEn: string;
+  industryId: string | null;
 }

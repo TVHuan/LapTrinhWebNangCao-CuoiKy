@@ -54,6 +54,7 @@ export interface PublicJobListItem {
   company: PublicCompanySummary;
   location: NamedRef | null;
   workMode: WorkMode;
+  workModeName?: string;
   isPaid: boolean;
   salaryMin: number | null;
   salaryMax: number | null;

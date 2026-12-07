@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { JobStatus, WorkMode } from '../enums/enums';
+import { workModeCodeSchema } from './catalog.schema';
 import { ValidationMessage } from './auth.schema';
 import { paginationQuerySchema, searchQuerySchema } from './pagination.schema';
 
@@ -35,7 +36,7 @@ export type JobSkillInput = z.infer<typeof jobSkillInputSchema>;
 
 /** Các trường của tin; tạo thì đủ, sửa (PATCH) thì gửi trường nào sửa trường đó. */
 const jobFields = z.object({
-  workMode: z.enum(Object.values(WorkMode)),
+  workMode: workModeCodeSchema,
   isPaid: z.boolean(),
   /** Lương theo tháng; chỉ có khi `isPaid`. */
   salaryMin: z.number().int().min(0).max(1_000_000_000).nullish(),
