@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({
 }));
 import { auth } from '@/auth';
 import { apiData } from '@/lib/api/server';
-import { requireUser } from '@/lib/auth/require-user';
+import { requireUser, requireVerifiedUser } from '@/lib/auth/require-user';
 import { ApiRequestError } from '@/lib/api/errors';
 import { authResponse } from '../platform/fixtures';
 const mockAuth = vi.mocked(auth) as unknown as ReturnType<typeof vi.fn>;
@@ -29,20 +29,32 @@ describe('server RBAC', () => {
     mockAuth.mockResolvedValue({ backend: authResponse, error: 'SessionExpired' });
     await expect(requireUser()).rejects.toThrow('REDIRECT:/vi/login');
   });
+  it('reads pages from the session cookie without calling /auth/me', async () => {
+    expect(await requireUser(['CANDIDATE'], 'en')).toEqual({
+      user: authResponse.user,
+      token: 'access-test',
+    });
+    expect(apiData).not.toHaveBeenCalled();
+  });
+  it('rejects a wrong role from the session', async () => {
+    await expect(requireUser(['ADMIN'])).rejects.toThrow('REDIRECT:/unauthorized');
+  });
+});
+describe('verified user (layouts)', () => {
   it('checks the current backend identity instead of trusting stale role claims', async () => {
     vi.mocked(apiData).mockResolvedValue({ ...authResponse.user, role: 'RECRUITER' });
-    await expect(requireUser(['CANDIDATE'])).rejects.toThrow('REDIRECT:/unauthorized');
+    await expect(requireVerifiedUser(['CANDIDATE'])).rejects.toThrow('REDIRECT:/unauthorized');
   });
   it.each([401, 403])('handles revoked/locked user response %s', async (status) => {
     vi.mocked(apiData).mockRejectedValue(new ApiRequestError(status, 'USER_LOCKED', 'Locked'));
-    await expect(requireUser()).rejects.toThrow('REDIRECT:/vi/login?expired=1');
+    await expect(requireVerifiedUser()).rejects.toThrow('REDIRECT:/vi/login?expired=1');
   });
   it('keeps transient API outages distinct from a logged-out session', async () => {
     vi.mocked(apiData).mockRejectedValue(new ApiRequestError(503, 'NETWORK_ERROR', 'Offline'));
-    await expect(requireUser()).rejects.toMatchObject({ statusCode: 503 });
+    await expect(requireVerifiedUser()).rejects.toMatchObject({ statusCode: 503 });
   });
-  it('returns server-only identity and access token for an allowed role', async () => {
-    expect(await requireUser(['CANDIDATE'], 'en')).toEqual({
+  it('returns the live identity and access token for an allowed role', async () => {
+    expect(await requireVerifiedUser(['CANDIDATE'], 'en')).toEqual({
       user: authResponse.user,
       token: 'access-test',
     });

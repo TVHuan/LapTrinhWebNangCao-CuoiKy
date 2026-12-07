@@ -1,7 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { changePasswordSchema, updateMeSchema, type AuthResponse } from '@ltwnc/shared';
-import { requireSessionUser } from '@/lib/auth/require-user';
+import { requireUser } from '@/lib/auth/require-user';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { errorMessage, ApiRequestError } from '@/lib/api/errors';
 import { updateSession, signOut } from '@/auth';
@@ -13,7 +13,7 @@ export async function updateAccount(
   _state: MutationState,
   form: FormData,
 ): Promise<MutationState> {
-  const { token } = await requireSessionUser(undefined, locale);
+  const { token } = await requireUser(undefined, locale);
   let logOut = false;
   try {
     if (kind === 'profile') {
