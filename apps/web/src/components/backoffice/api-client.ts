@@ -152,7 +152,7 @@ export async function apiVoid(path: string, options: ApiRequestOptions = {}): Pr
 }
 
 /**
- * Verifies the user session and role on the server before rendering any backoffice page.
+ * Checks the session and role for a backoffice page from the session cookie (no /auth/me).
  * Delegates to the shared `requireUser` helper (H01 contract): it handles expired sessions,
  * backend 401/403 and wrong roles with the same redirects as the rest of the app.
  */

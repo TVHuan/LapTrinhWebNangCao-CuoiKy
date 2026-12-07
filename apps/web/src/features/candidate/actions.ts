@@ -11,7 +11,7 @@ import {
   skillsStepSchema,
   projectsStepSchema,
 } from '@ltwnc/shared';
-import { requireSessionUser } from '@/lib/auth/require-user';
+import { requireUser } from '@/lib/auth/require-user';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { ApiRequestError, errorMessage } from '@/lib/api/errors';
 import { validateCv } from './validation';
@@ -41,7 +41,7 @@ export async function candidateAction(
   _state: MutationState,
   form: FormData,
 ): Promise<MutationState> {
-  const { token } = await requireSessionUser(['CANDIDATE'], locale);
+  const { token } = await requireUser(['CANDIDATE'], locale);
   if (operation !== 'cv-upload' && !z.uuid().safeParse(id).success) return { error: 'Invalid ID' };
   try {
     if (operation === 'save')
@@ -120,7 +120,7 @@ export async function saveProfile(
   step: string,
   payload: unknown,
 ): Promise<ProfileState> {
-  const { token } = await requireSessionUser(['CANDIDATE'], locale);
+  const { token } = await requireUser(['CANDIDATE'], locale);
   const schemas = {
     basic: basicProfileSchema,
     education: educationStepSchema,
