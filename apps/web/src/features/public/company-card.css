@@ -1,0 +1,89 @@
+.company-grid .company-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border-top: 3px solid #98cbb7;
+  background: linear-gradient(145deg, #f2f8f5, #fff 65%);
+}
+.company-card .company-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.company-card-header .company-logo {
+  flex-shrink: 0;
+  padding: 5px;
+  border-radius: 12px;
+  background: white;
+}
+.company-card-header .company-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.company-card-industry {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.company-card-arrow {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--primary);
+}
+.company-card h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.company-card .company-card-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 11px;
+}
+.company-card-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+}
+.company-card-location svg {
+  flex-shrink: 0;
+}
+.company-card-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.company-card-vacancies {
+  flex-shrink: 0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #e4f2eb;
+  color: var(--primary);
+  font-weight: 600;
+}
+.company-grid .company-card:hover,
+.company-grid .company-card:focus-visible {
+  border-color: var(--primary);
+}
+@media (max-width: 520px) {
+  .company-grid {
+    grid-template-columns: 1fr;
+  }
+}
