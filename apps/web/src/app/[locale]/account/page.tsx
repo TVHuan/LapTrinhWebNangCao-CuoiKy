@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireUser } from '@/lib/auth/require-user';
+import { requireVerifiedUser } from '@/lib/auth/require-user';
 import { SiteHeader } from '@/components/layouts/public/site-header';
 import { AccountForm } from '@/features/account/account-form';
 import { roleHome, safeReturnTo, type Locale } from '@/lib/routes';
@@ -14,7 +14,7 @@ export default async function Account({
 }) {
   const { locale } = await params,
     query = await searchParams,
-    { user } = await requireUser(undefined, locale),
+    { user } = await requireVerifiedUser(undefined, locale),
     vi = locale === 'vi';
   const returnTo = safeReturnTo(first(query.returnTo), roleHome(user.role, locale));
   return (

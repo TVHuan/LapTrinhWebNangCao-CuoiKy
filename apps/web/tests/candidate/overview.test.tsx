@@ -5,7 +5,7 @@ vi.mock('@/lib/auth/require-user', () => ({
   requireUser: vi.fn().mockResolvedValue({ token: 'server-only-test-token' }),
 }));
 vi.mock('@/lib/api/server', () => ({ apiData: vi.fn(), apiPage: vi.fn() }));
-import Overview from '@/app/[locale]/(candidate)/candidate/page';
+import Overview from '@/app/[locale]/(candidate)/candidate/(overview)/page';
 import { apiData, apiPage } from '@/lib/api/server';
 import { profile, id } from '../platform/fixtures';
 
