@@ -3,7 +3,7 @@ import { useEffect, useState, useTransition, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { ReduxProvider } from '@/providers/redux-provider';
 import { useDraftStorage } from '@/hooks/use-draft-storage';
-import type { CandidateProfile, SkillItem, LocationItem } from '@ltwnc/shared';
+import type { CandidateProfile, SkillItem, LocationItem, IndustryItem } from '@ltwnc/shared';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { hydrate, saveStep, clearStep } from '@/store/slices/profile-draft-slice';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -91,6 +91,7 @@ function ReadyProfileEditor({
   profile,
   skills,
   locations,
+  industries = [],
   initialStep = 'basic',
   returnTo,
 }: {
@@ -99,6 +100,7 @@ function ReadyProfileEditor({
   profile: CandidateProfile;
   skills: SkillItem[];
   locations: LocationItem[];
+  industries?: IndustryItem[];
   initialStep?: Step;
   returnTo?: string;
 }) {
@@ -124,10 +126,16 @@ function ReadyProfileEditor({
     [userId, activeDraft],
   );
   const dirty = Object.keys(activeDraft).length > 0;
+  const [skillIndustry, setSkillIndustry] = useState('');
   const debounced = useDebounce(search, 200),
     filtered = useMemo(
-      () => skills.filter((s) => s.name.toLowerCase().includes(debounced.toLowerCase())),
-      [skills, debounced],
+      () =>
+        skills.filter(
+          (s) =>
+            (!skillIndustry || s.industryId === skillIndustry) &&
+            s.name.toLowerCase().includes(debounced.toLowerCase()),
+        ),
+      [skills, debounced, skillIndustry],
     ),
     pagination = usePagination(filtered, 8);
   const labels = {
@@ -509,6 +517,16 @@ function ReadyProfileEditor({
             )}
             {step === 'skills' && (
               <>
+                <Select
+                  label={vi ? 'Lĩnh vực kỹ năng' : 'Skill industry'}
+                  placeholder={vi ? 'Tất cả lĩnh vực' : 'All industries'}
+                  value={skillIndustry}
+                  onValueChange={setSkillIndustry}
+                  options={industries.map((industry) => ({
+                    value: industry.id,
+                    label: industry.name,
+                  }))}
+                />
                 <p className="text-sm mb-4">
                   {vi
                     ? 'Chọn ít nhất một kỹ năng. Tự đánh giá từ 1 (mới học) đến 5 (thành thạo).'

@@ -109,7 +109,9 @@ export function JobCard({
           >
             {job.company.name}
           </Link>
-          <span className="job-card-work-mode">{workModeLabel(job.workMode, locale)}</span>
+          <span className="job-card-work-mode">
+            {job.workModeName ?? workModeLabel(job.workMode, locale)}
+          </span>
         </div>
       </div>
       <div className="job-card-summary">

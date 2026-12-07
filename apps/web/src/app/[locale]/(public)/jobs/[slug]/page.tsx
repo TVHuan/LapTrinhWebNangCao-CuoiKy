@@ -50,7 +50,8 @@ export default async function JobDetail({ params }: Props) {
                 <Link href={`/${j.company.locale}/companies/${j.company.slug}`}>
                   {j.company.name}
                 </Link>{' '}
-                · {j.location?.name ?? 'Remote'} · {workModeLabel(j.workMode, locale)}
+                · {j.location?.name ?? 'Remote'} ·{' '}
+                {j.workModeName ?? workModeLabel(j.workMode, locale)}
               </p>
             </div>
           </div>
@@ -98,7 +99,7 @@ export default async function JobDetail({ params }: Props) {
             </div>
             <div className="detail-row">
               <span>{t.workMode}</span>
-              <strong>{workModeLabel(j.workMode, locale)}</strong>
+              <strong>{j.workModeName ?? workModeLabel(j.workMode, locale)}</strong>
             </div>
             <div className="detail-row">
               <span>{vi ? 'Số lượng' : 'Openings'}</span>

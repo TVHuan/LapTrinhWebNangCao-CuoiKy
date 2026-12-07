@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
-import { MultiSelect } from '@/components/ui/multi-select';
+import { IndustrySkillsFilter } from '@/features/public/industry-skills-filter';
 import { Checkbox } from '@/components/ui/checkbox';
 import { publicJobsQuerySchema, type PublicJobListItem } from '@ltwnc/shared';
 import { apiPage } from '@/lib/api/server';
@@ -35,11 +35,11 @@ export default async function Jobs({
   const [jobs, meta] = await Promise.allSettled([
     parsed.success
       ? apiPage<PublicJobListItem>(
-          `/jobs?${queryString(q, ['q', 'skills', 'locationId', 'workMode', 'isPaid', 'sort', 'page'])}&limit=12`,
+          `/jobs?${queryString(q, ['q', 'skills', 'industryId', 'locationId', 'workMode', 'isPaid', 'sort', 'page'])}&limit=12`,
           { locale },
         )
       : Promise.reject(new Error('Invalid filters')),
-    getMeta(locale, ['skills', 'locations']),
+    getMeta(locale, ['skills', 'industries', 'locations', 'workModes']),
   ]);
   return (
     <>
@@ -92,30 +92,19 @@ export default async function Jobs({
                 searchPlaceholder={vi ? 'Tìm hình thức...' : 'Search work modes...'}
                 emptyLabel={vi ? 'Không tìm thấy hình thức' : 'No work modes found'}
                 defaultValue={first(q.workMode) ?? ''}
-                options={[
-                  { value: 'ONSITE', label: vi ? 'Tại văn phòng' : 'On-site' },
-                  { value: 'REMOTE', label: vi ? 'Từ xa' : 'Remote' },
-                  { value: 'HYBRID', label: vi ? 'Kết hợp (Hybrid)' : 'Hybrid' },
-                ]}
-              />
-              <MultiSelect
-                name="skills"
-                label={t.skills}
-                placeholder={vi ? 'Chọn kỹ năng' : 'Choose skills'}
-                searchPlaceholder={vi ? 'Tìm kỹ năng...' : 'Search skills...'}
-                emptyLabel={vi ? 'Không có kỹ năng' : 'No skills'}
-                clearLabel={vi ? 'Xóa chọn' : 'Clear'}
-                values={Array.isArray(q.skills) ? q.skills : q.skills ? [q.skills] : []}
                 options={
                   meta.status === 'fulfilled'
-                    ? meta.value.skills.map((skill) => ({ value: skill.id, label: skill.name }))
+                    ? meta.value.workModes.map((mode) => ({ value: mode.code, label: mode.name }))
                     : []
                 }
-                hint={
-                  vi
-                    ? 'Kết quả khớp ít nhất một kỹ năng đã chọn.'
-                    : 'Results match at least one selected skill.'
-                }
+              />
+              <IndustrySkillsFilter
+                key={`${first(q.industryId) ?? ''}:${JSON.stringify(q.skills ?? [])}`}
+                locale={locale}
+                industries={meta.status === 'fulfilled' ? meta.value.industries : []}
+                skills={meta.status === 'fulfilled' ? meta.value.skills : []}
+                initialIndustry={first(q.industryId)}
+                initialSkills={Array.isArray(q.skills) ? q.skills : q.skills ? [q.skills] : []}
               />
               <Select
                 name="sort"

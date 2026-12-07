@@ -96,6 +96,16 @@ Dữ liệu demo tạo lại được bằng `make seed-demo`; dữ liệu tự 
 
 Lệnh riêng của backend (migration, seed, test e2e, reset DB...): [apps/api/README.md](apps/api/README.md).
 
+## Quản lý danh mục
+
+- Admin quản lý lĩnh vực, kỹ năng, địa điểm và hình thức làm việc tại `/{locale}/admin/catalogs`.
+- Mỗi kỹ năng thuộc một lĩnh vực. Bộ lọc việc làm lọc lĩnh vực theo kỹ năng của tin, độc lập với ngành của công ty (một công ty có thể tuyển nhiều chuyên môn).
+- API quản trị: `GET/POST /admin/catalogs/:kind`, `PATCH/DELETE /admin/catalogs/:kind/:id`; `kind` gồm `industries`, `skills`, `locations`, `work-modes`. Chỉ ADMIN được truy cập.
+- API công khai `GET /meta/skills?industryId=<uuid>` và `GET /meta/work-modes` cung cấp danh mục theo ngôn ngữ. `GET /jobs` nhận thêm `industryId`.
+- Mã danh mục giữ nguyên sau khi tạo. Không xóa mục đang được sử dụng hoặc lĩnh vực còn kỹ năng con. `ONSITE` là mã mặc định được giữ lại; Admin vẫn sửa được tên hiển thị.
+- Khi triển khai thay đổi này, chạy `npm run migration:run -w @ltwnc/api` trước khi khởi động bản API/web mới. Migration `ManageCatalogs1796660000000` giữ nguyên ID kỹ năng và tin tuyển dụng, thêm quan hệ lĩnh vực và chuyển hình thức sang bảng danh mục.
+- Seed chỉ bổ sung mục chưa có, không ghi đè tên hoặc lĩnh vực kỹ năng Admin đã sửa. Sau thay đổi qua Admin, Next làm mới cache tag `catalogs`; thay đổi trực tiếp qua API dùng webhook revalidate đã cấu hình.
+
 ## Quy trình làm việc
 
 - `main` luôn chạy được. Làm trên nhánh riêng (`feat/web-<tính năng>`, `feat/api-<module>`, `fix/...`), mở pull request vào `main`.

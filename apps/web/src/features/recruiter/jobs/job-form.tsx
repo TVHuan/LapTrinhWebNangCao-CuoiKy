@@ -38,6 +38,8 @@ import type {
   LocationItem,
   RecruiterJob,
   SkillItem,
+  IndustryItem,
+  WorkModeItem,
 } from '@ltwnc/shared';
 
 export interface JobFormProps {
@@ -45,6 +47,8 @@ export interface JobFormProps {
   job?: RecruiterJob;
   skillsCatalog: SkillItem[];
   locations: LocationItem[];
+  industries?: IndustryItem[];
+  workModes?: WorkModeItem[];
 }
 
 /** Ô số để trống trả về null thay vì NaN (valueAsNumber cho NaN làm Zod chặn submit âm thầm). */
@@ -62,7 +66,14 @@ function toDatetimeLocalValue(iso: string | null | undefined): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps) {
+export function JobForm({
+  locale,
+  job,
+  skillsCatalog,
+  locations,
+  industries = [],
+  workModes = [],
+}: JobFormProps) {
   const router = useRouter();
   const msg = locale === 'en' ? enRecruiter : viRecruiter;
 
@@ -71,6 +82,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
   const [selectedSkills, setSelectedSkills] = useState<JobSkillInput[]>(job?.skills ?? []);
   const [expiresLocal, setExpiresLocal] = useState(toDatetimeLocalValue(job?.expiresAt));
   const [transitionBusy, setTransitionBusy] = useState(false);
+  const [skillIndustry, setSkillIndustry] = useState('');
 
   const {
     register,
@@ -332,9 +344,9 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
               render={({ field }) => (
                 <Select
                   label={msg.jobs.workMode}
-                  options={Object.values(WorkMode).map((mode) => ({
-                    value: mode,
-                    label: msg.jobs.workModes[mode],
+                  options={workModes.map((mode) => ({
+                    value: mode.code,
+                    label: mode.name,
                   }))}
                   value={field.value}
                   onValueChange={field.onChange}
@@ -424,34 +436,51 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
               {msg.jobs.skills} ({selectedSkills.length}/{JOB_SKILLS_MAX})
             </p>
             <div className="flex flex-wrap gap-2">
-              {skillsCatalog.map((skill) => {
-                const chosen = selectedSkills.find((s) => s.skillId === skill.id);
-                return (
-                  <div key={skill.id} className="inline-flex items-center gap-1">
-                    <button
-                      type="button"
-                      aria-pressed={Boolean(chosen)}
-                      onClick={() => toggleSkill(skill.id)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                        chosen
-                          ? 'border-[#087f6b] bg-[#e9f4ed] text-[#087f6b]'
-                          : 'border-[#e1e9e5] bg-white text-[#172c29]'
-                      }`}
-                    >
-                      {skill.name}
-                    </button>
-                    {chosen && (
+              <Select
+                label={locale === 'vi' ? 'Lĩnh vực kỹ năng' : 'Skill industry'}
+                placeholder={locale === 'vi' ? 'Tất cả lĩnh vực' : 'All industries'}
+                value={skillIndustry}
+                onValueChange={setSkillIndustry}
+                options={industries.map((industry) => ({
+                  value: industry.id,
+                  label: industry.name,
+                }))}
+              />
+              {skillsCatalog
+                .filter(
+                  (skill) =>
+                    !skillIndustry ||
+                    skill.industryId === skillIndustry ||
+                    selectedSkills.some((selected) => selected.skillId === skill.id),
+                )
+                .map((skill) => {
+                  const chosen = selectedSkills.find((s) => s.skillId === skill.id);
+                  return (
+                    <div key={skill.id} className="inline-flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => toggleSkillRequired(skill.id)}
-                        className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] dark:border-slate-700"
+                        aria-pressed={Boolean(chosen)}
+                        onClick={() => toggleSkill(skill.id)}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                          chosen
+                            ? 'border-[#087f6b] bg-[#e9f4ed] text-[#087f6b]'
+                            : 'border-[#e1e9e5] bg-white text-[#172c29]'
+                        }`}
                       >
-                        {chosen.isRequired ? msg.jobs.requiredSkill : msg.jobs.preferredSkill}
+                        {skill.name}
                       </button>
-                    )}
-                  </div>
-                );
-              })}
+                      {chosen && (
+                        <button
+                          type="button"
+                          onClick={() => toggleSkillRequired(skill.id)}
+                          className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] dark:border-slate-700"
+                        >
+                          {chosen.isRequired ? msg.jobs.requiredSkill : msg.jobs.preferredSkill}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
             </div>
           </div>
 

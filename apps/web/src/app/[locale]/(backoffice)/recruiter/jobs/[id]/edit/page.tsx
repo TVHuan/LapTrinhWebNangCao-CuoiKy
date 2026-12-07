@@ -21,10 +21,17 @@ export default async function EditRecruiterJobPage({
 
   const [job, meta] = await Promise.all([
     apiData<RecruiterJob>(`/recruiter/jobs/${id}`, { locale, token }),
-    getMetaCatalog(locale, ['skills', 'locations']),
+    getMetaCatalog(locale, ['skills', 'industries', 'locations', 'workModes']),
   ]);
 
   return (
-    <JobForm locale={locale} job={job} skillsCatalog={meta.skills} locations={meta.locations} />
+    <JobForm
+      locale={locale}
+      job={job}
+      skillsCatalog={meta.skills}
+      locations={meta.locations}
+      industries={meta.industries}
+      workModes={meta.workModes}
+    />
   );
 }
