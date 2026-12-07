@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { WorkMode } from '../enums/enums';
+import { workModeCodeSchema } from './catalog.schema';
 import { JOB_SKILLS_MAX } from './job.schema';
 import { paginationQuerySchema, searchQuerySchema } from './pagination.schema';
 
@@ -36,7 +36,8 @@ export const publicJobsQuerySchema = z.preprocess(
     q: searchQuerySchema,
     skills: idListQuery,
     locationId: z.uuid().optional(),
-    workMode: z.enum(Object.values(WorkMode)).optional(),
+    industryId: z.uuid().optional(),
+    workMode: workModeCodeSchema.optional(),
     isPaid: booleanQuery,
     sort: z.enum(JOB_SORTS).optional(),
   }),

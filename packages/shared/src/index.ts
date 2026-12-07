@@ -4,6 +4,7 @@ export * from './errors/error-codes';
 export * from './api/response';
 export * from './api/auth';
 export * from './api/meta';
+export * from './schemas/catalog.schema';
 export * from './api/company';
 export * from './api/job';
 export * from './api/public';

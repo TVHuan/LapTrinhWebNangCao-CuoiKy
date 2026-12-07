@@ -10,6 +10,7 @@ export interface RevalidatePayload {
 }
 
 export const RevalidateTag = {
+  CATALOGS: 'catalogs',
   /** Danh sách tin: trang chủ, kết quả tìm kiếm có cache. */
   JOBS_LIST: 'jobs:list',
   /** Danh sách công ty. */

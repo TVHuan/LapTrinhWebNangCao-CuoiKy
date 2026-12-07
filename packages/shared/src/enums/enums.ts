@@ -54,7 +54,8 @@ export const WorkMode = {
   REMOTE: 'REMOTE',
   HYBRID: 'HYBRID',
 } as const;
-export type WorkMode = ValueOf<typeof WorkMode>;
+/** Stable built-in codes remain available; administrators can add catalog codes. */
+export type WorkMode = string;
 
 export const ApplicationStatus = {
   SUBMITTED: 'SUBMITTED',
