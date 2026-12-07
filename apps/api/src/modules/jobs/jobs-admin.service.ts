@@ -35,9 +35,12 @@ export class JobsAdminService {
   async list(query: AdminJobsQuery): Promise<Paginated<AdminJob>> {
     const builder = this.jobs
       .createQueryBuilder('job')
-      .leftJoinAndSelect('job.translations', 'translation')
-      .leftJoinAndSelect('job.company', 'company')
-      .leftJoinAndSelect('company.translations', 'companyTranslation')
+      .leftJoin('job.translations', 'translation')
+      .addSelect(['translation.id', 'translation.locale', 'translation.title'])
+      .leftJoin('job.company', 'company')
+      .addSelect('company.id')
+      .leftJoin('company.translations', 'companyTranslation')
+      .addSelect(['companyTranslation.id', 'companyTranslation.locale', 'companyTranslation.name'])
       .orderBy('job.createdAt', 'DESC')
       .addOrderBy('job.id', 'ASC');
     if (query.status) builder.andWhere('job.status = :status', { status: query.status });

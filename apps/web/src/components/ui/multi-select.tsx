@@ -42,6 +42,12 @@ export function MultiSelect({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [internalValues, setInternalValues] = useState([...values]);
+  const valuesKey = JSON.stringify(values);
+  const [previousValuesKey, setPreviousValuesKey] = useState(valuesKey);
+  if (previousValuesKey !== valuesKey) {
+    setPreviousValuesKey(valuesKey);
+    setInternalValues([...values]);
+  }
   const selectedValues = onValuesChange ? values : internalValues;
   const selected = options.filter((option) => selectedValues.includes(option.value));
   const filteredOptions = options.filter((option) =>

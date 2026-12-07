@@ -58,4 +58,18 @@ describe('RevalidateService', () => {
     expect(service.notify(['jobs:list', 'jobs:list', 'sitemap'])).toBeUndefined();
     expect(send).toHaveBeenCalledWith(['jobs:list', 'sitemap']);
   });
+  it('chunks a large expiry batch instead of retrying an invalid >100-tag body', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
+    const tags = Array.from({ length: 245 }, (_, i) => `job:${String(i).padStart(36, '0')}`);
+    expect(await makeService().send(tags)).toBe(true);
+    const sent = fetchMock.mock.calls.map(
+      ([, options]) => JSON.parse((options as RequestInit).body as string) as { tags: string[] },
+    );
+    expect(sent).toHaveLength(3);
+    expect(sent.flatMap((batch) => batch.tags)).toEqual(tags);
+    for (const batch of sent) {
+      expect(batch.tags.length).toBeLessThanOrEqual(100);
+      expect(Buffer.byteLength(JSON.stringify(batch))).toBeLessThan(16384);
+    }
+  });
 });

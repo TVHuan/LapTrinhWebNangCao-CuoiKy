@@ -8,18 +8,19 @@ describe('isApiErrorResponse', () => {
     expect(
       isApiErrorResponse({
         statusCode: 400,
+        code: 'VALIDATION_FAILED',
         message: 'Bad Request',
       }),
     ).toBe(true);
   });
 
-  it('should accept array message', () => {
+  it('rejects legacy array messages outside the shared contract', () => {
     expect(
       isApiErrorResponse({
         statusCode: 400,
         message: ['Email invalid'],
       }),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('should reject null', () => {
@@ -58,15 +59,17 @@ describe('getErrorMessage', () => {
   }
 
   it('uses the backend error message', () => {
-    expect(getErrorMessage(responseError({ statusCode: 400, message: 'Email invalid' }))).toBe(
-      'Email invalid',
-    );
+    expect(
+      getErrorMessage(
+        responseError({ statusCode: 400, code: 'VALIDATION_FAILED', message: 'Email invalid' }),
+      ),
+    ).toBe('Email invalid');
   });
 
-  it('joins backend validation messages', () => {
+  it('rejects malformed validation envelopes', () => {
     expect(
       getErrorMessage(responseError({ statusCode: 400, message: ['Email', 'Password'] })),
-    ).toBe('Email, Password');
+    ).toBe('Request failed');
   });
 
   it('explains request timeouts', () => {

@@ -148,7 +148,7 @@ describe('api-client: token + requests', () => {
     await expect(apiVoid('/recruiter/jobs/j1', { method: 'DELETE' })).resolves.toBeUndefined();
   });
 
-  it('maps backend errors: known code kept, unknown code → INTERNAL_ERROR, non-JSON → statusText', async () => {
+  it('maps backend errors: known code kept, unknown code is preserved, non-JSON → statusText', async () => {
     let next: Response = errorResponse(409, 'APPLICATION_STATUS_CONFLICT', 'Conflict');
     installBackend(Role.RECRUITER, () => next);
 
@@ -160,7 +160,10 @@ describe('api-client: token + requests', () => {
     });
 
     next = errorResponse(418, 'SOMETHING_MADE_UP', 'Teapot');
-    await expect(apiData('/x')).rejects.toMatchObject({ statusCode: 418, code: 'INTERNAL_ERROR' });
+    await expect(apiData('/x')).rejects.toMatchObject({
+      statusCode: 418,
+      code: 'SOMETHING_MADE_UP',
+    });
 
     next = new Response('<html>oops</html>', { status: 502, statusText: 'Bad Gateway' });
     await expect(apiData('/x')).rejects.toMatchObject({
@@ -213,25 +216,28 @@ describe('api-client: role checks', () => {
     expect(requireUser).toHaveBeenCalledWith([Role.ADMIN], 'en');
   });
 
-  it('getMetaCatalog loads public catalogs without auth and degrades failed ones to []', async () => {
+  it('getMetaCatalog loads cached public catalogs without auth and surfaces failures', async () => {
     const { calls } = installBackend(null, (call) => {
       if (call.path.startsWith('/meta/skills')) return okData([{ id: 's1', name: 'React' }]);
       if (call.path.startsWith('/meta/industries')) return errorResponse(500, 'INTERNAL_ERROR');
       return okData([{ id: 'l1', name: 'Hanoi' }]);
     });
 
-    const catalog = await getMetaCatalog('en');
-
-    expect(catalog).toEqual({
-      skills: [{ id: 's1', name: 'React' }],
-      industries: [],
-      locations: [{ id: 'l1', name: 'Hanoi' }],
-    });
+    await expect(getMetaCatalog('en')).rejects.toMatchObject({ statusCode: 500 });
     expect(calls.map((c) => c.path).sort()).toEqual([
-      '/meta/industries?lang=en',
-      '/meta/locations?lang=en',
-      '/meta/skills?lang=en',
+      '/meta/industries',
+      '/meta/locations',
+      '/meta/skills',
     ]);
     expect(calls.every((c) => c.headers.get('Authorization') === null)).toBe(true);
+  });
+  it('a mutation session check does not preflight /auth/me when claims are available', async () => {
+    mockAuth.mockResolvedValue({ ...sessionWithToken(), user: { id: 'u1', role: Role.RECRUITER } });
+    const { fetchMock } = installBackend(Role.RECRUITER, () => okData(null));
+    expect(await assertBackofficeRole('en', [Role.RECRUITER])).toMatchObject({
+      token: 'access-1',
+      user: { role: Role.RECRUITER },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

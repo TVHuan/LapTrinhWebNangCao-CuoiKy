@@ -160,7 +160,7 @@ export class AuthController {
   @ApiDataResponse(AuthUserDto)
   @ApiErrorResponses(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN)
   me(@CurrentUser() user: RequestUser): Promise<AuthUser> {
-    return this.authService.me(user.id);
+    return user.authUser ? Promise.resolve(user.authUser) : this.authService.me(user.id);
   }
 
   @Patch('me')

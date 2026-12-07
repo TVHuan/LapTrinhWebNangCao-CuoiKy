@@ -8,6 +8,7 @@ import { Company } from './company.entity';
  * Index trigram trên `search_text` viết tay trong migration (TypeORM không khai được),
  * `synchronize: false` để migration:generate không xóa nó.
  */
+@Index('idx_company_translations_slug', { synchronize: false })
 @Entity('company_translations')
 @Index('uq_company_translations_company_locale', ['companyId', 'locale'], { unique: true })
 @Index('uq_company_translations_locale_slug', ['locale', 'slug'], { unique: true })

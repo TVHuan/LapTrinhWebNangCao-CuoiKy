@@ -1,5 +1,5 @@
 import { dictionary } from '@/i18n/config';
-import dynamic from 'next/dynamic';
+import ProfileEditor from '@/features/candidate/profile-editor';
 import type { CandidateProfile } from '@ltwnc/shared';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiData } from '@/lib/api/server';
@@ -7,9 +7,6 @@ import { getMeta } from '@/lib/api/meta';
 import { safeReturnTo, type Locale } from '@/lib/routes';
 import { first, type SearchQuery } from '@/features/public/query';
 import { steps, type Step } from '@/features/candidate/profile-draft';
-const ProfileEditor = dynamic(() => import('@/features/candidate/profile-editor'), {
-  loading: () => <p role="status">Đang tải / Loading…</p>,
-});
 export default async function Profile({
   params,
   searchParams,
@@ -22,7 +19,7 @@ export default async function Profile({
     { token, user } = await requireUser(['CANDIDATE'], locale);
   const [profile, meta] = await Promise.all([
     apiData<CandidateProfile>('/me/profile', { token, locale }),
-    getMeta(locale),
+    getMeta(locale, ['skills', 'locations']),
   ]);
   const step = first(q.step) as Step | undefined;
   return (

@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('@/lib/auth/require-user', () => ({ requireUser: vi.fn() }));
+vi.mock('@/lib/auth/require-user', () => ({ requireSessionUser: vi.fn() }));
 vi.mock('@/lib/api/server', () => ({ apiData: vi.fn(), apiVoid: vi.fn() }));
 vi.mock('@/auth', () => ({ updateSession: vi.fn(), signOut: vi.fn() }));
-import { requireUser } from '@/lib/auth/require-user';
+import { requireSessionUser } from '@/lib/auth/require-user';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { updateSession, signOut } from '@/auth';
 import { updateAccount } from '@/features/account/actions';
 import { authResponse } from '../platform/fixtures';
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(requireUser).mockResolvedValue({ user: authResponse.user, token: 'private' });
+  vi.mocked(requireSessionUser).mockResolvedValue({ user: authResponse.user, token: 'private' });
   vi.mocked(apiData).mockResolvedValue({});
 });
 describe('account security and preferences', () => {

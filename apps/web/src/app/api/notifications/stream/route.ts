@@ -13,6 +13,10 @@ export async function GET(request: Request) {
     });
   }
 
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  request.signal.addEventListener('abort', abort, { once: true });
+  const timeout = setTimeout(abort, 15000);
   try {
     const upstream = await fetch(`${API_BASE_URL}/me/notifications/stream`, {
       method: 'GET',
@@ -21,8 +25,9 @@ export async function GET(request: Request) {
         Accept: 'text/event-stream',
       },
       cache: 'no-store',
-      signal: request.signal,
+      signal: controller.signal,
     });
+    clearTimeout(timeout);
 
     if (!upstream.ok || !upstream.body) {
       return new Response(null, { status: upstream.status || 502 });
@@ -38,5 +43,8 @@ export async function GET(request: Request) {
     });
   } catch {
     return new Response(null, { status: 502 });
+  } finally {
+    clearTimeout(timeout);
+    // The abort listener remains until disconnection to cancel the upstream body.
   }
 }

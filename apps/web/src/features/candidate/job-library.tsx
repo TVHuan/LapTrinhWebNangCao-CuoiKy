@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { SavedJobItem, RecommendedJob } from '@ltwnc/shared';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiPage, apiData } from '@/lib/api/server';
-import type { CandidateProfile } from '@ltwnc/shared';
 import { ActionForm } from './action-form';
 import { JobCard, EmptyState, Pagination } from '@/features/public/components';
 import { first, type SearchQuery } from '@/features/public/query';
@@ -21,32 +20,12 @@ export async function JobLibrary({
     t = dictionary(locale),
     saved = kind === 'saved-jobs';
   const page = Math.max(1, Number(first(query.page)) || 1);
-  if (!saved) {
-    const p = await apiData<CandidateProfile>('/me/profile', { token, locale });
-    if (!p.skills.length)
-      return (
-        <>
-          <h1>{t.recommended}</h1>
-          <div className="panel mt-6">
-            <p>
-              {locale === 'vi'
-                ? 'Thêm kỹ năng vào hồ sơ để nhận gợi ý phù hợp.'
-                : 'Add skills to your profile for personalized recommendations.'}
-            </p>
-            <Link
-              className="btn btn-primary mt-5"
-              href={`/${locale}/candidate/profile?step=skills`}
-            >
-              {t.profile} →
-            </Link>
-          </div>
-        </>
-      );
-  }
-  const jobs = await apiPage<SavedJobItem | RecommendedJob>(`/me/${kind}?page=${page}&limit=12`, {
-    token,
-    locale,
-  });
+  const savedPage = saved
+    ? await apiPage<SavedJobItem>(`/me/saved-jobs?page=${page}&limit=12`, { token, locale })
+    : null;
+  const jobs: (SavedJobItem | RecommendedJob)[] = savedPage
+    ? savedPage.data
+    : await apiData<RecommendedJob[]>('/me/recommended-jobs', { token, locale });
   return (
     <>
       <h1>{saved ? t.saved : t.recommended}</h1>
@@ -63,8 +42,8 @@ export async function JobLibrary({
         className="grid-jobs"
         style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(280px,100%),1fr))' }}
       >
-        {jobs.data.length ? (
-          jobs.data.map((j) => (
+        {jobs.length ? (
+          jobs.map((j) => (
             <JobCard key={j.id} job={j} locale={locale}>
               {'isAcceptingApplications' in j ? (
                 <div>
@@ -86,15 +65,24 @@ export async function JobLibrary({
             </JobCard>
           ))
         ) : (
-          <EmptyState locale={locale} />
+          <div>
+            <EmptyState locale={locale} />
+            {!saved && (
+              <Link className="text-link" href={`/${locale}/candidate/profile?step=skills`}>
+                {t.profile} →
+              </Link>
+            )}
+          </div>
         )}
       </div>
-      <Pagination
-        meta={jobs.meta}
-        base={`/${locale}/candidate/${kind}`}
-        query={query}
-        locale={locale}
-      />
+      {savedPage && (
+        <Pagination
+          meta={savedPage.meta}
+          base={`/${locale}/candidate/${kind}`}
+          query={query}
+          locale={locale}
+        />
+      )}
     </>
   );
 }

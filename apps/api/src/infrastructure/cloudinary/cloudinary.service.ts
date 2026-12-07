@@ -112,11 +112,14 @@ export class CloudinaryService {
 
   private upload(buffer: Buffer, options: UploadApiOptions): Promise<UploadApiResponse> {
     return new Promise((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
-        if (result && !error) return resolve(result);
-        this.logger.error(`Upload Cloudinary lỗi (${options.folder ?? ''}): ${describe(error)}`);
-        reject(new AppException(ErrorCode.SERVICE_UNAVAILABLE));
-      });
+      const stream = cloudinary.uploader.upload_stream(
+        { ...options, timeout: 30_000 },
+        (error, result) => {
+          if (result && !error) return resolve(result);
+          this.logger.error(`Upload Cloudinary lỗi (${options.folder ?? ''}): ${describe(error)}`);
+          reject(new AppException(ErrorCode.SERVICE_UNAVAILABLE));
+        },
+      );
       stream.end(buffer);
     });
   }

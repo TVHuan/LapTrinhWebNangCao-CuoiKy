@@ -1,0 +1,122 @@
+[
+  {
+    "url": "http://localhost:4000/api/v1/meta/skills",
+    "sample": 1,
+    "status": 200,
+    "ttfbMs": 56,
+    "totalMs": 57,
+    "bytes": 5098
+  },
+  {
+    "url": "http://localhost:4000/api/v1/meta/skills",
+    "sample": 2,
+    "status": 200,
+    "ttfbMs": 9,
+    "totalMs": 9,
+    "bytes": 5098
+  },
+  {
+    "url": "http://localhost:4000/api/v1/meta/skills",
+    "sample": 3,
+    "status": 200,
+    "ttfbMs": 8,
+    "totalMs": 8,
+    "bytes": 5098
+  },
+  {
+    "url": "http://localhost:4000/api/v1/jobs?limit=6&lang=vi",
+    "sample": 1,
+    "status": 200,
+    "ttfbMs": 28,
+    "totalMs": 28,
+    "bytes": 4282
+  },
+  {
+    "url": "http://localhost:4000/api/v1/jobs?limit=6&lang=vi",
+    "sample": 2,
+    "status": 200,
+    "ttfbMs": 15,
+    "totalMs": 15,
+    "bytes": 4282
+  },
+  {
+    "url": "http://localhost:4000/api/v1/jobs?limit=6&lang=vi",
+    "sample": 3,
+    "status": 200,
+    "ttfbMs": 13,
+    "totalMs": 13,
+    "bytes": 4282
+  },
+  {
+    "url": "http://localhost:3000/vi",
+    "sample": 1,
+    "status": 200,
+    "ttfbMs": 229,
+    "totalMs": 242,
+    "bytes": 77887
+  },
+  {
+    "url": "http://localhost:3000/vi",
+    "sample": 2,
+    "status": 200,
+    "ttfbMs": 191,
+    "totalMs": 198,
+    "bytes": 77887
+  },
+  {
+    "url": "http://localhost:3000/vi",
+    "sample": 3,
+    "status": 200,
+    "ttfbMs": 186,
+    "totalMs": 189,
+    "bytes": 77887
+  },
+  {
+    "url": "http://localhost:3000/vi/jobs",
+    "sample": 1,
+    "status": 200,
+    "ttfbMs": 1146,
+    "totalMs": 1153,
+    "bytes": 86647
+  },
+  {
+    "url": "http://localhost:3000/vi/jobs",
+    "sample": 2,
+    "status": 200,
+    "ttfbMs": 191,
+    "totalMs": 358,
+    "bytes": 86647
+  },
+  {
+    "url": "http://localhost:3000/vi/jobs",
+    "sample": 3,
+    "status": 200,
+    "ttfbMs": 272,
+    "totalMs": 277,
+    "bytes": 86647
+  },
+  {
+    "url": "http://localhost:3000/vi/companies",
+    "sample": 1,
+    "status": 200,
+    "ttfbMs": 752,
+    "totalMs": 890,
+    "bytes": 49131
+  },
+  {
+    "url": "http://localhost:3000/vi/companies",
+    "sample": 2,
+    "status": 200,
+    "ttfbMs": 193,
+    "totalMs": 197,
+    "bytes": 49130
+  },
+  {
+    "url": "http://localhost:3000/vi/companies",
+    "sample": 3,
+    "status": 200,
+    "ttfbMs": 156,
+    "totalMs": 158,
+    "bytes": 49173
+  }
+]

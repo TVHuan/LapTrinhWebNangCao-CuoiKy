@@ -4,12 +4,11 @@ import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
-import { ApplicationStatus, JobStatus } from '@ltwnc/shared';
+import { ApplicationStatus, JobStatus } from '@ltwnc/shared/client';
 
 import { StatCard } from '@/components/backoffice/stat-card';
 import { DataTable } from '@/components/ui/data-table';
 import { Select } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import enAdmin from '@/messages/en/admin.json';
 import enRecruiter from '@/messages/en/recruiter.json';
@@ -81,25 +80,20 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" aria-busy={isNavigating || undefined}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{msg.dashboard.title}</h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">{msg.dashboard.subtitle}</p>
         </div>
         <div className="w-48">
-          {isNavigating && (
-            <Spinner
-              className="mb-1 text-[#087f6b]"
-              label={locale === 'vi' ? 'Đang tải' : 'Loading'}
-            />
-          )}
           <Select
             label={msg.dashboard.daysRange}
             value={String(stats.days)}
-            onValueChange={(value) =>
-              startTransition(() => router.push(`${pathname}?days=${value}`))
-            }
+            onValueChange={(value) => {
+              if (Number(value) === stats.days) return;
+              startTransition(() => router.push(`${pathname}?days=${value}`, { scroll: false }));
+            }}
             options={[
               { value: '7', label: msg.dashboard.daysOption.replace('{days}', '7') },
               { value: '30', label: msg.dashboard.daysOption.replace('{days}', '30') },

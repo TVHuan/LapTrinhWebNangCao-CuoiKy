@@ -17,6 +17,8 @@ export interface DataTableProps<T> {
   rows: ReadonlyArray<T>;
   getRowKey: (row: T) => string;
   loading?: boolean;
+  /** An existing result is being refreshed; retain it instead of showing skeletons. */
+  refreshing?: boolean;
   emptyTitle: string;
   emptyDescription?: string;
   pagination?: PaginationProps;
@@ -28,6 +30,7 @@ export function DataTable<T>({
   rows,
   getRowKey,
   loading = false,
+  refreshing = false,
   emptyTitle,
   emptyDescription,
   pagination,
@@ -49,11 +52,15 @@ export function DataTable<T>({
   }
 
   if (rows.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />;
+    return (
+      <div aria-busy={refreshing || undefined}>
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" aria-busy={refreshing || undefined}>
       <div className="overflow-x-auto rounded-xl border border-[#e1e9e5] bg-white">
         <table className="w-full border-collapse text-left text-sm text-[#172c29]">
           {caption && <caption className="sr-only">{caption}</caption>}

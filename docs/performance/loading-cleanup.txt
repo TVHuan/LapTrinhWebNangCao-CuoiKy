@@ -1,0 +1,63 @@
+RÀ SOÁT LOADING THỪA — 07/12/2026
+
+Trọng tâm bổ sung từ người dùng: chuyển các bước trong profile ứng viên chậm,
+backend đã phản hồi nhanh. Đã kiểm tra cả các bảng và tab trong backoffice.
+
+PROFILE ỨNG VIÊN
+- Bỏ dynamic-import loading của editor là nội dung chính, luôn cần trên trang.
+- Bỏ client-ready gate hiển thị Đang tải trước khi dựng editor. HTML server đã
+  chứa form; draft được khôi phục sau hydration một lần cho từng tài khoản.
+- Giữ state các bước và draft trong editor; đổi bước là thao tác client, không
+  điều hướng route, không lưu lên BE và không bật pending của thao tác lưu.
+- Memoize model, danh sách kỹ năng đã lọc và payload draft; đổi bước không làm
+  lại các phép tính/lên lịch persistence chỉ vì object mới nhưng dữ liệu như cũ.
+- Thu hẹp saveProfile: không revalidate toàn layout candidate. Editor cập nhật
+  từ profile do PUT trả về; chỉ invalidation trang tổng quan và gợi ý liên quan.
+- MonthPicker dùng chung nhãn tháng theo locale, tạo một formatter cho mỗi
+  locale thay vì 12 formatter trên mỗi ô mỗi render; memoize lựa chọn năm.
+- Select chỉ tạo menu/options khi mở, tránh dựng hàng nghìn phần tử lựa chọn
+  năm trong những combobox đang đóng ở nhiều mục học vấn/dự án.
+
+LOADING VÀ ĐIỀU HƯỚNG TOÀN WEB
+- Bỏ NavigationFeedback tự bắt click link ở document và timer 12 giây. Trạng
+  thái này không gắn với lifecycle router nên có thể hiện thừa khi link được
+  xử lý tại client, điều hướng bị hủy hoặc redirect khác đích ban đầu.
+  Timer này là trạng thái hiển thị, không phải bằng chứng nó chặn request 12s.
+- Bỏ loading.tsx trùng ở root/locale và skeleton ở nhóm auth; bỏ Suspense bọc
+  toàn ứng dụng với fallback Đang tải. Giữ loading đầu vào của các khu vực
+  có dữ liệu server và account; không bỏ mọi phản hồi chờ dữ liệu.
+- Các bảng jobs/applications/admin giữ rows và pagination khi đổi query/tab.
+  DataTable phân biệt tải lần đầu với refreshing; refreshing chỉ aria-busy,
+  không thay dữ liệu hiện có bằng skeleton.
+- Bỏ spinner đồng thời ở các nút filter/reset, hai tab thông báo và heading;
+  giữ phản hồi ngữ nghĩa aria-busy. Điều hướng query không cuộn lại màn hình.
+- Không điều hướng lại khi bấm tab/status/range/page hoặc submit bộ lọc không
+  thay đổi; giảm lượt RSC/API thừa trong những trường hợp đó.
+- Bell giữ biểu tượng và danh sách đã tải trong lúc refresh, kể cả danh sách
+  rỗng. Chỉ skeleton khi chưa có dữ liệu lần nào. Lỗi refresh nền giữ dữ liệu
+  cũ và báo lỗi; spinner thao tác chỉ ở item đang thực sự xử lý.
+- Nút đóng tin chỉ hiện spinner ở dòng đang đóng thay vì mọi dòng Published.
+- Cursor của nút disabled thông thường không còn giả trạng thái đang chờ.
+
+ĐÃ GIỮ
+Loading/disable khi lưu form, gửi đơn, upload, xóa/xác nhận/chuyển trạng thái,
+tải dữ liệu lần đầu, mở CV hoặc chart lần đầu khi cần tải bundle. Trong lúc
+lưu profile, vẫn khóa field/đổi bước để tránh ghi nhầm hoặc mất draft.
+
+KIỂM CHỨNG
+- FE: 41 test files, 295 test đạt, 1 test runner bỏ qua.
+- Lint, typecheck, production build Next: đạt.
+- Regression test: server HTML có form profile, không có editor loading gate;
+  chuyển bốn bước đồng bộ, không gọi saveProfile, không aria-busy và giữ nháp.
+- Regression test: bảng giữ rows/pagination khi refreshing; bell giữ nội dung
+  khi request tiếp theo chưa xong; bấm tab hiện tại không router.push; saveProfile
+  không invalidation layout.
+- Các kiểm thử cũ về phục hồi draft, cách ly tài khoản, khóa khi lưu, lỗi field,
+  lựa chọn ngày/tháng, bộ lọc và thông báo vẫn đạt.
+
+GIỚI HẠN
+Chưa đo INP/CPU trên trình duyệt và dữ liệu thực tế của người dùng. Không khẳng
+định mọi độ trễ đều do spinner. Tab có lọc dữ liệu server vẫn cần request thật;
+đã giữ nội dung đang xem thay cho che nó bằng loading. Test tương tác dùng
+jsdom, không phải số đo tốc độ trình duyệt. Production local đang chạy bằng
+next start cần restart để nhận build mới; next dev tự nạp thay đổi.

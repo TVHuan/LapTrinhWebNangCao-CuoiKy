@@ -107,6 +107,7 @@ describe('Webhook revalidate và cron đóng tin hết hạn (e2e)', () => {
     `job:${job.id}`,
     `company:${companyId(recruiter)}`,
     'jobs:list',
+    'companies:list',
     'sitemap',
   ];
 

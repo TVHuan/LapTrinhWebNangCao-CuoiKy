@@ -13,6 +13,12 @@ import { ApplicationStatusHistory } from './application-status-history.entity';
  * Khóa ngoại tới tin và CV là NO ACTION: không xóa được tin hay CV đang có đơn trỏ tới (kiểm ở cuối
  * câu lệnh, nên xóa user kéo theo cả đơn trong cùng một lệnh vẫn được).
  */
+@Index('idx_applications_candidate_order', { synchronize: false })
+@Index('idx_applications_candidate_status_order', { synchronize: false })
+@Index('idx_applications_job_order', { synchronize: false })
+@Index('idx_applications_job_status_order', { synchronize: false })
+@Index('idx_applications_submitted_at', { synchronize: false })
+@Index('idx_applications_cv_file_id', { synchronize: false })
 @Entity('applications')
 @Index('uq_applications_job_candidate', ['jobId', 'candidateId'], { unique: true })
 @Index('idx_applications_job_status', ['jobId', 'status'])

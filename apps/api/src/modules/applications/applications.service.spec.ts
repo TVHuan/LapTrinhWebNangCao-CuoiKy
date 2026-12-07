@@ -62,8 +62,9 @@ describe('ApplicationsService.apply', () => {
   };
   const historyRepo = { insert: jest.fn<Promise<unknown>, [object]>() };
   const manager = {
+    query: jest.fn().mockResolvedValue([]),
     getRepository: (entity: unknown) =>
-      entity === ApplicationStatusHistory ? historyRepo : applicationRepo,
+      entity === Job ? jobs : entity === ApplicationStatusHistory ? historyRepo : applicationRepo,
   };
   const dataSource = {
     transaction: jest.fn((run: (m: typeof manager) => Promise<unknown>) => run(manager)),
@@ -168,8 +169,8 @@ describe('ApplicationsService.apply', () => {
     expect((await errorOf(service.apply(CANDIDATE, JOB, input, 'vi'))).code).toBe(
       ErrorCode.CV_INVALID,
     );
-    expect(cvs.findUsable).toHaveBeenCalledWith(CANDIDATE, CV);
-    expect(dataSource.transaction).not.toHaveBeenCalled();
+    expect(cvs.findUsable).toHaveBeenCalledWith(CANDIDATE, CV, manager);
+    expect(applicationRepo.save).not.toHaveBeenCalled();
   });
 
   it('nhánh 5: đã nộp (DB báo trùng unique) → 409 APPLICATION_DUPLICATE', async () => {

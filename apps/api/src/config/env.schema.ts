@@ -20,6 +20,9 @@ export const envSchema = z
     DATABASE_URL: z
       .string()
       .regex(/^postgres(ql)?:\/\//, 'phải là chuỗi kết nối PostgreSQL (postgresql://...)'),
+    DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+    DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(5000),
+    DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(15000),
     JWT_ACCESS_SECRET: z.string().min(32, 'tối thiểu 32 ký tự; `make env` tự sinh khi để trống'),
     JWT_ACCESS_EXPIRES_IN: duration('15m'),
     REFRESH_TOKEN_EXPIRES_IN: duration('7d'),

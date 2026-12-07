@@ -8,8 +8,6 @@ vi.mock('@/lib/auth/require-user', () => ({ requireUser: vi.fn() }));
 
 import { auth } from '@/auth';
 import {
-  fetchNotificationsAction,
-  fetchUnreadCountAction,
   markAllNotificationsReadAction,
   markNotificationReadAction,
 } from '@/features/notifications/actions';
@@ -25,6 +23,21 @@ import {
 
 import type { NotificationPayload } from '@ltwnc/shared';
 
+import { GET as listRoute } from '@/app/api/notifications/route';
+import { GET as countRoute } from '@/app/api/notifications/unread-count/route';
+async function fetchNotificationsAction(locale: string, params: Record<string, unknown> = {}) {
+  const qs = new URLSearchParams({ lang: locale });
+  for (const [key, value] of Object.entries(params)) qs.set(key, String(value));
+  const response = await listRoute(new Request(`http://localhost/api/notifications?${qs}`));
+  return { ok: response.ok, data: await response.json() };
+}
+async function fetchUnreadCountAction(locale: string) {
+  expect(['en', 'vi']).toContain(locale);
+  const response = await countRoute();
+  return response.ok
+    ? { ok: true, data: await response.json() }
+    : { ok: false, error: { statusCode: response.status } };
+}
 const mockAuth = vi.mocked(auth) as unknown as ReturnType<typeof vi.fn>;
 
 beforeEach(() => {

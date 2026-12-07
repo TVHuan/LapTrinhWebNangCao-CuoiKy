@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { Role, createJobSchema, reopenJobSchema, updateJobSchema } from '@ltwnc/shared';
+import { createJobSchema, reopenJobSchema, updateJobSchema } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import {
   apiData,

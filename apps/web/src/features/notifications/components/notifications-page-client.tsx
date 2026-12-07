@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect, useRef } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import viNotifications from '@/messages/vi/notifications.json';
 import viUi from '@/messages/vi/ui.json';
 
 import { markAllNotificationsReadAction, markNotificationReadAction } from '../actions';
+import { fetchNotifications } from '../client';
 import { getNotificationHref } from '../notification-link';
 import { useNotificationStream } from '../use-notification-stream';
 
@@ -21,6 +22,7 @@ import type { Locale, NotificationItem, Paginated, UserRole } from '@ltwnc/share
 
 export interface NotificationsPageClientProps {
   locale: Locale;
+  userId?: string;
   role: UserRole;
   initialData: Paginated<NotificationItem>;
   unreadOnly: boolean;
@@ -28,6 +30,7 @@ export interface NotificationsPageClientProps {
 
 export function NotificationsPageClient({
   locale,
+  userId,
   role,
   initialData,
   unreadOnly,
@@ -39,18 +42,46 @@ export function NotificationsPageClient({
   const ui = locale === 'en' ? enUi : viUi;
 
   const [items, setItems] = useState(initialData.data);
+  const [serverData, setServerData] = useState(initialData);
+  const [data, setData] = useState(initialData);
+  const requestSequence = useRef(0);
+  if (serverData !== initialData) {
+    setServerData(initialData);
+    setData(initialData);
+    setItems(initialData.data);
+  }
+  useEffect(() => {
+    requestSequence.current += 1;
+    return () => {
+      requestSequence.current += 1;
+    };
+  }, [initialData]);
+  async function reloadList() {
+    const sequence = ++requestSequence.current;
+    const res = await fetchNotifications(locale, {
+      page: data.meta.page,
+      limit: data.meta.limit,
+      unread: unreadOnly,
+    });
+    if (sequence === requestSequence.current && res.ok && res.data) {
+      setData(res.data);
+      setItems(res.data.data);
+    }
+  }
   const [busyAll, setBusyAll] = useState(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [isNavigating, startTransition] = useTransition();
 
-  const { unreadCount, setUnreadCount, connectionState } = useNotificationStream({
+  const { unreadCount, refreshUnreadCount, connectionState } = useNotificationStream({
     locale,
+    userId,
     onNewNotification: () => {
-      router.refresh();
+      void reloadList();
     },
   });
 
   function setFilter(nextUnread: boolean) {
+    if (nextUnread === unreadOnly) return;
     const params = new URLSearchParams(searchParams.toString());
     params.delete('page');
     if (nextUnread) {
@@ -59,13 +90,14 @@ export function NotificationsPageClient({
       params.delete('unread');
     }
     const qs = params.toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
   function setPage(nextPage: number) {
+    if (nextPage === data.meta.page) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
   async function handleOpenNotification(item: NotificationItem) {
@@ -74,7 +106,7 @@ export function NotificationsPageClient({
       if (!item.readAt) {
         const res = await markNotificationReadAction(locale, item.id);
         if (res.ok) {
-          setUnreadCount((prev) => Math.max(0, prev - 1));
+          void refreshUnreadCount();
           setItems((prev) =>
             prev.map((entry) =>
               entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
@@ -94,20 +126,17 @@ export function NotificationsPageClient({
     setBusyAll(false);
     if (res.ok) {
       const now = new Date().toISOString();
-      setUnreadCount(0);
+      void refreshUnreadCount();
       setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
-      router.refresh();
+      void reloadList();
     }
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6" aria-busy={isNavigating || undefined}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">{labels.title}</h1>
-          {isNavigating && (
-            <Spinner className="text-[#087f6b]" label={locale === 'vi' ? 'Đang tải' : 'Loading'} />
-          )}
           <Badge tone={connectionState === 'live' ? 'success' : 'neutral'}>
             {connectionState === 'polling'
               ? labels.polling
@@ -126,7 +155,6 @@ export function NotificationsPageClient({
           <Button
             variant={unreadOnly ? 'outline' : 'primary'}
             size="sm"
-            loading={isNavigating}
             onClick={() => setFilter(false)}
           >
             {labels.filterAll}
@@ -134,7 +162,6 @@ export function NotificationsPageClient({
           <Button
             variant={unreadOnly ? 'primary' : 'outline'}
             size="sm"
-            loading={isNavigating}
             onClick={() => setFilter(true)}
           >
             {labels.filterUnread}
@@ -188,9 +215,9 @@ export function NotificationsPageClient({
       )}
 
       <Pagination
-        page={initialData.meta.page}
-        limit={initialData.meta.limit}
-        totalPages={initialData.meta.totalPages}
+        page={data.meta.page}
+        limit={data.meta.limit}
+        totalPages={data.meta.totalPages}
         onPageChange={setPage}
         labels={{
           previous: ui.previous,

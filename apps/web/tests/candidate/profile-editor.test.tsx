@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup, act } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 vi.mock('@/features/candidate/actions', () => ({ saveProfile: vi.fn() }));
 import ProfileEditor from '@/features/candidate/profile-editor';
 import { saveProfile, type ProfileState } from '@/features/candidate/actions';
@@ -74,7 +75,9 @@ describe('profile wizard interactions', () => {
     const user = userEvent.setup();
     const view = renderEditor();
     await user.type(screen.getByLabelText('Professional headline *'), 'Frontend intern');
-    expect(localStorage.getItem(draftKey('candidate-a'))).toContain('Frontend intern');
+    await waitFor(() =>
+      expect(localStorage.getItem(draftKey('candidate-a'))).toContain('Frontend intern'),
+    );
     await user.click(screen.getByRole('button', { name: '2. Education' }));
     await user.click(screen.getByRole('button', { name: '1. Basic information' }));
     expect(screen.getByLabelText('Professional headline *')).toHaveValue('Frontend intern');
@@ -104,7 +107,9 @@ describe('profile wizard interactions', () => {
     await user.click(screen.getByLabelText('TypeScript', { exact: true }));
     await user.click(screen.getByLabelText('TypeScript level'));
     await user.click(screen.getByRole('option', { name: '4/5' }));
-    expect(localStorage.getItem(draftKey('candidate-a'))).toContain('"level":4');
+    await waitFor(() =>
+      expect(localStorage.getItem(draftKey('candidate-a'))).toContain('"level":4'),
+    );
   });
   it('retains a draft and renders async field feedback when saving fails', async () => {
     vi.mocked(saveProfile).mockResolvedValue({
@@ -120,7 +125,9 @@ describe('profile wizard interactions', () => {
       'aria-invalid',
       'true',
     );
-    expect(localStorage.getItem(draftKey('candidate-a'))).toContain('"headline":"X"');
+    await waitFor(() =>
+      expect(localStorage.getItem(draftKey('candidate-a'))).toContain('"headline":"X"'),
+    );
     await waitFor(() => expect(screen.getByLabelText('Professional headline *')).toHaveFocus());
   });
   it('focuses a select error only after the pending form becomes editable', async () => {
@@ -194,4 +201,38 @@ describe('profile wizard interactions', () => {
     expect(screen.getByLabelText('Professional headline *')).toHaveValue('Frontend intern');
     expect(JSON.parse(localStorage.getItem(draftKey('candidate-a'))!).steps.basic).toBeUndefined();
   });
+});
+
+it('renders the profile form in the server HTML without an editor loading gate', () => {
+  const html = renderToString(
+    <ProfileEditor
+      locale="en"
+      userId="server-candidate"
+      profile={profile}
+      skills={[]}
+      locations={[]}
+    />,
+  );
+  expect(html).toContain('Professional headline');
+  expect(html).not.toContain('Đang tải / Loading');
+  expect(html).toContain('Basic information');
+});
+it('switches all four local steps immediately, preserving drafts without saving or loading', () => {
+  const view = renderEditor();
+  fireEvent.change(screen.getByLabelText('Professional headline *'), {
+    target: { value: 'Unsaved local headline' },
+  });
+  for (const label of [
+    '2. Education',
+    '3. Skills',
+    '4. Projects (optional)',
+    '1. Basic information',
+  ]) {
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-current', 'step');
+    expect(view.container.querySelector('[aria-busy=true]')).toBeNull();
+    expect(screen.queryByText('Đang tải / Loading…')).toBeNull();
+  }
+  expect(saveProfile).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('Professional headline *')).toHaveValue('Unsaved local headline');
 });

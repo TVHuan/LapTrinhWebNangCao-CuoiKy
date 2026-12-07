@@ -1,4 +1,4 @@
-import { NotificationType, Role } from '@ltwnc/shared';
+import { NotificationType, Role } from '@ltwnc/shared/client';
 
 import type { Locale, NotificationPayload, UserRole } from '@ltwnc/shared';
 

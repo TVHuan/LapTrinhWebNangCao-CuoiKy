@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 
-import { ApplicationStatus } from '@ltwnc/shared';
+import { ApplicationStatus } from '@ltwnc/shared/client';
 
 import { DataTable } from '@/components/ui/data-table';
 import { Select } from '@/components/ui/select';
@@ -38,6 +38,7 @@ export function JobApplicationsClient({
   const [isNavigating, startTransition] = useTransition();
 
   function setStatusFilter(status: string) {
+    if (status === (activeStatus ?? '')) return;
     const params = new URLSearchParams(searchParams.toString());
     params.delete('page');
     if (status) {
@@ -46,13 +47,14 @@ export function JobApplicationsClient({
       params.delete('status');
     }
     const qs = params.toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
   function changePage(nextPage: number) {
+    if (nextPage === data.meta.page) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
   const columns: DataTableColumn<RecruiterApplicationListItem>[] = [
@@ -120,7 +122,7 @@ export function JobApplicationsClient({
       </div>
 
       <DataTable
-        loading={isNavigating}
+        refreshing={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

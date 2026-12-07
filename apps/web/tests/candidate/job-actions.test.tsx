@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-vi.mock('@/features/candidate/job-context', () => ({ getJobContext: vi.fn() }));
+vi.mock('@/features/candidate/job-context-client', () => ({ fetchJobContext: vi.fn() }));
 vi.mock('@/features/candidate/action-form', () => ({
   ActionForm: ({
     label,
@@ -17,7 +17,7 @@ vi.mock('@/features/candidate/action-form', () => ({
     </form>
   ),
 }));
-import { getJobContext } from '@/features/candidate/job-context';
+import { fetchJobContext } from '@/features/candidate/job-context-client';
 import { JobActions } from '@/features/candidate/job-actions';
 import { job, id } from '../platform/fixtures';
 beforeEach(() => {
@@ -26,7 +26,7 @@ beforeEach(() => {
 afterEach(cleanup);
 describe('personalized job actions', () => {
   it('shows the API match score and matched skill names', async () => {
-    vi.mocked(getJobContext).mockResolvedValue({
+    vi.mocked(fetchJobContext).mockResolvedValue({
       role: 'CANDIDATE',
       canApply: true,
       matchScore: 80,
@@ -39,7 +39,7 @@ describe('personalized job actions', () => {
     expect(screen.getByRole('link', { name: 'Upload CV' })).toBeInTheDocument();
   });
   it('keeps a zero match score visible and offers skill editing', async () => {
-    vi.mocked(getJobContext).mockResolvedValue({
+    vi.mocked(fetchJobContext).mockResolvedValue({
       role: 'CANDIDATE',
       matchScore: 0,
       matchedSkillIds: [],
@@ -53,7 +53,7 @@ describe('personalized job actions', () => {
     );
   });
   it('blocks applying when the live context says the cached job has closed', async () => {
-    vi.mocked(getJobContext).mockResolvedValue({
+    vi.mocked(fetchJobContext).mockResolvedValue({
       role: 'CANDIDATE',
       isAcceptingApplications: false,
       canApply: true,
@@ -65,7 +65,7 @@ describe('personalized job actions', () => {
     expect(screen.queryByRole('form', { name: 'apply' })).not.toBeInTheDocument();
   });
   it('links to the missing step and keeps the original job destination', async () => {
-    vi.mocked(getJobContext).mockResolvedValue({
+    vi.mocked(fetchJobContext).mockResolvedValue({
       role: 'CANDIDATE',
       canApply: false,
       missingStep: 'education',

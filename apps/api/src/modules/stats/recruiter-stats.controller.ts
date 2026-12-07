@@ -1,11 +1,12 @@
-import { Controller, Get, HttpStatus } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Role, type RecruiterStats } from '@ltwnc/shared';
+import { Role, type Locale, type RecruiterStats } from '@ltwnc/shared';
+import { Lang } from '../../common/decorators/lang.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ApiDataResponse, ApiErrorResponses } from '../../common/swagger/api-response.decorators';
 import type { RequestUser } from '../../common/types/request-user';
-import { RecruiterStatsDto } from './dto/stats.dto';
+import { RecruiterStatsDto, RecruiterStatsQueryDto } from './dto/stats.dto';
 import { StatsService } from './stats.service';
 
 @ApiTags('Recruiter – Stats')
@@ -22,7 +23,11 @@ export class RecruiterStatsController {
   })
   @ApiDataResponse(RecruiterStatsDto)
   @ApiErrorResponses(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN)
-  get(@CurrentUser() user: RequestUser): Promise<RecruiterStats> {
-    return this.statsService.recruiter(user.companyId);
+  get(
+    @CurrentUser() user: RequestUser,
+    @Query() query: RecruiterStatsQueryDto,
+    @Lang() lang: Locale,
+  ): Promise<RecruiterStats> {
+    return this.statsService.recruiter(user.companyId, query, lang);
   }
 }

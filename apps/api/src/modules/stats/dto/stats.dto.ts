@@ -1,6 +1,13 @@
-import { adminStatsQuerySchema, ApplicationStatus, JobStatus } from '@ltwnc/shared';
+import {
+  adminStatsQuerySchema,
+  paginationQuerySchema,
+  ApplicationStatus,
+  JobStatus,
+} from '@ltwnc/shared';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
+
+export class RecruiterStatsQueryDto extends createZodDto(paginationQuerySchema) {}
 
 export class AdminStatsQueryDto extends createZodDto(adminStatsQuerySchema) {}
 
@@ -32,10 +39,18 @@ export class AdminStatsDto extends createZodDto(
 export class RecruiterStatsDto extends createZodDto(
   z.object({
     totals: z.object({ total: z.number().int(), byStatus: applicationCounts }),
+    jobsMeta: z
+      .object({
+        page: z.number().int(),
+        limit: z.number().int(),
+        total: z.number().int(),
+        totalPages: z.number().int(),
+      })
+      .optional(),
     jobs: z.array(
       z.object({
         jobId: z.uuid(),
-        title: z.string().meta({ description: 'Tiêu đề bản vi' }),
+        title: z.string().meta({ description: 'Tiêu đề theo ngôn ngữ được yêu cầu' }),
         status: z.enum(Object.values(JobStatus)),
         isHidden: z.boolean(),
         total: z.number().int(),

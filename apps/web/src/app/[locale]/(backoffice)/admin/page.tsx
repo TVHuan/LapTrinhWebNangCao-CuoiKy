@@ -1,4 +1,4 @@
-import { Role } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import {
   apiData,

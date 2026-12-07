@@ -4,6 +4,7 @@ import { User } from '../../users/entities/user.entity';
 import { Job } from './job.entity';
 
 /** Tin ứng viên đã lưu; `createdAt` là lúc lưu. Unique (candidateId, jobId): lưu lại không nhân đôi. */
+@Index('idx_saved_jobs_candidate_order', { synchronize: false })
 @Entity('saved_jobs')
 @Index('uq_saved_jobs_candidate_job', ['candidateId', 'jobId'], { unique: true })
 export class SavedJob extends AppBaseEntity {

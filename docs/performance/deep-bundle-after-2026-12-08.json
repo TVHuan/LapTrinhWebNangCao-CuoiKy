@@ -1,0 +1,52 @@
+{
+  "stage": "after",
+  "route": "/[locale]/candidate/profile",
+  "initialClientJsFiles": 18,
+  "initialClientJsBytes": 836185,
+  "moduleCount": 346,
+  "zodBytes": 105887,
+  "initialCalendarBytes": 0,
+  "sharedIndexModules": [
+    {
+      "path": "[project]/packages/shared/dist/api/response.js",
+      "bytes": 291
+    },
+    {
+      "path": "[project]/packages/shared/dist/client.js",
+      "bytes": 655
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/application-status.js",
+      "bytes": 1130
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/cv-file.js",
+      "bytes": 297
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/job-posting-jsonld.js",
+      "bytes": 1703
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/match-score.js",
+      "bytes": 423
+    },
+    {
+      "path": "[project]/packages/shared/dist/domain/profile-completion.js",
+      "bytes": 677
+    },
+    {
+      "path": "[project]/packages/shared/dist/enums/enums.js",
+      "bytes": 1207
+    },
+    {
+      "path": "[project]/packages/shared/dist/enums/locale.js",
+      "bytes": 229
+    },
+    {
+      "path": "[project]/packages/shared/dist/errors/error-codes.js",
+      "bytes": 1437
+    }
+  ],
+  "note": "Turbopack production analyzer: union of bootstrap/render-dependent client JS groups, excluding async groups; raw module bytes, not download bytes or browser render time."
+}

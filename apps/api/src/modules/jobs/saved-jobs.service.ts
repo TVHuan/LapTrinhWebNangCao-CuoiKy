@@ -15,7 +15,7 @@ import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { Job } from './entities/job.entity';
 import { SavedJob } from './entities/saved-job.entity';
 import { toPublicJobListItem } from './public-job.mapper';
-import { isOpen, PUBLIC_JOB_RELATIONS } from './public-jobs.service';
+import { isOpen, PUBLIC_JOB_RELATIONS, PUBLIC_JOB_LIST_SELECT } from './public-jobs.service';
 
 /** Tin ứng viên đã lưu. PUT và DELETE idempotent: gọi lại bao nhiêu lần kết quả vẫn vậy. */
 @Injectable()
@@ -73,7 +73,11 @@ export class SavedJobsService {
 
     const ids = rows.map((row) => row.jobId);
     const jobs = ids.length
-      ? await this.jobs.find({ where: { id: In(ids) }, relations: PUBLIC_JOB_RELATIONS })
+      ? await this.jobs.find({
+          where: { id: In(ids) },
+          relations: PUBLIC_JOB_RELATIONS,
+          select: PUBLIC_JOB_LIST_SELECT,
+        })
       : [];
     const byId = new Map(jobs.map((job) => [job.id, job]));
     const now = new Date();

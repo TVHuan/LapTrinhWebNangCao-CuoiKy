@@ -1,14 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
-import { ErrorCode } from '@ltwnc/shared';
+import { ErrorCode } from '@ltwnc/shared/client';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { Pagination } from '@/components/ui/pagination';
 import { Textarea } from '@/components/ui/textarea';
 import enRecruiter from '@/messages/en/recruiter.json';
 import enUi from '@/messages/en/ui.json';
@@ -21,7 +22,13 @@ import {
   getFreshCvDownloadUrlAction,
 } from './actions';
 
-import type { ApplicationStatus, Locale, RecruiterApplication } from '@ltwnc/shared';
+import type {
+  ApplicationNote,
+  Paginated,
+  ApplicationStatus,
+  Locale,
+  RecruiterApplication,
+} from '@ltwnc/shared';
 import type { FormEvent } from 'react';
 
 export interface ApplicationDetailClientProps {
@@ -34,6 +41,43 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
   const msg = locale === 'en' ? enRecruiter : viRecruiter;
   const ui = locale === 'en' ? enUi : viUi;
 
+  const [source, setSource] = useState(application);
+  const [notes, setNotes] = useState(application.notes);
+  const [notesMeta, setNotesMeta] = useState(application.notesMeta);
+  const [notesBusy, setNotesBusy] = useState(false);
+  if (source !== application) {
+    setSource(application);
+    setNotes(application.notes);
+    setNotesMeta(application.notesMeta);
+    setNotesBusy(false);
+  }
+  const notesSequence = useRef(0);
+  useEffect(() => {
+    notesSequence.current += 1;
+    return () => {
+      notesSequence.current += 1;
+    };
+  }, [application]);
+  async function loadNotes(page: number) {
+    const sequence = ++notesSequence.current;
+    setNotesBusy(true);
+    try {
+      const res = await fetch(
+        `/api/application-notes?${new URLSearchParams({ id: application.id, page: String(page) })}`,
+        { cache: 'no-store', signal: AbortSignal.timeout(15000) },
+      );
+      if (!res.ok) throw new Error('Unable to load notes');
+      const data = (await res.json()) as Paginated<ApplicationNote>;
+      if (sequence !== notesSequence.current) return;
+      setNotes(data.data);
+      setNotesMeta(data.meta);
+    } catch {
+      if (sequence !== notesSequence.current) return;
+      toast.error(locale === 'vi' ? 'Không tải được ghi chú.' : 'Unable to load notes.');
+    } finally {
+      if (sequence === notesSequence.current) setNotesBusy(false);
+    }
+  }
   const [pendingStatus, setPendingStatus] = useState<ApplicationStatus | null>(null);
   const [statusNote, setStatusNote] = useState('');
   const [statusBusy, setStatusBusy] = useState(false);
@@ -70,7 +114,6 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
     setPendingStatus(null);
     setStatusNote('');
-    router.refresh();
   }
 
   async function handleAddNote(event: FormEvent) {
@@ -85,7 +128,6 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
       return;
     }
     setInternalNote('');
-    router.refresh();
   }
 
   async function handleDownloadCv() {
@@ -263,7 +305,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
             </form>
 
             <ul className="space-y-2">
-              {application.notes.map((note) => (
+              {notes.map((note) => (
                 <li
                   key={note.id}
                   className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/50"
@@ -278,6 +320,18 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
                 </li>
               ))}
             </ul>
+            {notesMeta && (
+              <div aria-busy={notesBusy}>
+                <Pagination
+                  page={notesMeta.page}
+                  limit={notesMeta.limit}
+                  totalPages={notesMeta.totalPages}
+                  onPageChange={(page) => {
+                    if (!notesBusy) void loadNotes(page);
+                  }}
+                />
+              </div>
+            )}
           </section>
         </div>
       </div>

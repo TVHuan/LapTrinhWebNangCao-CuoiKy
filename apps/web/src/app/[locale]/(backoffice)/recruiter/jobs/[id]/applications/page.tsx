@@ -1,4 +1,4 @@
-import { ApplicationStatus, Role } from '@ltwnc/shared';
+import { ApplicationStatus, Role } from '@ltwnc/shared/client';
 
 import {
   apiData,

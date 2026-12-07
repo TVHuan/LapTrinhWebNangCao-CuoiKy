@@ -40,7 +40,7 @@ describe('JwtStrategy.validate', () => {
   it('trả user đọc từ DB, role lấy từ DB chứ không từ payload', async () => {
     findById.mockResolvedValue(user());
     const result = await strategy.validate({ sub: 'user-1', role: Role.ADMIN, iat: nowSeconds });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       id: 'user-1',
       email: 'an@example.com',
       role: Role.RECRUITER,

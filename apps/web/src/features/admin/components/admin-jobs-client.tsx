@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { JobStatus } from '@ltwnc/shared';
+import { JobStatus } from '@ltwnc/shared/client';
 
 import { FilterBar } from '@/components/backoffice/filter-bar';
 import { Badge } from '@/components/ui/badge';
@@ -46,9 +46,10 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
   const [isNavigating, startTransition] = useTransition();
 
   function changePage(nextPage: number) {
+    if (nextPage === data.meta.page) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
   async function handleHide() {
@@ -68,7 +69,6 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
     setHideTarget(null);
     setReason('');
     toast.success(msg.toasts.hidden);
-    router.refresh();
   }
 
   async function handleUnhide() {
@@ -82,7 +82,6 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
     }
     setUnhideTarget(null);
     toast.success(msg.toasts.unhidden);
-    router.refresh();
   }
 
   const columns: DataTableColumn<AdminJob>[] = [
@@ -157,7 +156,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       />
 
       <DataTable
-        loading={isNavigating}
+        refreshing={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

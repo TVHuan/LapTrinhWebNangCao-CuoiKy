@@ -1,3 +1,4 @@
+import type { PublicPageIdentity } from '@ltwnc/shared';
 import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { apiData } from '@/lib/api/server';
@@ -5,6 +6,9 @@ import { ApiRequestError } from '@/lib/api/errors';
 // Auth.js writes rotated JWT cookies here. Server layouts/actions independently verify backend identity.
 export const proxy = auth(async (request) => {
   const { pathname, search } = request.nextUrl;
+  const headers = new Headers(request.headers);
+  // Never trust a browser-supplied identity header.
+  headers.delete('x-public-page-identity');
   if (/^\/(login|register|dashboard)(\/|$)/.test(pathname))
     return NextResponse.redirect(
       new URL(`/vi${pathname.replace('/dashboard', '/candidate')}${search}`, request.url),
@@ -32,8 +36,8 @@ export const proxy = auth(async (request) => {
   const detail = pathname.match(/^\/(vi|en)\/(jobs|companies)\/([^/]+)$/);
   if (detail && request.method === 'GET') {
     try {
-      const item = await apiData<{ canonicalSlug: string }>(
-        `/${detail[2]}/${encodeURIComponent(decodeURIComponent(detail[3]))}`,
+      const item = await apiData<PublicPageIdentity>(
+        `/${detail[2]}/${encodeURIComponent(decodeURIComponent(detail[3]))}/identity`,
         { locale: detail[1] },
       );
       if (item.canonicalSlug !== decodeURIComponent(detail[3]))
@@ -41,6 +45,15 @@ export const proxy = auth(async (request) => {
           new URL(`/${detail[1]}/${detail[2]}/${item.canonicalSlug}${search}`, request.url),
           308,
         );
+      headers.set(
+        'x-public-page-identity',
+        JSON.stringify({
+          kind: detail[2],
+          slug: decodeURIComponent(detail[3]),
+          locale: detail[1],
+          ...item,
+        }),
+      );
     } catch (error) {
       if (error instanceof ApiRequestError && error.statusCode === 404) {
         const response = NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
@@ -50,7 +63,7 @@ export const proxy = auth(async (request) => {
       /* Transient upstream errors are handled by the page; do not turn outages into 404s. */
     }
   }
-  return NextResponse.next();
+  return NextResponse.next({ request: { headers } });
 });
 export const config = {
   matcher: ['/login/:path*', '/register/:path*', '/dashboard/:path*', '/vi/:path*', '/en/:path*'],

@@ -1,7 +1,8 @@
 'use client';
 
 import { DayPicker } from 'react-day-picker';
-import { enUS, vi } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale/en-US';
+import { vi } from 'date-fns/locale/vi';
 
 import { cn } from '@/lib/utils';
 

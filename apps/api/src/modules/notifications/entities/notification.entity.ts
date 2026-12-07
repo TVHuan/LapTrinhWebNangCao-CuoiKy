@@ -7,6 +7,8 @@ import { User } from '../../users/entities/user.entity';
  * Thông báo trong hệ thống (mục 5.8 của đặc tả). Chỉ lưu `type` + tham số (`data`), câu chữ dịch
  * lúc đọc theo ngôn ngữ của người nhận. Tạo trong cùng transaction với hành động sinh ra nó.
  */
+@Index('idx_notifications_user_updated', { synchronize: false })
+@Index('idx_notifications_unread_order', { synchronize: false })
 @Entity('notifications')
 @Index('idx_notifications_user_created', ['userId', 'createdAt'])
 export class Notification extends AppBaseEntity {

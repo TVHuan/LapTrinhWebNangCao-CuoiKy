@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { permanentRedirect } from 'next/navigation';
-import { buildJobPostingJsonLd, serializeJsonLd } from '@ltwnc/shared';
+import { buildJobPostingJsonLd, serializeJsonLd } from '@ltwnc/shared/client';
 import { getJob } from '@/features/public/data';
 import { CompanyLogo, salary, workModeLabel } from '@/features/public/components';
 import { JobActions } from '@/features/candidate/job-actions';
@@ -120,7 +120,15 @@ export default async function JobDetail({ params }: Props) {
                 </p>
               }
             >
-              <JobActions job={j} locale={locale} />
+              <JobActions
+                job={{
+                  id: j.id,
+                  slug: j.slug,
+                  skills: j.skills,
+                  isAcceptingApplications: j.isAcceptingApplications,
+                }}
+                locale={locale}
+              />
             </Suspense>
           </aside>
         </div>
@@ -134,9 +142,4 @@ export default async function JobDetail({ params }: Props) {
       )}
     </>
   );
-}
-
-export const revalidate = 300;
-export async function generateStaticParams() {
-  return [];
 }

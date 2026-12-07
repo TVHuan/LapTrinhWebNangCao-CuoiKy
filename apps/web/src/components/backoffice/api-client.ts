@@ -1,22 +1,13 @@
 import 'server-only';
 
-import { isErrorCode } from '@ltwnc/shared';
+import { apiRequest, apiPage as pageRequest, API_BASE_URL } from '@/lib/api/server';
+import { ApiRequestError } from '@/lib/api/errors';
 import { ZodError } from 'zod';
 
-import { auth } from '@/auth';
+import { getServerSession } from '@/lib/auth/session';
 import { requireUser } from '@/lib/auth/require-user';
 
-import type {
-  ApiError,
-  ApiSuccess,
-  ErrorCode,
-  IndustryItem,
-  Locale,
-  LocationItem,
-  Paginated,
-  SkillItem,
-  UserRole,
-} from '@ltwnc/shared';
+import type { ApiError, ApiSuccess, Locale, Paginated, UserRole } from '@ltwnc/shared';
 
 import adminEn from '@/messages/en/admin.json';
 import notificationsEn from '@/messages/en/notifications.json';
@@ -27,8 +18,7 @@ import notificationsVi from '@/messages/vi/notifications.json';
 import recruiterVi from '@/messages/vi/recruiter.json';
 import uiVi from '@/messages/vi/ui.json';
 
-export const API_BASE_URL =
-  process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+export { API_BASE_URL };
 
 export interface ServerUser {
   id: string;
@@ -44,19 +34,17 @@ export interface ServerAuthContext {
   token: string;
 }
 
-export class BackendApiError extends Error {
-  readonly statusCode: number;
-  readonly code: ErrorCode | string;
-  readonly details: ApiError['details'];
-  readonly requestId: string;
-
+// Constructor compatibility for action errors; the transport uses one error type.
+export class BackendApiError extends ApiRequestError {
   constructor(payload: Partial<ApiError> & { statusCode: number; message: string }) {
-    super(payload.message);
+    super(
+      payload.statusCode,
+      payload.code ?? 'INTERNAL_ERROR',
+      payload.message,
+      payload.details ?? null,
+      payload.requestId ?? '',
+    );
     this.name = 'BackendApiError';
-    this.statusCode = payload.statusCode;
-    this.code = payload.code ?? 'INTERNAL_ERROR';
-    this.details = payload.details ?? null;
-    this.requestId = payload.requestId ?? '';
   }
 }
 
@@ -99,7 +87,7 @@ export function toActionError(err: unknown): ActionResult<never> {
       },
     };
   }
-  if (err instanceof BackendApiError) {
+  if (err instanceof ApiRequestError || err instanceof BackendApiError) {
     return {
       ok: false,
       error: {
@@ -126,28 +114,9 @@ export function toActionError(err: unknown): ActionResult<never> {
  * client components). Auth.js already refreshes the token pair before it expires.
  */
 export async function getServerToken(): Promise<string | null> {
-  const session = await auth();
+  const session = await getServerSession();
   if (!session?.backend || session.error) return null;
   return session.backend.accessToken;
-}
-
-async function parseErrorResponse(res: Response): Promise<BackendApiError> {
-  try {
-    const body = (await res.json()) as Partial<ApiError>;
-    return new BackendApiError({
-      statusCode: body.statusCode ?? res.status,
-      code: isErrorCode(body.code) ? body.code : 'INTERNAL_ERROR',
-      message: typeof body.message === 'string' ? body.message : `HTTP ${res.status}`,
-      details: body.details ?? null,
-      requestId: body.requestId ?? '',
-    });
-  } catch {
-    return new BackendApiError({
-      statusCode: res.status,
-      code: 'INTERNAL_ERROR',
-      message: res.statusText || `HTTP ${res.status}`,
-    });
-  }
 }
 
 export interface ApiRequestOptions {
@@ -158,51 +127,28 @@ export interface ApiRequestOptions {
   token?: string | null;
 }
 
-async function rawRequest(path: string, options: ApiRequestOptions = {}): Promise<Response> {
+// Auth adapter only: all network/cache/deadline/error handling lives in lib/api/server.
+async function request<T>(path: string, options: ApiRequestOptions): Promise<T> {
   const token = options.token === undefined ? await getServerToken() : options.token;
-  const headers = new Headers();
-
-  if (options.locale) {
-    headers.set('Accept-Language', options.locale);
-  }
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-  if (options.body !== undefined && !options.formData) {
-    headers.set('Content-Type', 'application/json');
-  }
-
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const res = await fetch(`${API_BASE_URL}${normalizedPath}`, {
-    method: options.method ?? 'GET',
-    headers,
-    body:
-      options.formData ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
-    cache: 'no-store',
+  return apiRequest<T>(path, {
+    method: options.method,
+    body: options.formData ?? options.body,
+    locale: options.locale,
+    token: token ?? undefined,
   });
-
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-  return res;
 }
-
 export async function apiData<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const res = await rawRequest(path, options);
-  const json = (await res.json()) as ApiSuccess<T>;
-  return json.data;
+  return (await request<ApiSuccess<T>>(path, options)).data;
 }
-
 export async function apiPage<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<Paginated<T>> {
-  const res = await rawRequest(path, options);
-  return (await res.json()) as Paginated<T>;
+  const token = options.token === undefined ? await getServerToken() : options.token;
+  return pageRequest<T>(path, { locale: options.locale, token: token ?? undefined });
 }
-
 export async function apiVoid(path: string, options: ApiRequestOptions = {}): Promise<void> {
-  await rawRequest(path, options);
+  await request<void>(path, options);
 }
 
 /**
@@ -219,14 +165,15 @@ export async function requireBackofficeUser(
 }
 
 /**
- * Non-redirecting role check for Server Actions and Route Handlers.
+ * Non-redirecting session role check for operations forwarded to protected API routes.
  * Throws BackendApiError (401/403) when unauthenticated or unauthorized.
  */
 export async function assertBackofficeRole(
   locale: Locale,
   allowedRoles?: readonly UserRole[],
 ): Promise<ServerAuthContext> {
-  const token = await getServerToken();
+  const session = await getServerSession();
+  const token = session?.error ? null : session?.backend?.accessToken;
   if (!token) {
     throw new BackendApiError({
       statusCode: 401,
@@ -235,7 +182,11 @@ export async function assertBackofficeRole(
     });
   }
 
-  const user = await apiData<ServerUser>('/auth/me', { locale, token });
+  // This is a fast session check, not the authorization boundary. The protected
+  // backend endpoint re-reads and authorizes the live user on every operation.
+  const user = session?.user?.role
+    ? (session.user as ServerUser)
+    : await apiData<ServerUser>('/auth/me', { locale, token });
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     throw new BackendApiError({
       statusCode: 403,
@@ -247,21 +198,4 @@ export async function assertBackofficeRole(
   return { user, token };
 }
 
-export interface MetaCatalog {
-  skills: SkillItem[];
-  industries: IndustryItem[];
-  locations: LocationItem[];
-}
-
-export async function getMetaCatalog(locale: Locale): Promise<MetaCatalog> {
-  const [skills, industries, locations] = await Promise.all([
-    apiData<SkillItem[]>(`/meta/skills?lang=${locale}`, { locale, token: null }).catch(() => []),
-    apiData<IndustryItem[]>(`/meta/industries?lang=${locale}`, { locale, token: null }).catch(
-      () => [],
-    ),
-    apiData<LocationItem[]>(`/meta/locations?lang=${locale}`, { locale, token: null }).catch(
-      () => [],
-    ),
-  ]);
-  return { skills, industries, locations };
-}
+export { getMeta as getMetaCatalog } from '@/lib/api/meta';

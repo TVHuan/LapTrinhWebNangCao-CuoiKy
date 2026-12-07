@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { CompanyStatus, Role } from '@ltwnc/shared';
+import { CompanyStatus, Role } from '@ltwnc/shared/client';
 
 import {
   apiData,
@@ -44,6 +44,6 @@ export default async function NewRecruiterJobPage({
     );
   }
 
-  const meta = await getMetaCatalog(locale);
+  const meta = await getMetaCatalog(locale, ['skills', 'locations']);
   return <JobForm locale={locale} skillsCatalog={meta.skills} locations={meta.locations} />;
 }

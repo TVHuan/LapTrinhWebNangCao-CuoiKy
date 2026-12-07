@@ -1,0 +1,26 @@
+{
+  "browser": "Existing Microsoft Edge session, localhost:3000",
+  "mode": "Next.js 16.4.6 next dev -p 3000; API NestJS watch on localhost:4000; PostgreSQL localhost:5435",
+  "before": {
+    "profileResourceBytes": 8293615,
+    "requests": 37,
+    "transferredBytes": 27902,
+    "domContentLoadedMs": 430,
+    "loadMs": 610,
+    "cached": true
+  },
+  "after": {
+    "profileResourceBytes": 6687768,
+    "requests": 35,
+    "domContentLoadedMs": 2150,
+    "loadMs": 2440,
+    "newlyRecompiled": true
+  },
+  "interactionObservation": "Basic -> Education -> Skills -> Projects displayed the selected form without route navigation or a profile save. A notification count poll occurred independently. No multi-second step-switch stall was reproduced in this observation.",
+  "limitations": [
+    "Native UI observation; no numerical INP/Event Timing captured.",
+    "Network resource totals include development tooling; bytes are resource sizes, not transfer sizes.",
+    "Before/after page timings are not a controlled comparison: after involved recompilation and concurrent validation work.",
+    "Do not infer a rendering-time speedup from bundle size reduction."
+  ]
+}

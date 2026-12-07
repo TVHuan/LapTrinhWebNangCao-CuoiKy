@@ -1,3 +1,4 @@
+import { ApplicationStatusHistory } from './entities/application-status-history.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -9,6 +10,7 @@ import {
   type CreateApplicationNoteInput,
   type Locale,
   type Paginated,
+  type PaginationQuery,
   type RecruiterApplication,
   type RecruiterApplicationListItem,
   type RecruiterApplicationsQuery,
@@ -20,11 +22,7 @@ import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { Job } from '../jobs/entities/job.entity';
 import { ApplicationStatusEmailService } from './application-status-email.service';
 import { ApplicationTransitionService } from './application-transition.service';
-import {
-  toNotes,
-  toRecruiterApplication,
-  toRecruiterApplicationListItem,
-} from './application.mapper';
+import { toNotes, toRecruiterApplication } from './application.mapper';
 import { ApplicationNote } from './entities/application-note.entity';
 import { Application } from './entities/application.entity';
 
@@ -52,18 +50,68 @@ export class RecruiterApplicationsService {
     const owned = await this.jobs.existsBy({ id: jobId, companyId: requireCompany(companyId) });
     if (!owned) throw new AppException(ErrorCode.NOT_FOUND);
     const { skip, take } = toSkipTake(query);
-    const [rows, total] = await this.applications.findAndCount({
-      where: { jobId, ...(query.status ? { status: query.status } : {}) },
-      relations: { cvFile: true },
-      order: { submittedAt: 'DESC', id: 'ASC' },
-      skip,
-      take,
-    });
-    return paginate(rows.map(toRecruiterApplicationListItem), total, query);
+    const builder = this.applications
+      .createQueryBuilder('application')
+      .innerJoin('application.cvFile', 'cv')
+      .select('application.id', 'id')
+      .addSelect('application.status', 'status')
+      .addSelect('application.submittedAt', 'submittedAt')
+      .addSelect('application.updatedAt', 'updatedAt')
+      .addSelect("application.profileSnapshot #>> '{candidate,name}'", 'name')
+      .addSelect("application.profileSnapshot #>> '{candidate,email}'", 'email')
+      .addSelect("application.profileSnapshot #>> '{candidate,avatarUrl}'", 'avatarUrl')
+      .addSelect("application.profileSnapshot #>> '{profile,basic,headline}'", 'headline')
+      .addSelect('cv.id', 'cvId')
+      .addSelect('cv.originalName', 'originalName')
+      .where('application.jobId = :jobId', { jobId });
+    if (query.status) builder.andWhere('application.status = :status', { status: query.status });
+    type Row = {
+      id: string;
+      status: RecruiterApplicationListItem['status'];
+      submittedAt: Date;
+      updatedAt: Date;
+      name: string;
+      email: string;
+      avatarUrl: string | null;
+      headline: string | null;
+      cvId: string;
+      originalName: string;
+    };
+    const [total, rows] = await Promise.all([
+      builder.clone().getCount(),
+      builder
+        .orderBy('application.submittedAt', 'DESC')
+        .addOrderBy('application.id', 'ASC')
+        .offset(skip)
+        .limit(take)
+        .getRawMany<Row>(),
+    ]);
+    return paginate(
+      rows.map((row) => ({
+        id: row.id,
+        status: row.status,
+        submittedAt: row.submittedAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        candidate: {
+          name: row.name,
+          email: row.email,
+          avatarUrl: row.avatarUrl,
+          headline: row.headline,
+        },
+        cv: { id: row.cvId, originalName: row.originalName },
+      })),
+      total,
+      query,
+    );
   }
 
   async get(companyId: string | null, id: string, lang: Locale): Promise<RecruiterApplication> {
-    return toRecruiterApplication(await this.findOwned(companyId, id), lang);
+    const application = await this.findOwned(companyId, id);
+    const total = await this.notes.countBy({ applicationId: id });
+    return {
+      ...toRecruiterApplication(application, lang),
+      notesMeta: paginate([], total, { page: 1, limit: 20 }).meta,
+    };
   }
 
   /** Đổi trạng thái theo bảng mục 5.4; `note` ghi vào lịch sử, ứng viên cũng thấy. */
@@ -74,7 +122,7 @@ export class RecruiterApplicationsService {
     input: ChangeApplicationStatusInput,
     lang: Locale,
   ): Promise<RecruiterApplication> {
-    const application = await this.findOwned(companyId, id);
+    const application = await this.findOwned(companyId, id, false);
     await this.transitions.transition({
       application,
       to: input.to,
@@ -103,25 +151,39 @@ export class RecruiterApplicationsService {
   }
 
   /** Ghi chú nội bộ của đơn, mới nhất lên trước. */
-  async listNotes(companyId: string | null, id: string): Promise<ApplicationNoteDto[]> {
+  async listNotes(
+    companyId: string | null,
+    id: string,
+    query: PaginationQuery = { page: 1, limit: 20 },
+  ): Promise<Paginated<ApplicationNoteDto>> {
     await this.assertOwned(companyId, id);
-    const rows = await this.notes.find({
+    const { skip, take } = toSkipTake(query);
+    const [rows, total] = await this.notes.findAndCount({
       where: { applicationId: id },
       relations: { author: true },
+      order: { createdAt: 'DESC', id: 'ASC' },
+      skip,
+      take,
     });
-    return toNotes(rows);
+    return paginate(toNotes(rows), total, query);
   }
 
-  /** Thêm ghi chú nội bộ (chỉ thêm, không sửa, không xóa); trả cả danh sách sau khi thêm. */
+  /** Thêm ghi chú nội bộ; trả ghi chú vừa tạo, không nạp lại toàn bộ lịch sử. */
   async addNote(
     recruiterId: string,
     companyId: string | null,
     id: string,
     input: CreateApplicationNoteInput,
-  ): Promise<ApplicationNoteDto[]> {
+  ): Promise<ApplicationNoteDto> {
     await this.assertOwned(companyId, id);
-    await this.notes.insert({ applicationId: id, authorId: recruiterId, content: input.content });
-    return this.listNotes(companyId, id);
+    const inserted = await this.notes.save(
+      this.notes.create({ applicationId: id, authorId: recruiterId, content: input.content }),
+    );
+    const note = toNotes([
+      await this.notes.findOneOrFail({ where: { id: inserted.id }, relations: { author: true } }),
+    ])[0];
+    if (!note) throw new AppException(ErrorCode.INTERNAL_ERROR);
+    return note;
   }
 
   /** Đơn vào tin của công ty mình; không thì 404. Nhẹ hơn findOwned khi không cần dữ liệu đơn. */
@@ -133,17 +195,33 @@ export class RecruiterApplicationsService {
     if (!owned) throw new AppException(ErrorCode.NOT_FOUND);
   }
 
-  private async findOwned(companyId: string | null, id: string): Promise<Application> {
+  private async findOwned(
+    companyId: string | null,
+    id: string,
+    detail = true,
+  ): Promise<Application> {
     const application = await this.applications.findOne({
       where: { id, job: { companyId: requireCompany(companyId) } },
       relations: {
         job: { translations: true, company: { translations: true } },
         cvFile: true,
-        history: true,
-        notes: { author: true },
       },
     });
     if (!application) throw new AppException(ErrorCode.NOT_FOUND);
+    if (detail) {
+      const [history, notes] = await Promise.all([
+        this.applications.manager
+          .getRepository(ApplicationStatusHistory)
+          .find({ where: { applicationId: id } }),
+        this.notes.find({
+          where: { applicationId: id },
+          relations: { author: true },
+          order: { createdAt: 'DESC', id: 'ASC' },
+          take: 20,
+        }),
+      ]);
+      Object.assign(application, { history, notes });
+    }
     return application;
   }
 }

@@ -128,9 +128,9 @@ describe('Ghi chú nội bộ của nhà tuyển dụng (e2e)', () => {
       .set(bearer(hrA))
       .send({ content: `  ${SECRET}  ` })
       .expect(201);
-    const notes = (res.body as { data: ApplicationNote[] }).data;
-    expect(notes.map((note) => note.content)).toEqual([SECRET, 'Ghi chú đầu tiên']);
-    expect(notes[0]?.author).toEqual({ id: hrA.user.id, name: 'HR A' });
+    const note = (res.body as { data: ApplicationNote }).data;
+    expect(note.content).toBe(SECRET);
+    expect(note.author).toEqual({ id: hrA.user.id, name: 'HR A' });
 
     const list = await http().get(notesUrl()).set(bearer(hrA)).expect(200);
     expect((list.body as { data: ApplicationNote[] }).data).toHaveLength(2);

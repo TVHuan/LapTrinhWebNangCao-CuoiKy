@@ -9,6 +9,7 @@ import {
   type PublicCompaniesQuery,
   type PublicCompanyDetail,
   type PublicCompanyListItem,
+  type PublicPageIdentity,
 } from '@ltwnc/shared';
 import { In, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -39,28 +40,48 @@ export class CompaniesPublicService {
       .leftJoin('company.translations', 'tl', 'tl.locale = :lang', { lang })
       .where('company.status = :approved', { approved: CompanyStatus.APPROVED });
     if (query.q) {
-      builder.andWhere('COALESCE(tl.search_text, tv.search_text) LIKE :pattern', {
-        pattern: containsPattern(query.q),
-      });
+      builder.andWhere(
+        lang === 'vi'
+          ? 'tv.search_text LIKE :pattern'
+          : '(tl.search_text LIKE :pattern OR (tl.id IS NULL AND tv.search_text LIKE :pattern))',
+        {
+          pattern: containsPattern(query.q),
+        },
+      );
     }
     if (query.industryId)
       builder.andWhere('company.industryId = :industryId', { industryId: query.industryId });
     if (query.locationId)
       builder.andWhere('company.locationId = :locationId', { locationId: query.locationId });
 
-    const total = await builder.clone().getCount();
     const { skip, take } = toSkipTake(query);
-    const rows = await builder
+    const rowsQuery = builder
       .orderBy('company.approvedAt', 'DESC')
       .addOrderBy('company.id', 'ASC')
       .offset(skip)
       .limit(take)
       .getRawMany<{ id: string }>();
+    const [total, rows] = await Promise.all([
+      builder.clone().offset(undefined).limit(undefined).orderBy().getCount(),
+      rowsQuery,
+    ]);
     const ids = rows.map((row) => row.id);
-    const companies = ids.length
-      ? await this.companies.find({ where: { id: In(ids) }, relations: RELATIONS })
-      : [];
-    const counts = await this.openJobCounts(ids);
+    const [companies, counts] = await Promise.all([
+      ids.length
+        ? this.companies.find({
+            where: { id: In(ids) },
+            relations: RELATIONS,
+            select: {
+              id: true,
+              logoUrl: true,
+              translations: { id: true, locale: true, slug: true, name: true },
+              industry: { id: true, nameVi: true, nameEn: true },
+              location: { id: true, nameVi: true, nameEn: true },
+            },
+          })
+        : Promise.resolve([]),
+      this.openJobCounts(ids),
+    ]);
     const byId = new Map(companies.map((company) => [company.id, company]));
     const items = ids.flatMap((id) => {
       const company = byId.get(id);
@@ -94,7 +115,29 @@ export class CompaniesPublicService {
 
   /** Id công ty đã duyệt theo slug (bất kỳ ngôn ngữ nào), dùng cho `/companies/:slug/jobs`. */
   async approvedIdBySlug(slug: string, lang: Locale): Promise<string> {
-    return (await this.findApprovedBySlug(slug, lang)).id;
+    return (await this.identity(slug, lang)).id;
+  }
+
+  async identity(slug: string, lang: Locale): Promise<PublicPageIdentity> {
+    // Choose the same entity as detail(): requested-locale match wins over another locale.
+    const matches = await this.translations.find({
+      where: { slug },
+      select: { companyId: true, locale: true },
+    });
+    const match = matches.find((row) => row.locale === lang) ?? matches[0];
+    if (!match) throw new AppException(ErrorCode.NOT_FOUND);
+    const identity = await this.companies
+      .createQueryBuilder('company')
+      .innerJoin('company.translations', 'translation', 'translation.locale = :lang', { lang })
+      .select('company.id', 'id')
+      .addSelect('translation.slug', 'canonicalSlug')
+      .where('company.id = :id AND company.status = :status', {
+        id: match.companyId,
+        status: CompanyStatus.APPROVED,
+      })
+      .getRawOne<PublicPageIdentity>();
+    if (!identity) throw new AppException(ErrorCode.NOT_FOUND);
+    return identity;
   }
 
   /**

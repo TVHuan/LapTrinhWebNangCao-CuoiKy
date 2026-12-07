@@ -25,11 +25,13 @@ const fetchUnreadCountMock = vi.fn();
 const markReadMock = vi.fn();
 const markAllMock = vi.fn();
 
+vi.mock('@/features/notifications/client', () => ({
+  fetchNotifications: (...args: unknown[]) => fetchNotificationsMock(...args),
+  fetchUnreadCount: (...args: unknown[]) => fetchUnreadCountMock(...args),
+}));
 vi.mock('@/features/notifications/actions', () => ({
-  fetchNotificationsAction: (...a: unknown[]) => fetchNotificationsMock(...a),
-  fetchUnreadCountAction: (...a: unknown[]) => fetchUnreadCountMock(...a),
-  markNotificationReadAction: (...a: unknown[]) => markReadMock(...a),
-  markAllNotificationsReadAction: (...a: unknown[]) => markAllMock(...a),
+  markNotificationReadAction: (...args: unknown[]) => markReadMock(...args),
+  markAllNotificationsReadAction: (...args: unknown[]) => markAllMock(...args),
 }));
 
 class StubEventSource {
@@ -41,6 +43,11 @@ class StubEventSource {
   close = vi.fn();
   constructor() {
     StubEventSource.last = this;
+    queueMicrotask(() => {
+      void fetchUnreadCountMock().then((res: { data: { count: number } }) =>
+        this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(res.data) })),
+      );
+    });
   }
 }
 
@@ -67,8 +74,15 @@ beforeEach(() => {
   searchParams = new URLSearchParams();
   vi.stubGlobal('EventSource', StubEventSource);
   fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 2 } });
-  markReadMock.mockResolvedValue({ ok: true });
-  markAllMock.mockResolvedValue({ ok: true, data: { updated: 2 } });
+  markReadMock.mockImplementation(async () => {
+    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 1 } });
+    return { ok: true };
+  });
+  markAllMock.mockImplementation(async () => {
+    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 0 } });
+    return { ok: true, data: { updated: 2 } };
+  });
+  fetchNotificationsMock.mockResolvedValue({ ok: true, data: page([]) });
 });
 
 describe('NotificationBell', () => {
@@ -92,6 +106,10 @@ describe('NotificationBell', () => {
     await within(popover).findByText('Job hidden');
     expect(fetchNotificationsMock).toHaveBeenCalledWith('en', { page: 1, limit: 8 });
 
+    fetchNotificationsMock.mockResolvedValue({
+      ok: true,
+      data: page([item({ readAt: '2026-12-01T11:00:00Z' })]),
+    });
     fireEvent.click(within(popover).getByRole('button', { name: 'Mark all as read' }));
     await waitFor(() =>
       expect(screen.queryByLabelText(/unread notifications/)).not.toBeInTheDocument(),
@@ -180,7 +198,7 @@ describe('NotificationsPageClient', () => {
 
   it('filters all/unread, paginates and marks everything read', async () => {
     searchParams = new URLSearchParams('page=2');
-    render(
+    const { rerender } = render(
       <NotificationsPageClient
         locale="en"
         role={Role.RECRUITER}
@@ -191,16 +209,26 @@ describe('NotificationsPageClient', () => {
     await screen.findByText('2 unread notifications');
 
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications', { scroll: false });
+    // The server response commits the first filter before selecting another.
+    rerender(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.RECRUITER}
+        unreadOnly={false}
+        initialData={page([item()], 3)}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Unread' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications?unread=true');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications?unread=true', { scroll: false });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications?page=2');
+    expect(pushMock).toHaveBeenLastCalledWith('/en/notifications?page=2', { scroll: false });
 
     const markAll = screen.getByRole('button', { name: 'Mark all as read' });
     fireEvent.click(markAll);
     await waitFor(() => expect(markAll).toBeDisabled());
-    expect(refreshMock).toHaveBeenCalled();
+    expect(refreshMock).not.toHaveBeenCalled();
+    expect(fetchNotificationsMock).toHaveBeenCalled();
     expect(screen.queryByText(/unread notifications/)).toBeNull();
   });
 
@@ -220,4 +248,51 @@ describe('NotificationsPageClient', () => {
     act(() => StubEventSource.last?.onerror?.());
     expect(screen.getByText('Reconnecting...')).toBeInTheDocument();
   });
+  it('replaces items when a server navigation sends a new page', async () => {
+    const view = render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={page([item({ title: 'Old page' })], 2)}
+      />,
+    );
+    await screen.findByText('Old page');
+    view.rerender(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={{
+          data: [item({ id: 'new', title: 'New page' })],
+          meta: { page: 2, limit: 20, total: 40, totalPages: 2 },
+        }}
+      />,
+    );
+    expect(screen.queryByText('Old page')).toBeNull();
+    expect(screen.getByText('New page')).toBeInTheDocument();
+  });
+});
+
+it('keeps the notification list and bell visible while a background refresh is pending', async () => {
+  fetchNotificationsMock.mockResolvedValueOnce({ ok: true, data: page([item()]) });
+  render(<NotificationBell locale="en" />);
+  const bell = screen.getByRole('button', { name: 'Notifications' });
+  fireEvent.click(bell);
+  await screen.findByText('Job hidden');
+  fireEvent.click(bell);
+  let complete!: (value: unknown) => void;
+  fetchNotificationsMock.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  fireEvent.click(bell);
+  const dialog = screen.getByRole('dialog', { name: 'Notifications' });
+  expect(within(dialog).getByText('Job hidden')).toBeInTheDocument();
+  expect(dialog.querySelector('.animate-pulse')).toBeNull();
+  expect(within(bell).queryByRole('status')).toBeNull();
+  await act(async () => complete({ ok: true, data: page([item({ title: 'Updated item' })]) }));
+  expect(within(dialog).getByText('Updated item')).toBeInTheDocument();
 });

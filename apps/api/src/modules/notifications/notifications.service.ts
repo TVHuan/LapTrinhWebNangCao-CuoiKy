@@ -15,6 +15,7 @@ import { EntityManager, IsNull, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
 import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { Notification } from './entities/notification.entity';
+import { notificationState } from './notification-state';
 import { NotificationStreamService } from './notification-stream.service';
 import { renderNotification } from './notification-renderer';
 
@@ -60,7 +61,7 @@ export class NotificationsService {
   }
 
   async unreadCount(userId: string): Promise<UnreadCount> {
-    return { count: await this.notifications.countBy({ userId, readAt: IsNull() }) };
+    return notificationState(this.notifications, userId);
   }
 
   /** Đánh dấu đã đọc; gọi lại không đổi gì. Thông báo của người khác trả 404. */

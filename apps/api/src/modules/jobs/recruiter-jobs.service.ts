@@ -93,7 +93,8 @@ export class RecruiterJobsService {
   ): Promise<Paginated<RecruiterJobListItem>> {
     const builder = this.jobs
       .createQueryBuilder('job')
-      .leftJoinAndSelect('job.translations', 'translation')
+      .leftJoin('job.translations', 'translation')
+      .addSelect(['translation.id', 'translation.locale', 'translation.title'])
       .where('job.companyId = :companyId', { companyId: requireCompany(companyId) })
       .orderBy('job.updatedAt', 'DESC')
       .addOrderBy('job.id', 'ASC');
@@ -326,6 +327,7 @@ export function jobTags(job: Pick<Job, 'id' | 'companyId'>): string[] {
     RevalidateTag.job(job.id),
     RevalidateTag.company(job.companyId),
     RevalidateTag.JOBS_LIST,
+    RevalidateTag.COMPANIES_LIST,
     RevalidateTag.SITEMAP,
   ];
 }

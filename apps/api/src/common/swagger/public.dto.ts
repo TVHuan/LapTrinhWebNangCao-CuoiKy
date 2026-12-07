@@ -112,3 +112,28 @@ export class PublicCompanyDetailDto extends createZodDto(
     address: z.string().nullable(),
   }),
 ) {}
+
+export class PublicPageIdentityDto extends createZodDto(
+  z.object({ id: z.uuid(), canonicalSlug: z.string(), companyId: z.uuid().optional() }),
+) {}
+export class JobViewerContextDto extends createZodDto(
+  z.object({
+    role: z.literal('CANDIDATE'),
+    isSaved: z.boolean(),
+    hasApplied: z.boolean(),
+    canApply: z.boolean(),
+    isAcceptingApplications: z.boolean(),
+    matchScore: z.number(),
+    matchedSkillIds: z.array(z.uuid()),
+    missingStep: z.string().optional(),
+    cvs: z.array(
+      z.object({
+        id: z.uuid(),
+        originalName: z.string(),
+        size: z.number(),
+        isDefault: z.boolean(),
+        createdAt: z.iso.datetime(),
+      }),
+    ),
+  }),
+) {}

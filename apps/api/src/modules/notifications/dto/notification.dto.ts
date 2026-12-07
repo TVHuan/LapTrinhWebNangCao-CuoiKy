@@ -20,6 +20,8 @@ export class NotificationItemDto extends createZodDto(
   }),
 ) {}
 
-export class UnreadCountDto extends createZodDto(z.object({ count: z.number().int() })) {}
+export class UnreadCountDto extends createZodDto(
+  z.object({ count: z.number().int(), revision: z.string().optional() }),
+) {}
 
 export class ReadAllResultDto extends createZodDto(z.object({ updated: z.number().int() })) {}

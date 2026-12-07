@@ -105,7 +105,7 @@ button {
   cursor: pointer;
 }
 button:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.6;
 }
 button.btn[aria-busy='true']:not(.form-submit-button)::before {
@@ -116,70 +116,13 @@ button.btn[aria-busy='true']:not(.form-submit-button)::before {
   border: 2px solid currentColor;
   border-top-color: transparent;
   border-radius: 50%;
-  animation: navigation-feedback-spin 0.7s linear infinite;
+  animation: form-submit-spin 0.7s linear infinite;
   content: '';
   vertical-align: middle;
 }
-.navigation-feedback {
-  position: fixed;
-  z-index: 1000;
-  inset: 0 0 auto;
-  height: 3px;
-  pointer-events: none;
-}
-.navigation-feedback::before {
-  position: absolute;
-  inset: 0;
-  background: rgb(8 127 107 / 12%);
-  content: '';
-}
-.navigation-feedback__bar {
-  position: relative;
-  display: block;
-  width: 38%;
-  height: 100%;
-  border-radius: 0 999px 999px 0;
-  background: #087f6b;
-  box-shadow: 0 0 10px rgb(8 127 107 / 55%);
-  animation: navigation-feedback-progress 1.15s ease-in-out infinite;
-}
-.navigation-feedback__pill {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid #dce9e3;
-  border-radius: 999px;
-  background: #fff;
-  padding: 7px 12px;
-  color: #175b4e;
-  box-shadow: 0 4px 16px rgb(23 44 41 / 14%);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.navigation-feedback__spinner {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  border: 2px solid #b8dcd0;
-  border-top-color: #087f6b;
-  border-radius: 50%;
-  animation: navigation-feedback-spin 0.7s linear infinite;
-}
-@keyframes navigation-feedback-spin {
+@keyframes form-submit-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@keyframes navigation-feedback-progress {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(270%);
   }
 }
 a,
@@ -693,25 +636,6 @@ p {
   background: #f2f6f2;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-}
-.career-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #133e34;
-  border-radius: 16px;
-  color: white;
-  padding: 37px 42px;
-  gap: 25px;
-}
-.career-strip p {
-  color: #b7d0c3;
-  margin-top: 10px;
-  font-size: 14px;
-}
-.career-strip .btn {
-  background: #d9ecac;
-  color: #24452d;
 }
 .site-footer {
   border-top: 1px solid var(--line);
@@ -1414,13 +1338,6 @@ p {
   .section-top h2 {
     font-size: 25px;
   }
-  .career-strip {
-    padding: 28px;
-    align-items: flex-start;
-  }
-  .career-strip h2 {
-    font-size: 24px;
-  }
   .footer-inner {
     flex-wrap: wrap;
   }
@@ -1538,10 +1455,6 @@ p {
   }
   .company-card-bottom {
     font-size: 11px;
-  }
-  .career-strip {
-    flex-direction: column;
-    padding: 25px;
   }
   .footer-inner {
     display: block;

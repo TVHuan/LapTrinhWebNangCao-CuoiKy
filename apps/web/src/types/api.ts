@@ -1,23 +1,7 @@
-export interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
-
-export interface ApiErrorResponse {
-  statusCode: number;
-  message: string | string[];
-  error?: string;
-}
-
-export interface PaginationMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  meta: PaginationMeta;
-}
+// API envelopes have a single source of truth; do not invent items/success fields.
+export type {
+  ApiSuccess as ApiResponse,
+  ApiError as ApiErrorResponse,
+  PaginationMeta,
+  Paginated as PaginatedResponse,
+} from '@ltwnc/shared';

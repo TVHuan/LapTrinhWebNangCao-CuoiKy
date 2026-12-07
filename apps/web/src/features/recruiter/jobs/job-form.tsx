@@ -3,19 +3,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-  CURRENCIES,
-  JOB_SKILLS_MAX,
-  JobStatus,
-  WorkMode,
-  createJobSchema,
-  jobPublishBlockers,
-} from '@ltwnc/shared';
+import { CURRENCIES, JOB_SKILLS_MAX, createJobSchema, jobPublishBlockers } from '@ltwnc/shared';
+import { JobStatus, WorkMode } from '@ltwnc/shared/client';
 
-import { MarkdownPreview } from '@/components/backoffice/markdown-preview';
+import dynamic from 'next/dynamic';
+const MarkdownPreview = dynamic(() =>
+  import('@/components/backoffice/markdown-preview').then((module) => module.MarkdownPreview),
+);
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -79,7 +76,7 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
     register,
     control,
     handleSubmit,
-    watch,
+    getValues,
     setValue,
     setError,
     formState: { errors, isSubmitting },
@@ -115,8 +112,9 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
     },
   });
 
-  const watched = watch();
-  const isPaid = watched.isPaid;
+  const isPaid = useWatch({ control, name: 'isPaid' });
+  const title = useWatch({ control, name: 'translations.vi.title' });
+  const preview = previewMode ? getValues('translations.vi') : undefined;
 
   // Bỏ tick "có lương" thì xóa lương: ô lương đã ẩn nên lỗi schema sẽ không hiện ra.
   useEffect(() => {
@@ -131,12 +129,12 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       jobPublishBlockers(
         {
           expiresAt: expiresLocal ? new Date(expiresLocal).toISOString() : null,
-          hasVietnamese: (watched.translations?.vi?.title?.trim().length ?? 0) >= 5,
+          hasVietnamese: (title?.trim().length ?? 0) >= 5,
           skillCount: selectedSkills.length,
         },
         new Date(),
       ),
-    [expiresLocal, watched.translations?.vi?.title, selectedSkills.length],
+    [expiresLocal, title, selectedSkills.length],
   );
 
   function toggleSkill(skillId: string) {
@@ -204,8 +202,6 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
     toast.success(msg.jobs.toasts.saved);
     if (!job) {
       router.push(`/${locale}/recruiter/jobs/${res.data.id}/edit`);
-    } else {
-      router.refresh();
     }
   }
 
@@ -219,7 +215,6 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       return;
     }
     toast.success(msg.jobs.toasts.published);
-    router.refresh();
   }
 
   async function handleClose() {
@@ -232,7 +227,6 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
       return;
     }
     toast.success(msg.jobs.toasts.closed);
-    router.refresh();
   }
 
   return (
@@ -321,10 +315,10 @@ export function JobForm({ locale, job, skillsCatalog, locations }: JobFormProps)
 
       {previewMode ? (
         <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-xl font-bold">{watched.translations?.vi?.title || '—'}</h2>
-          <MarkdownPreview content={watched.translations?.vi?.description} />
-          <MarkdownPreview content={watched.translations?.vi?.requirements} />
-          <MarkdownPreview content={watched.translations?.vi?.benefits} />
+          <h2 className="text-xl font-bold">{title || '—'}</h2>
+          <MarkdownPreview content={preview?.description} />
+          <MarkdownPreview content={preview?.requirements} />
+          <MarkdownPreview content={preview?.benefits} />
         </div>
       ) : (
         <form

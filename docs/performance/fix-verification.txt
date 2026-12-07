@@ -1,0 +1,137 @@
+KẾT QUẢ SỬA VÀ RÀ SOÁT LẠI HIỆU NĂNG FE/BE
+Ngày: 07/12/2026
+
+Đây là báo cáo sau sửa, đối chiếu 30 phát hiện của lượt audit ban đầu bên dưới.
+Chưa triển khai hoặc thay đổi database production.
+
+ĐỐI CHIẾU 30 PHÁT HIỆN BAN ĐẦU
+
+01. Recommended jobs đọc đúng ApiSuccess<RecommendedJob[]>; bỏ Pagination và
+    full-profile preflight. Đã có regression test FE và HTTP production build.
+02. Proxy đọc endpoint identity nhẹ, giữ 404/308, chuyển identity đã xác minh
+    vào request header; xóa header giả từ browser. Nội dung chi tiết dùng cache
+    có tag theo entity. Cache warm được xác nhận bằng log API thật.
+03. Session và GET transport được React cache trong phạm vi một server render;
+    require-user chia sẻ identity. Mutation dùng session rồi backend tự kiểm
+    user/role hiện tại. HTTP recruiter chỉ có một /auth/me qua nhiều layout/page.
+04. Job context gộp thành một endpoint BE bảo vệ; BFF GET cho context, thông báo,
+    unread count và trang ghi chú. Không dùng Server Actions để đọc các luồng này.
+05. Một server JSON transport thống nhất URL, timeout, cache và lỗi; helper
+    backoffice chỉ làm auth/compatibility. Bỏ axios helper không dùng. ApiPage
+    kiểm tra envelope; schema/types dùng chung, lỗi backend được giữ nguyên.
+06. NotificationsPageClient đồng bộ dữ liệu khi props server thay đổi; sequence
+    ngăn response trang cũ ghi đè. Bell và ghi chú cũng chặn response đã lỗi thời.
+07. MultiSelect, Select và FilterBar đồng bộ lại khi URL/default values thay đổi,
+    tránh reset lựa chọn đang sửa khi props có cùng nội dung.
+08. Một NotificationChannel dùng chung giữa các consumer mỗi tab/locale/account.
+    Không gọi unread-count ngay lúc mount vì SSE đã gửi snapshot. Tab ẩn dừng đọc.
+09. Snapshot đầu tiên cập nhật count, không kích hoạt đọc lại danh sách/route.
+10. Reconcile định kỳ 30 giây cả khi SSE live; thay đổi count/revision cập nhật
+    danh sách. Poll không chồng nhau, backoff và thử nối lại; lỗi mở/đóng nhanh
+    không reset backoff liên tục. Đổi account đóng stream cũ và xóa count cũ.
+11. Bỏ trừ unread count cục bộ; dùng count server. Bỏ kết quả poll cũ khi đã có
+    SSE mới, tránh ghi đè và trừ hai lần.
+12. Tag job/company chi tiết tách khỏi list toàn cục. BE gửi list tags khi cần,
+    bao gồm companies:list khi số tin mở thay đổi. Công ty/jobs tải song song,
+    company jobs cache theo company. Webhook một tin giữ cache tin khác.
+13. Webhook chia batch tối đa 100 tag và giới hạn byte, retry theo batch;
+    regression test với 245 tag.
+14. Bỏ router.refresh sau mutation đã revalidatePath; thu hẹp invalidation của
+    candidate, danh sách thông báo đọc lại bằng GET. Giữ refresh khi có conflict.
+15. JwtStrategy chuyển safe user đã đọc cho /auth/me: một SELECT kể cả guard.
+16. Profile tách ba collection thay vì JOIN nhân chéo. Fixture 10 education,
+    30 skill, 10 project: SQL cũ 3000 dòng; cách đọc mới 51 dòng (1+10+30+10).
+    E2e xác nhận đủ dữ liệu và 5 SELECT kể cả guard; không đưa thời gian ORM
+    hoặc RTT production vào con số benchmark SQL này.
+17. Application detail tách history/notes; notes trang đầu 20, endpoint phân trang
+    và UI chuyển trang. Transition không nạp lại hai collection trước khi ghi.
+    POST note trả đúng một note như hợp đồng FE.
+18. Job/saved/recommended/recruiter/admin/candidate lists dùng projection cần
+    thiết. Recruiter applications lấy JSON summary trực tiếp, không nạp snapshot
+    đầy đủ. E2e kiểm tra query/projection và payload.
+19. Search dùng predicate theo cột locale/fallback thay COALESCE giữa hai bảng
+    trong WHERE. Mẫu local 10.000 jobs/20.000 translations: query gốc 11,259ms,
+    query sửa 0,143ms, sử dụng index GIN. Không phải p95 production.
+20. Count và ID độc lập chạy song song; company hydration/open counts song song;
+    giữ thứ tự khi phụ thuộc dữ liệu/transaction. Không thêm query theo từng item.
+21. Migration AddPerformanceIndexes1796659000000 thêm 12 index cho notification,
+    applications, refresh token, company jobs, saved jobs và company slug.
+    Đã rollback/reapply thành công trên ltwnc_perf_test; metadata đánh dấu index
+    quản lý bằng migration để generator không xóa nhầm.
+22. Recruiter stats phân trang jobs (mặc định 20, tối đa 50), totals vẫn toàn bộ;
+    FE có pagination. E2e xác nhận totals không đổi theo trang.
+23. Recommendation lọc trước bằng indexed EXISTS kỹ năng phù hợp; scoring vẫn
+    tính trên toàn bộ skills của job, tối đa 20 kết quả; FE bỏ đọc full profile.
+24. Apply kiểm tra, snapshot và insert trong transaction; khóa job/company/user,
+    CV và profile phù hợp để không lưu snapshot trái với điều kiện vừa kiểm tra.
+    Không giữ khóa khi gọi dịch vụ mạng. E2e concurrency và quyền đạt.
+25. Upload multipart timeout FE 60s, Cloudinary 30s; cleanup avatar/logo cũ chạy
+    nền sau khi lưu DB, có log lỗi. Giữ pipeline upload đang có kiểm quyền.
+    Signed direct upload là lựa chọn kiến trúc tương lai, chưa triển khai; file
+    vẫn đi qua Next/Nest nên còn chi phí truyền/buffer theo kích thước upload.
+26. Draft debounce 400ms, flush pagehide/unmount; bỏ parse/write storage từng
+    ký tự, memoize initial model. Thu hẹp watch của form; Markdown chỉ tải khi
+    preview. Regression test kiểm tra persistence và hành vi form.
+27. Bỏ filesystem i18n loader không dùng và tree messages dư trong provider;
+    Redux chỉ bọc profile editor. Logo/avatar đã resize ở backend, giữ đường ảnh
+    hiện có; chưa có đo bytes/LCP production để biện minh thay CDN ảnh toàn hệ thống.
+28. Search UI max100 khớp schema; recruiter title theo locale; email dẫn đến đơn
+    cụ thể; FE/BE dùng chung markdown-it renderer an toàn qua shared subpath.
+29. Reconcile ngay cả SSE live phát hiện thay đổi giữa các API instance trong
+    chu kỳ 30s khi tab visible. Chưa triển khai Redis pub/sub; cần shared broker
+    nếu yêu cầu nhận ngay tức thì giữa nhiều instance. SSE timeout/buffering của
+    hosting production chưa được kiểm chứng từ môi trường local.
+30. Pool/connect/statement/query deadline được cấu hình rõ; env.example mô tả
+    giới hạn pool. HTTP timing bắt đầu trước guard, gồm lỗi/abort, tách tuổi stream;
+    request ID và slow-query log 500ms. Đây chưa phải hệ thống APM/pool-wait tracing
+    hoặc số đo CPU/event-loop của hosting production.
+
+PHÁT HIỆN THÊM TRONG LƯỢT RÀ SOÁT/HTTP
+
+- dynamicParams=false ở locale layout kết hợp generateStaticParams=[] của job
+  khiến job slug mới luôn 404. Bỏ khóa dynamic params toàn cây; locale vẫn được
+  kiểm tra hợp lệ. Job page đọc header nên bỏ prerender route, cache dữ liệu API
+  theo entity thay vì HTML. Manifest và HTTP xác nhận tin mới trả 200.
+- Header request ID ngẫu nhiên làm đổi Next data cache key mỗi lần đọc: chỉ tạo
+  request ID riêng cho fetch không cache, giữ cache key ổn định của dữ liệu public.
+- Chi tiết JobActions chỉ nhận id/slug/skills/accepting, tránh gửi toàn bộ nội dung
+  HTML/Markdown trong client props. Job hết hạn được chặn tại thời điểm render,
+  kể cả body dữ liệu trước đó đã nằm trong cache.
+- Truy vấn revision thông báo lấy bản ghi updated_at mới nhất bằng index; count
+  chưa đọc có index riêng, tránh aggregate toàn bộ payload lịch sử mỗi lần poll.
+  E2e với PostgreSQL đã phát hiện và xác nhận sửa đúng tên cột snake_case.
+
+KIỂM CHỨNG ĐÃ ĐẠT
+
+- npm run check: format, lint, typecheck; shared 15 suites/215 tests;
+  API unit 41 suites/288 tests; FE 41 files/291 tests đạt, 1 test bị runner bỏ qua.
+- npm run test:e2e -w @ltwnc/api: 31 suites, 227 tests đạt trên ltwnc_perf_test,
+  gồm OpenAPI đồng bộ, permissions, SSE, concurrency và performance contracts.
+- Build API và Next production thành công. OpenAPI được export lại từ DTO hiện tại.
+- Migration mới down/up thành công trên DB kiểm thử riêng, không dùng DB production.
+- EXPLAIN ANALYZE: docs/performance/sql-verification.json, fixture transaction rollback.
+- HTTP production build local: docs/performance/runtime-verification.json.
+  Recruiter: 1 auth/me + 1 company + 1 stats qua nhiều layout/page.
+  Warm job detail: 1 identity nhẹ, 0 content refetch.
+  Entity webhook: refetch tin liên quan, giữ cache tin khác.
+  Recommended render đúng, không profile preflight; context 1 protected request;
+  notification GET không auth/me preflight; giữ 404/308/private redirect và
+  browser session không lộ backend tokens.
+
+ÁP DỤNG VÀ GIỚI HẠN
+
+Khi triển khai phải build shared/API/web cùng phiên bản vì API notes/stats/context
+và shared DTO đã đổi. Chạy migration theo quy trình dự án trước khi bật bản API
+mới: npm run migration:run:prod -w @ltwnc/api, với DATABASE_DIRECT_URL/DATABASE_URL
+đúng của môi trường đích. Index thường có thể khóa ghi khi tạo; chọn maintenance
+window phù hợp quy mô DB. Không chạy migration production tự động từ đợt audit này.
+
+Cần cấu hình REVALIDATE_URL và cùng REVALIDATE_SECRET giữa API/web để invalidation
+chủ động hoạt động; nếu tắt webhook dữ liệu public dùng TTL. Tổng DB_POOL_MAX của
+các instance phải nằm trong budget DB. Các script start/verify/benchmark-performance
+chỉ phục vụ local, dùng secrets giả và DB ltwnc_perf_test; không dùng để deploy.
+
+Số đo local là mẫu xác nhận query/cache/call count, không phải tải đồng thời hay
+p50/p95/LCP/INP production. Hosting cold start, vùng FE/API/DB, Neon wake-up,
+CDN/SSE buffering, thiết bị người dùng cần telemetry production để kết luận.
+Không khẳng định đã loại bỏ mọi nguồn lag ngoài mã nguồn hoặc phần trăm tăng tốc.

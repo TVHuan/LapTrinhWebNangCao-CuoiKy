@@ -1,4 +1,4 @@
-import type { Locale, UserRole } from '@ltwnc/shared';
+import type { AuthUser, Locale, UserRole } from '@ltwnc/shared';
 
 /** User đã xác thực, do JwtStrategy đọc từ DB và gắn vào `req.user`. */
 export interface RequestUser {
@@ -9,4 +9,5 @@ export interface RequestUser {
   preferredLocale: Locale;
   /** Thời điểm access token hết hạn (ms); SSE đóng stream lúc này. */
   tokenExpiresAt?: number;
+  authUser?: AuthUser;
 }

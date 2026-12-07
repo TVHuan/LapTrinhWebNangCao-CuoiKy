@@ -1,155 +1,194 @@
 'use client';
-
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { fetchUnreadCountAction } from './actions';
-
-import type { Locale } from '@ltwnc/shared';
-
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { fetchUnreadCount } from './client';
+import type { Locale, UnreadCount } from '@ltwnc/shared';
 export type StreamConnectionState = 'connecting' | 'live' | 'reconnecting' | 'polling';
-
 export interface UseNotificationStreamOptions {
   locale: Locale;
+  userId?: string;
   initialUnreadCount?: number;
   enabled?: boolean;
   onNewNotification?: () => void;
 }
-
-const MAX_SSE_RETRIES = 3;
-const POLL_INTERVAL_MS = 30_000;
-
-/**
- * Maintains at most one SSE connection per mounted notification consumer,
- * with exponential backoff reconnect and automatic polling fallback.
- */
+type Snapshot = { unreadCount: number; connectionState: StreamConnectionState; revision?: string };
+// A store exists only while at least one authenticated consumer is mounted. No
+// tokens or account data survive the last unsubscribe (logout/account switches).
+class NotificationChannel {
+  snapshot: Snapshot = { unreadCount: 0, connectionState: 'connecting' };
+  listeners = new Set<() => void>();
+  changes = new Set<() => void>();
+  source: EventSource | null = null;
+  timer: ReturnType<typeof setTimeout> | null = null;
+  reconcileTimer: ReturnType<typeof setInterval> | null = null;
+  pending: Promise<void> | null = null;
+  retries = 0;
+  received = false;
+  generation = 0;
+  events = 0;
+  openedAt = 0;
+  constructor(readonly locale: Locale) {}
+  update(patch: Partial<Snapshot>) {
+    this.snapshot = { ...this.snapshot, ...patch };
+    this.listeners.forEach((fn) => fn());
+  }
+  accept(value: UnreadCount) {
+    if (!Number.isFinite(value.count)) return;
+    const changed =
+      this.received &&
+      (value.count !== this.snapshot.unreadCount ||
+        (value.revision !== undefined && value.revision !== this.snapshot.revision));
+    this.received = true;
+    this.update({ unreadCount: value.count, revision: value.revision });
+    if (changed) this.changes.forEach((fn) => fn());
+  }
+  refresh = () => {
+    if (this.pending) return this.pending;
+    const generation = this.generation;
+    const events = this.events;
+    this.pending = fetchUnreadCount(this.locale)
+      .then((res) => {
+        if (
+          this.generation === generation &&
+          this.listeners.size &&
+          events === this.events &&
+          res.ok &&
+          res.data
+        )
+          this.accept(res.data);
+      })
+      .finally(() => {
+        if (this.generation === generation) this.pending = null;
+      });
+    return this.pending;
+  };
+  connect = () => {
+    if (!this.listeners.size || document.hidden) return;
+    this.source?.close();
+    if (typeof EventSource === 'undefined') {
+      this.update({ connectionState: 'polling' });
+      void this.refresh();
+      return;
+    }
+    this.openedAt = Date.now();
+    const source = new EventSource('/api/notifications/stream');
+    this.source = source;
+    this.update({ connectionState: this.retries ? 'reconnecting' : 'connecting' });
+    source.onopen = () => {
+      if (source !== this.source) return;
+      this.openedAt = Date.now();
+      this.update({ connectionState: 'live' });
+    };
+    const event = (message: MessageEvent) => {
+      if (source !== this.source) return;
+      try {
+        const data = JSON.parse(String(message.data)) as UnreadCount & { unreadCount?: number };
+        this.events += 1;
+        this.accept({ ...data, count: data.count ?? data.unreadCount! });
+      } catch {
+        void this.refresh();
+      }
+    };
+    source.onmessage = event;
+    source.addEventListener('unread-count', event);
+    source.onerror = () => {
+      if (source !== this.source) return;
+      source.close();
+      this.source = null;
+      if (Date.now() - this.openedAt >= 30_000) this.retries = 0;
+      this.retries += 1;
+      const polling = this.retries > 3;
+      this.update({ connectionState: polling ? 'polling' : 'reconnecting' });
+      if (polling) void this.refresh();
+      this.timer = setTimeout(
+        this.connect,
+        polling ? 60_000 : Math.min(15_000, 1000 * 2 ** this.retries),
+      );
+    };
+  };
+  visibility = () => {
+    if (document.hidden) {
+      this.source?.close();
+      this.source = null;
+      if (this.timer) clearTimeout(this.timer);
+    } else {
+      void this.refresh();
+      this.connect();
+    }
+  };
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    if (this.listeners.size === 1) {
+      this.connect();
+      // Reconcile even with a live stream: catches missed events, same-count list
+      // changes and events committed on another API instance. No overlap/hidden polling.
+      this.reconcileTimer = setInterval(() => {
+        if (!document.hidden) void this.refresh();
+      }, 30_000);
+      document.addEventListener('visibilitychange', this.visibility);
+    }
+    return () => {
+      this.listeners.delete(listener);
+      if (this.listeners.size) return;
+      this.generation += 1;
+      this.source?.close();
+      this.source = null;
+      if (this.timer) clearTimeout(this.timer);
+      if (this.reconcileTimer) clearInterval(this.reconcileTimer);
+      document.removeEventListener('visibilitychange', this.visibility);
+      this.pending = null;
+      this.received = false;
+      this.retries = 0;
+      this.snapshot = { unreadCount: 0, connectionState: 'connecting' };
+    };
+  };
+  getSnapshot = () => this.snapshot;
+}
+const channels = new Map<string, NotificationChannel>();
+function channelFor(locale: Locale, userId?: string) {
+  const key = `${locale}:${userId ?? 'session'}`;
+  let channel = channels.get(key);
+  if (!channel) {
+    channel = new NotificationChannel(locale);
+    if (channels.size >= 20) {
+      for (const [oldKey, old] of channels) if (!old.listeners.size) channels.delete(oldKey);
+    }
+    channels.set(key, channel);
+  }
+  return channel;
+}
 export function useNotificationStream({
   locale,
+  userId,
   initialUnreadCount = 0,
   enabled = true,
   onNewNotification,
 }: UseNotificationStreamOptions) {
-  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
-  const [connectionState, setConnectionState] = useState<StreamConnectionState>('connecting');
-  const retriesRef = useRef(0);
-  const onNewRef = useRef(onNewNotification);
-
+  const channel = useMemo(() => channelFor(locale, userId), [locale, userId]);
+  const initial = useMemo<Snapshot>(
+    () => ({ unreadCount: initialUnreadCount, connectionState: 'connecting' }),
+    [initialUnreadCount],
+  );
+  const disabledSubscribe = useCallback(() => () => {}, []);
+  const snapshot = useSyncExternalStore(
+    enabled ? channel.subscribe : disabledSubscribe,
+    channel.getSnapshot,
+    () => initial,
+  );
+  const callback = useRef(onNewNotification);
   useEffect(() => {
-    onNewRef.current = onNewNotification;
+    callback.current = onNewNotification;
   }, [onNewNotification]);
-
-  const refreshUnreadCount = useCallback(async () => {
-    const res = await fetchUnreadCountAction(locale);
-    if (res.ok && res.data) {
-      setUnreadCount(res.data.count);
-    }
-  }, [locale]);
-
   useEffect(() => {
     if (!enabled) return;
-
-    let active = true;
-    let eventSource: EventSource | null = null;
-    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-    let pollTimer: ReturnType<typeof setInterval> | null = null;
-
-    void fetchUnreadCountAction(locale).then((res) => {
-      if (active && res.ok && res.data) {
-        setUnreadCount(res.data.count);
-      }
-    });
-
-    const startPolling = () => {
-      if (!active || pollTimer) return;
-      setConnectionState('polling');
-      pollTimer = setInterval(() => {
-        void fetchUnreadCountAction(locale).then((res) => {
-          if (active && res.ok && res.data) {
-            setUnreadCount(res.data.count);
-          }
-        });
-      }, POLL_INTERVAL_MS);
-    };
-
-    const connect = () => {
-      if (!active) return;
-      if (typeof EventSource === 'undefined') {
-        // Trình duyệt không hỗ trợ SSE: chuyển hẳn sang polling và báo đúng trạng thái.
-        startPolling();
-        return;
-      }
-
-      if (retriesRef.current > 0) {
-        setConnectionState('reconnecting');
-      }
-      eventSource = new EventSource('/api/notifications/stream');
-
-      eventSource.onopen = () => {
-        if (!active) return;
-        retriesRef.current = 0;
-        setConnectionState('live');
-      };
-
-      const handleEvent = (event: MessageEvent) => {
-        if (!active) return;
-        try {
-          const parsed = JSON.parse(String(event.data)) as { unreadCount?: number; count?: number };
-          if (typeof parsed.unreadCount === 'number') {
-            setUnreadCount(parsed.unreadCount);
-          } else if (typeof parsed.count === 'number') {
-            setUnreadCount(parsed.count);
-          } else {
-            void fetchUnreadCountAction(locale).then((res) => {
-              if (active && res.ok && res.data) {
-                setUnreadCount(res.data.count);
-              }
-            });
-          }
-        } catch {
-          void fetchUnreadCountAction(locale).then((res) => {
-            if (active && res.ok && res.data) {
-              setUnreadCount(res.data.count);
-            }
-          });
-        }
-        onNewRef.current?.();
-      };
-
-      eventSource.onmessage = handleEvent;
-      // Backend NestJS phát `event: unread-count` với data `{ count }` (xem notification-stream.service).
-      eventSource.addEventListener('unread-count', handleEvent);
-      eventSource.addEventListener('notification', handleEvent);
-      eventSource.addEventListener('unread', handleEvent);
-
-      eventSource.onerror = () => {
-        eventSource?.close();
-        eventSource = null;
-        if (!active) return;
-
-        retriesRef.current += 1;
-        if (retriesRef.current > MAX_SSE_RETRIES) {
-          startPolling();
-          return;
-        }
-        setConnectionState('reconnecting');
-        const delayMs = Math.min(15_000, 1000 * 2 ** retriesRef.current);
-        reconnectTimer = setTimeout(connect, delayMs);
-      };
-    };
-
-    connect();
-
+    const changed = () => callback.current?.();
+    channel.changes.add(changed);
     return () => {
-      active = false;
-      eventSource?.close();
-      if (reconnectTimer) clearTimeout(reconnectTimer);
-      if (pollTimer) clearInterval(pollTimer);
+      channel.changes.delete(changed);
     };
-  }, [enabled, locale]);
-
+  }, [channel, enabled]);
   return {
-    unreadCount,
-    setUnreadCount,
-    connectionState,
-    refreshUnreadCount,
+    ...snapshot,
+    unreadCount: channel.received ? snapshot.unreadCount : initialUnreadCount,
+    refreshUnreadCount: channel.refresh,
   };
 }

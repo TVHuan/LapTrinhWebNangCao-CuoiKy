@@ -9,6 +9,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./markdown": {
+      "types": "./dist/domain/markdown.d.ts",
+      "default": "./dist/domain/markdown.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
     }
   },
   "files": [
@@ -28,9 +36,11 @@
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "jest": "^30.5.2",
-    "ts-jest": "^29.4.15"
+    "ts-jest": "^29.4.15",
+    "@types/markdown-it": "^14.2.0"
   },
   "dependencies": {
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "markdown-it": "^15.0.3"
   }
 }

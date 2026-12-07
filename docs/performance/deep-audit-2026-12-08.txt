@@ -1,0 +1,88 @@
+RÀ SOÁT SÂU ĐỘ CHẬM THỰC TẾ — 08/12/2026
+
+ẢNH VÀ CHẾ ĐỘ CHẠY
+Ảnh là development indicator của Next.js, không phải bằng chứng Turbopack lỗi.
+Process thực tế: next dev -p 3000; NestJS start --watch. FE dùng API localhost:4000,
+DB localhost:5435. Không thấy FE local trỏ API hoặc DB remote ở lượt này.
+next dev biên dịch route theo nhu cầu, có HMR/debug; local không đồng nghĩa với
+ít chi phí hơn production đã build/minify. Static là thông tin loại route,
+không phải giới hạn CPU/render. Không giấu indicator để giả là đã sửa hiệu năng.
+Nguồn đối chiếu: Next.js 16.4.6 trong node_modules/next/dist/docs và:
+https://nextjs.org/docs/app/api-reference/config/next-config-js/devIndicators
+https://nextjs.org/docs/app/guides/local-development
+
+SỐ ĐO HTTP
+deep-local-http-2026-12-08.json: mỗi URL 3 request nối tiếp, không cookie và chỉ
+read-only. Không phải thời gian paint/CPU của browser.
+- /meta/skills: 57ms lần đầu, 8–9ms các lần sau.
+- /jobs?limit=6&lang=vi: 13–28ms.
+- HTML trang chủ: 189–242ms.
+- HTML /vi/jobs: 1.153ms lần đầu, 277–358ms các lần sau.
+- HTML /vi/companies: 890ms lần đầu, 158–197ms các lần sau.
+Trace dev có compile-path tối đa khoảng 1.394ms. Không quy toàn bộ TTFB cho DB.
+Các span dài nhất 11–35 giây thuộc /api/notifications/stream: thời gian sống SSE,
+không phải 35 giây render. SSE/HMR còn pending không đồng nghĩa trang bị treo.
+
+PHÁT HIỆN BUNDLE VÀ PHẦN ĐÃ SỬA
+Header -> notification-link.ts chỉ cần NotificationType/Role nhưng import root
+@ltwnc/shared. Shared build CommonJS; index re-export cả schema. Analyzer xác
+nhận client profile kéo cả cây schema/Zod. BE nhanh không giải quyết chi phí đó.
+- Thêm @ltwnc/shared/client chỉ export runtime enum/error/domain thuần, không
+  import schema/Zod; DTO vẫn có qua type-only export. Root entry giữ tương thích.
+- Chuyển 34 import runtime nhẹ trong FE sang entry này.
+- Thêm test ném lỗi nếu entry client kéo Zod vào.
+- DatePicker giữ trigger/ngày đã chọn, chỉ import Calendar khi mở popup. Loading
+  lịch nằm trong popup, không bọc hoặc chặn cả profile.
+- Bỏ date-fns chỉ dùng để format YYYY-MM-DD. Giữ local date, không dùng UTC
+  toISOString gây lệch ngày. Calendar import locale vi/en-US trực tiếp.
+- Không xóa validation của form hoặc tắt kiểm tra dữ liệu để giảm bundle.
+
+PRODUCTION ANALYZER TRÊN CÙNG ROUTE /[locale]/candidate/profile
+                                        Trước        Sau
+JS client ban đầu (module bytes)        1.414.235      836.185
+Số module client                            634          346
+Zod trong JS ban đầu                     566.423      105.887
+react-day-picker trong JS ban đầu         42.721            0
+Giảm 578.050 byte, khoảng 40,9% phần mã JS ban đầu được analyzer thống kê.
+Zod còn lại phục vụ validation nháp; lịch vẫn tải khi người dùng mở.
+Chi tiết: deep-bundle-before-2026-12-08.json / deep-bundle-after-2026-12-08.json.
+Phương pháp: union JS output của bootstrap/render-dependent groups, loại async
+load groups, cộng part.size của client output; có cả boundary lỗi mà analyzer
+liệt kê. Không phải byte gzip truyền mạng hoặc khẳng định INP nhanh hơn 40,9%.
+Raw graph được giữ local, không commit: bundle-before-2026-12-08.jsonl /
+bundle-after-2026-12-08.jsonl. Có thể export lại bằng lệnh bên dưới.
+
+Tái tạo từ apps/web, không khởi chạy analyzer server:
+node ../../node_modules/next/dist/bin/next analyze --output --snapshot deep-after
+node ../../node_modules/next/dist/bin/next analyze export --snapshot deep-after --route "/[locale]/candidate/profile"
+Snapshot nằm trong .next/diagnostics/analyze; analyzer không thay thế app build.
+
+ĐỐI CHIẾU TRÌNH DUYỆT ĐANG DÙNG
+Đã xem cửa sổ Edge localhost:3000 hiện có, mở profile và chuyển bước. Không lưu
+hoặc sửa field/tài khoản. Chi tiết: deep-browser-observation-2026-12-08.json.
+- Trước: 8.293.615 byte resources, chỉ 27.902 byte truyền lại nhờ cache.
+- Sau reload bản sửa: 6.687.768 byte resources; dev tooling vẫn chiếm đáng kể.
+- Thông tin cơ bản -> Học vấn -> Kỹ năng -> Dự án hiển thị được form đã chọn,
+  không đổi route và không gọi lưu hồ sơ; có poll notification count riêng.
+- Chưa tái hiện được chuyển bước profile đứng chờ nhiều giây trong lượt này.
+- Chưa ghi nhận INP/Event Timing hoặc React commit time chính thức từ UI.
+Thời gian load trước/sau trong JSON không phải so sánh có kiểm soát: lần sau
+có biên dịch lại và kiểm thử cùng lúc. Không dùng chúng quảng cáo tăng tốc render.
+
+KIỂM CHỨNG VÀ GIỚI HẠN
+Build shared / production web, format / lint / typecheck toàn monorepo đạt.
+Shared 216 test đạt, API unit 288 test đạt, FE 42 file / 296 test đạt / 1 bỏ qua.
+Test deadline đợi Calendar sẵn sàng, không giả định tải code đồng bộ.
+Test Calendar xác nhận chưa load khi đóng; mở rồi chọn ngày đúng và đóng popup.
+Chưa có INP/CPU trên máy tải nặng hoặc telemetry production hosting. Form recruiter
+thực sự validate vẫn cần Zod. Entry nhẹ xử lý schema kéo thừa vào shell/header,
+không biến mọi form thành 0 JS. Chưa đo antivirus/I/O Windows/extension/throttling;
+không thay cấu hình bảo mật hoặc tự nâng version Next dựa trên giả thuyết.
+
+CÁCH ĐÁNH GIÁ TỐC ĐỘ SỬ DỤNG
+Production build mới đã tạo. Dừng terminal FE dev cổng 3000, chạy tại repository:
+  npm run start -w @ltwnc/web
+Giữ API localhost:4000 đang chạy. Đây là production local, không deploy ngoài.
+Để tự build lại: npm run build:shared; npm run build -w @ltwnc/web.
+So cùng tài khoản/dữ liệu/mạng, tách lần đầu/lần sau; tránh chạy build/test nặng
+đồng thời lúc đo. Không dùng biểu tượng N hay SSE pending làm thước đo.

@@ -64,12 +64,12 @@ export class UsersService {
       await this.cloudinary.deleteImage(uploaded.publicId);
       throw error;
     }
-    if (user.avatarPublicId) await this.cloudinary.deleteImage(user.avatarPublicId);
+    if (user.avatarPublicId) void this.cloudinary.deleteImage(user.avatarPublicId);
     return { avatarUrl: uploaded.url };
   }
 
-  findById(id: string): Promise<User | null> {
-    return this.users.findOneBy({ id });
+  findById(id: string, manager?: EntityManager): Promise<User | null> {
+    return (manager ? manager.getRepository(User) : this.users).findOneBy({ id });
   }
 
   /** Kèm `passwordHash` (mặc định cột này không được select). */

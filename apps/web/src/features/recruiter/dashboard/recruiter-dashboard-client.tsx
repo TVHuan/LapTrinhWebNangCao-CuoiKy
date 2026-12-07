@@ -2,8 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-import { ApplicationStatus, CompanyStatus } from '@ltwnc/shared';
+import { ApplicationStatus, CompanyStatus } from '@ltwnc/shared/client';
 
 import { StatCard } from '@/components/backoffice/stat-card';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +33,7 @@ export function RecruiterDashboardClient({
   stats,
   company,
 }: RecruiterDashboardClientProps) {
+  const router = useRouter();
   const msg = locale === 'en' ? enRecruiter : viRecruiter;
 
   const chartItems = Object.values(ApplicationStatus).map((status) => ({
@@ -122,6 +124,16 @@ export function RecruiterDashboardClient({
         <DataTable
           columns={columns}
           rows={stats.jobs}
+          pagination={
+            stats.jobsMeta
+              ? {
+                  page: stats.jobsMeta.page,
+                  limit: stats.jobsMeta.limit,
+                  totalPages: stats.jobsMeta.totalPages,
+                  onPageChange: (page) => router.push(`/${locale}/recruiter?page=${page}`),
+                }
+              : undefined
+          }
           getRowKey={(row) => row.jobId}
           emptyTitle={msg.dashboard.noJobs}
         />

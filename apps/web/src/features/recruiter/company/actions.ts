@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { Role, companyInfoSchema } from '@ltwnc/shared';
+import { companyInfoSchema } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import { apiData, assertBackofficeRole, toActionError } from '@/components/backoffice/api-client';
 

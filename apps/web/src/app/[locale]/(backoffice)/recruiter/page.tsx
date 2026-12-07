@@ -1,4 +1,4 @@
-import { Role } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import {
   apiData,
@@ -11,15 +11,18 @@ import type { RecruiterCompany, RecruiterStats } from '@ltwnc/shared';
 
 export default async function RecruiterDashboardPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const { token } = await requireBackofficeUser(locale, [Role.RECRUITER]);
 
+  const page = Math.max(1, Number((await searchParams).page) || 1);
   const [stats, company] = await Promise.all([
-    apiData<RecruiterStats>('/recruiter/stats', { locale, token }),
+    apiData<RecruiterStats>(`/recruiter/stats?page=${page}&limit=20`, { locale, token }),
     apiData<RecruiterCompany>('/recruiter/company', { locale, token }),
   ]);
 

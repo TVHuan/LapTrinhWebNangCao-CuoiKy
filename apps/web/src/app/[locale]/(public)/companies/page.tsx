@@ -38,7 +38,7 @@ export default async function Companies({
           { locale },
         )
       : Promise.reject(new Error('Invalid filters')),
-    getMeta(locale),
+    getMeta(locale, ['industries', 'locations']),
   ]);
   return (
     <>

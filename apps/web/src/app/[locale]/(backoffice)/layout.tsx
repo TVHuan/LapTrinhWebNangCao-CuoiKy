@@ -1,4 +1,4 @@
-import { Role } from '@ltwnc/shared';
+import { Role } from '@ltwnc/shared/client';
 
 import { normalizeLocale, requireBackofficeUser } from '@/components/backoffice/api-client';
 import { BackofficeShell } from '@/components/layouts/backoffice/backoffice-shell';

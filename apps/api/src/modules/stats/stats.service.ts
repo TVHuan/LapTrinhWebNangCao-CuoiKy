@@ -10,7 +10,9 @@ import {
   type Locale,
   type RecruiterJobStats,
   type RecruiterStats,
+  type PaginationQuery,
 } from '@ltwnc/shared';
+import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { DataSource } from 'typeorm';
 import { Application } from '../applications/entities/application.entity';
 import { Company } from '../companies/entities/company.entity';
@@ -98,9 +100,45 @@ export class StatsService {
   }
 
   /** Số đơn theo trạng thái của từng tin thuộc công ty, mới tạo trước, kèm tổng cộng. */
-  async recruiter(companyId: string | null): Promise<RecruiterStats> {
-    // Nhà tuyển dụng luôn có công ty; null chỉ là phòng hờ, trả số liệu rỗng.
-    return toRecruiterStats(companyId ? await this.jobApplicationCounts(companyId) : []);
+  async recruiter(
+    companyId: string | null,
+    query: PaginationQuery = { page: 1, limit: 20 },
+    lang: Locale = 'vi',
+  ): Promise<RecruiterStats> {
+    if (!companyId) return { ...toRecruiterStats([]), jobsMeta: paginate([], 0, query).meta };
+    const { skip, take } = toSkipTake(query);
+    const [ids, total, counts] = await Promise.all([
+      this.dataSource.getRepository(Job).find({
+        where: { companyId },
+        select: { id: true },
+        order: { createdAt: 'DESC', id: 'ASC' },
+        skip,
+        take,
+      }),
+      this.dataSource.getRepository(Job).countBy({ companyId }),
+      this.dataSource
+        .getRepository(Application)
+        .createQueryBuilder('app')
+        .innerJoin('app.job', 'job')
+        .select('COUNT(*)::int', 'total')
+        .addSelect(countByStatus('app.status', APPLICATION_STATUSES))
+        .where('job.companyId = :companyId', { companyId })
+        .getRawOne<Record<string, number>>(),
+    ]);
+    const stats = toRecruiterStats(
+      ids.length
+        ? await this.jobApplicationCounts(
+            companyId,
+            ids.map((row) => row.id),
+            lang,
+          )
+        : [],
+    );
+    return {
+      ...stats,
+      totals: { total: counts?.total ?? 0, byStatus: pickCounts(counts, APPLICATION_STATUSES) },
+      jobsMeta: paginate([], total, query).meta,
+    };
   }
 
   private jobCounts(): Promise<Record<string, number> | undefined> {
@@ -155,21 +193,28 @@ export class StatsService {
       .getRawMany<AdminStats['topCompanies'][number]>();
   }
 
-  private jobApplicationCounts(companyId: string): Promise<RawJobStats[]> {
+  private jobApplicationCounts(
+    companyId: string,
+    ids: string[],
+    lang: Locale,
+  ): Promise<RawJobStats[]> {
     return this.dataSource
       .getRepository(Job)
       .createQueryBuilder('job')
       .innerJoin('job.translations', 'vi', "vi.locale = 'vi'")
+      .leftJoin('job.translations', 'tl', 'tl.locale = :lang', { lang })
       .leftJoin(Application, 'app', 'app.jobId = job.id')
       .select('job.id', 'jobId')
-      .addSelect('vi.title', 'title')
+      .addSelect('COALESCE(tl.title,vi.title)', 'title')
       .addSelect('job.status', 'status')
       .addSelect('job.isHidden', 'isHidden')
       .addSelect('COUNT(app.id)::int', 'total')
       .addSelect(countByStatus('app.status', APPLICATION_STATUSES, 'app.id'))
       .where('job.companyId = :companyId', { companyId })
+      .andWhere('job.id IN (:...ids)', { ids })
       .groupBy('job.id')
       .addGroupBy('vi.title')
+      .addGroupBy('tl.title')
       .orderBy('job.createdAt', 'DESC')
       .addOrderBy('job.id', 'ASC')
       .getRawMany<RawJobStats>();

@@ -1,3 +1,6 @@
+import { ProfilesModule } from '../profiles/profiles.module';
+import { CvsModule } from '../cvs/cvs.module';
+import { JobContextController } from './job-context.controller';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CompaniesModule } from '../companies/companies.module';
@@ -21,9 +24,12 @@ import { RecruiterJobsService } from './recruiter-jobs.service';
   imports: [
     TypeOrmModule.forFeature([Job, JobTranslation, JobSkill, SavedJob]),
     CompaniesModule,
+    ProfilesModule,
+    CvsModule,
     NotificationsModule,
   ],
   controllers: [
+    JobContextController,
     RecruiterJobsController,
     PublicJobsController,
     SavedJobsController,

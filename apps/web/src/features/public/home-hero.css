@@ -1,0 +1,32 @@
+.hero-profile-cta {
+  position: absolute;
+  right: -2px;
+  bottom: -56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.hero-profile-cta .floating-note {
+  position: static;
+}
+.hero-profile-cta .btn {
+  background: #d9ecac;
+  color: #24452d;
+}
+@media (max-width: 800px) {
+  .hero .hero-art {
+    display: block;
+    min-height: 0;
+  }
+  .hero-art .path-card {
+    display: none;
+  }
+  .hero-profile-cta {
+    position: static;
+    align-items: flex-start;
+  }
+  .hero-profile-cta .floating-note {
+    transform: none;
+  }
+}

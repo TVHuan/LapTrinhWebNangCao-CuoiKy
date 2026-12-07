@@ -30,6 +30,7 @@ import {
 import type { RequestUser } from '../../common/types/request-user';
 import {
   ApplicationNoteDto,
+  ApplicationNotesQueryDto,
   ChangeApplicationStatusDto,
   CreateApplicationNoteDto,
   RecruiterApplicationDto,
@@ -84,27 +85,28 @@ export class RecruiterApplicationsController {
     summary: 'Ghi chú nội bộ của đơn, mới nhất lên trước',
     description: 'Chỉ nhà tuyển dụng công ty sở hữu tin thấy; ứng viên không bao giờ thấy.',
   })
-  @ApiDataResponse(ApplicationNoteDto, { isArray: true })
+  @ApiPaginatedResponse(ApplicationNoteDto)
   @ApiErrorResponses(...OWNED_ERRORS)
   listNotes(
     @CurrentUser() user: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<ApplicationNote[]> {
-    return this.service.listNotes(user.companyId, id);
+    @Query() query: ApplicationNotesQueryDto,
+  ): Promise<Paginated<ApplicationNote>> {
+    return this.service.listNotes(user.companyId, id, query);
   }
 
   @Post('applications/:id/notes')
   @ApiOperation({
     summary: 'Thêm ghi chú nội bộ (tối đa 2000 ký tự)',
-    description: 'Chỉ thêm, không sửa, không xóa. Trả cả danh sách ghi chú sau khi thêm.',
+    description: 'Chỉ thêm, không sửa, không xóa. Trả ghi chú vừa tạo.',
   })
-  @ApiDataResponse(ApplicationNoteDto, { status: HttpStatus.CREATED, isArray: true })
+  @ApiDataResponse(ApplicationNoteDto, { status: HttpStatus.CREATED })
   @ApiErrorResponses(HttpStatus.BAD_REQUEST, ...OWNED_ERRORS)
   addNote(
     @CurrentUser() user: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: CreateApplicationNoteDto,
-  ): Promise<ApplicationNote[]> {
+  ): Promise<ApplicationNote> {
     return this.service.addNote(user.id, user.companyId, id, body);
   }
 

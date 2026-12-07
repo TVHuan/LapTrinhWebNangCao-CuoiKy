@@ -1,3 +1,4 @@
+import '@/features/public/home-hero.css';
 import Link from 'next/link';
 import { ArrowRight, Search, ArrowUpRight, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -20,7 +21,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       revalidate: 300,
       tags: ['companies:list'],
     }),
-    getMeta(locale),
+    getMeta(locale, ['skills']),
   ]);
   return (
     <>
@@ -55,7 +56,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <label className="sr-only" htmlFor="home-search">
                 {t.keyword}
               </label>
-              <Input id="home-search" name="q" placeholder={t.keyword} maxLength={200} />
+              <Input id="home-search" name="q" placeholder={t.keyword} maxLength={100} />
               <FormSubmitButton
                 className="btn btn-primary"
                 pendingLabel={vi ? 'Đang tìm...' : 'Searching...'}
@@ -79,8 +80,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               )}
             </div>
           </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="path-card">
+          <div className="hero-art">
+            <div className="path-card" aria-hidden="true">
               <div className="art-head">
                 YOUR NEXT CHAPTER<span>START HERE ↗</span>
               </div>
@@ -120,8 +121,14 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 {vi ? 'HÀNH TRÌNH CỦA BẠN BẮT ĐẦU TỪ ĐÂY' : 'YOUR JOURNEY STARTS HERE'}
               </div>
             </div>
-            <div className="floating-note">
-              {vi ? 'Sẵn sàng cho bước tiếp theo?' : 'Ready for your next step?'}
+            <div className="hero-profile-cta">
+              <div className="floating-note">
+                {vi ? 'Sẵn sàng cho bước tiếp theo?' : 'Ready for your next step?'}
+              </div>
+              <Link className="btn" href={`/${locale}/register/candidate`}>
+                {vi ? 'Tạo hồ sơ miễn phí' : 'Create your profile'}
+                <ArrowUpRight size={18} />
+              </Link>
             </div>
           </div>
         </div>
@@ -180,24 +187,6 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             ) : (
               <EmptyState locale={locale} />
             )}
-          </div>
-        </div>
-      </section>
-      <section className="section">
-        <div className="container">
-          <div className="career-strip">
-            <div>
-              <h2>{vi ? 'Bắt đầu từ chính bạn.' : 'Your story starts with you.'}</h2>
-              <p>
-                {vi
-                  ? 'Tạo hồ sơ, thêm kỹ năng và khám phá cơ hội phù hợp.'
-                  : 'Build your profile, add your skills and find opportunities that fit.'}
-              </p>
-            </div>
-            <Link className="btn" href={`/${locale}/register/candidate`}>
-              {vi ? 'Tạo hồ sơ miễn phí' : 'Create your profile'}
-              <ArrowUpRight size={18} />
-            </Link>
           </div>
         </div>
       </section>
