@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import './job-card.css';
+import './company-card.css';
 import { safeExternalUrl } from '@/lib/urls';
-import { ArrowRight, Building2, MapPin, Search, Banknote, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Building2, Search, ArrowUpRight } from 'lucide-react';
 import type { PublicJobListItem, PublicCompanyListItem, PaginationMeta } from '@ltwnc/shared';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
@@ -51,12 +53,24 @@ export function salary(
     }).format(n);
   return `${job.salaryMin !== null ? fmt(job.salaryMin) : '…'} – ${job.salaryMax !== null ? fmt(job.salaryMax) : '…'} ${job.currency}`;
 }
-export function CompanyLogo({ name, url }: { name: string; url?: string | null }) {
+export function CompanyLogo({
+  name,
+  url,
+  size = 47,
+}: {
+  name: string;
+  url?: string | null;
+  size?: number;
+}) {
   const src = safeExternalUrl(url);
   return (
-    <span className="company-logo" aria-hidden="true">
+    <span
+      className="company-logo"
+      style={size === 47 ? undefined : { width: size, height: size }}
+      aria-hidden="true"
+    >
       {src ? (
-        <Image src={src} width={47} height={47} unoptimized alt="" />
+        <Image src={src} width={size} height={size} unoptimized alt="" />
       ) : (
         name.slice(0, 2).toUpperCase()
       )}
@@ -79,46 +93,43 @@ export function JobCard({
   locale: Locale;
   children?: React.ReactNode;
 }) {
-  const t = dictionary(locale);
+  const jobHref = `/${job.locale}/jobs/${job.slug}`;
   return (
     <article className="job-card">
-      <div className="job-card-top">
-        <CompanyLogo name={job.company.name} url={job.company.logoUrl} />
-        <span className="pill">{workModeLabel(job.workMode, locale)}</span>
+      <div className="job-card-main">
+        <CompanyLogo name={job.company.name} url={job.company.logoUrl} size={88} />
+        <div className="job-card-heading">
+          <Link className="job-title" href={jobHref} title={job.title}>
+            <h3>{job.title}</h3>
+          </Link>
+          <Link
+            className="company-name"
+            href={`/${job.company.locale}/companies/${job.company.slug}`}
+            title={job.company.name}
+          >
+            {job.company.name}
+          </Link>
+          <span className="job-card-work-mode">{workModeLabel(job.workMode, locale)}</span>
+        </div>
       </div>
-      <Link className="job-title" href={`/${job.locale}/jobs/${job.slug}`}>
-        <h3>{job.title}</h3>
-        <ArrowUpRight size={19} />
-      </Link>
-      <Link className="company-name" href={`/${job.company.locale}/companies/${job.company.slug}`}>
-        {job.company.name}
-      </Link>
-      <div className="job-meta">
-        <span>
-          <MapPin size={15} />
-          {job.location?.name ?? (locale === 'vi' ? 'Làm việc từ xa' : 'Remote')}
-        </span>
-        <span className="salary">
-          <Banknote size={15} />
-          {salary(job, locale)}
-        </span>
+      <div className="job-card-summary">
+        <div className="job-meta">
+          <span className="salary">{salary(job, locale)}</span>
+          <span>{job.location?.name ?? (locale === 'vi' ? 'Làm việc từ xa' : 'Remote')}</span>
+        </div>
+        <Link
+          className="job-card-open"
+          href={jobHref}
+          aria-label={`${locale === 'vi' ? 'Xem chi tiết' : 'View details'}: ${job.title}`}
+        >
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </Link>
       </div>
-      <div className="tags">
-        {job.skills.slice(0, 3).map((s) => (
-          <span key={s.id}>{s.name}</span>
-        ))}
-        {job.skills.length > 3 && <span>+{job.skills.length - 3}</span>}
-      </div>
-      <div className="job-bottom">
-        <span>
-          {t.deadline}:{' '}
-          {new Date(job.expiresAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB')}
-        </span>
-        {children ?? <ArrowRight size={17} />}
-      </div>
+      {children && <div className="job-card-extra">{children}</div>}
     </article>
   );
 }
+
 export function CompanyCard({
   company,
   locale,
@@ -128,16 +139,22 @@ export function CompanyCard({
 }) {
   return (
     <Link className="company-card" href={`/${company.locale}/companies/${company.slug}`}>
-      <CompanyLogo name={company.name} url={company.logoUrl} />
-      <h3>{company.name}</h3>
-      <p>{company.industry?.name ?? '—'}</p>
-      <span>
-        <Building2 size={15} />
-        {company.location?.name ?? '—'}
-      </span>
-      <div className="company-card-bottom">
-        {company.openJobCount} {locale === 'vi' ? 'vị trí đang tuyển' : 'open positions'}
-        <ArrowUpRight size={17} />
+      <div className="company-card-header">
+        <CompanyLogo name={company.name} url={company.logoUrl} size={56} />
+        <span className="company-card-industry" title={company.industry?.name}>
+          {company.industry?.name ?? '—'}
+        </span>
+        <ArrowUpRight className="company-card-arrow" size={18} aria-hidden="true" />
+      </div>
+      <h3 title={company.name}>{company.name}</h3>
+      <div className="company-card-details">
+        <span className="company-card-location" title={company.location?.name}>
+          <Building2 size={14} aria-hidden="true" />
+          <span>{company.location?.name ?? '—'}</span>
+        </span>
+        <span className="company-card-vacancies">
+          {company.openJobCount} {locale === 'vi' ? 'vị trí' : 'open positions'}
+        </span>
       </div>
     </Link>
   );
