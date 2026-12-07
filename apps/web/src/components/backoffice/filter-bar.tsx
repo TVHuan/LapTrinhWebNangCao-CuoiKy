@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +36,7 @@ export function FilterBar({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
+  const [isNavigating, startTransition] = useTransition();
 
   function updateParams(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -48,7 +49,7 @@ export function FilterBar({
       }
     }
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
   }
 
   function handleSubmit(event: FormEvent) {
@@ -58,7 +59,7 @@ export function FilterBar({
 
   function handleReset() {
     setQuery('');
-    router.push(pathname);
+    startTransition(() => router.push(pathname));
   }
 
   return (
@@ -88,10 +89,16 @@ export function FilterBar({
       ))}
 
       <div className="flex gap-2">
-        <Button type="submit" size="md">
+        <Button type="submit" size="md" loading={isNavigating}>
           {submitLabel}
         </Button>
-        <Button type="button" variant="outline" size="md" onClick={handleReset}>
+        <Button
+          type="button"
+          variant="outline"
+          size="md"
+          onClick={handleReset}
+          loading={isNavigating}
+        >
           {resetLabel}
         </Button>
       </div>

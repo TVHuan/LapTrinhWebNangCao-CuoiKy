@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { CompanyStatus } from '@ltwnc/shared';
@@ -45,11 +45,12 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isNavigating, startTransition] = useTransition();
 
   function changePage(nextPage: number) {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    router.push(`${pathname}?${params.toString()}`);
+    startTransition(() => router.push(`${pathname}?${params.toString()}`));
   }
 
   async function handleApprove() {
@@ -157,6 +158,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       />
 
       <DataTable
+        loading={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

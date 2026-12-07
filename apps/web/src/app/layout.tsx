@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import './globals.css';
 
+import { NavigationFeedback } from '@/components/ui/navigation-feedback';
 import { AppProvider } from '@/providers/app-provider';
 
 export const metadata: Metadata = {
@@ -25,6 +26,9 @@ export default function RootLayout({
         {/* Redux generates internal action IDs; defer it beyond the static shell. */}
         <Suspense fallback={<p role="status">Đang tải...</p>}>
           <AppProvider>
+            <Suspense fallback={null}>
+              <NavigationFeedback />
+            </Suspense>
             <a href="#main-content" className="skip-link">
               Bỏ qua điều hướng / Skip to content
             </a>

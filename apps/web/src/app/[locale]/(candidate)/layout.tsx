@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth/require-user';
 import { SiteHeader } from '@/components/layouts/public/site-header';
 import { CandidateNav } from '@/components/layouts/candidate/candidate-nav';
 import { logoutAction } from '@/features/auth/actions';
+import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import type { Locale } from '@/lib/routes';
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Layout({
@@ -25,9 +26,12 @@ export default async function Layout({
             {locale === 'vi' ? 'Xin chào' : 'Hello'}, <strong>{user.name}</strong>
           </p>
           <form action={logoutAction.bind(null, locale)}>
-            <button className="text-link text-xs">
+            <FormSubmitButton
+              className="text-link inline-flex items-center gap-2 text-xs"
+              pendingLabel={locale === 'vi' ? 'Đang đăng xuất...' : 'Signing out...'}
+            >
               {locale === 'vi' ? 'Đăng xuất' : 'Sign out'} ↗
-            </button>
+            </FormSubmitButton>
           </form>
         </div>
         <div className="workspace">

@@ -1,12 +1,13 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Pagination } from '@/components/ui/pagination';
+import { Spinner } from '@/components/ui/spinner';
 import enNotifications from '@/messages/en/notifications.json';
 import enUi from '@/messages/en/ui.json';
 import viNotifications from '@/messages/vi/notifications.json';
@@ -39,6 +40,8 @@ export function NotificationsPageClient({
 
   const [items, setItems] = useState(initialData.data);
   const [busyAll, setBusyAll] = useState(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [isNavigating, startTransition] = useTransition();
 
   const { unreadCount, setUnreadCount, connectionState } = useNotificationStream({
     locale,
@@ -56,28 +59,33 @@ export function NotificationsPageClient({
       params.delete('unread');
     }
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
   }
 
   function setPage(nextPage: number) {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    router.push(`${pathname}?${params.toString()}`);
+    startTransition(() => router.push(`${pathname}?${params.toString()}`));
   }
 
   async function handleOpenNotification(item: NotificationItem) {
-    if (!item.readAt) {
-      const res = await markNotificationReadAction(locale, item.id);
-      if (res.ok) {
-        setUnreadCount((prev) => Math.max(0, prev - 1));
-        setItems((prev) =>
-          prev.map((entry) =>
-            entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
-          ),
-        );
+    setOpeningId(item.id);
+    try {
+      if (!item.readAt) {
+        const res = await markNotificationReadAction(locale, item.id);
+        if (res.ok) {
+          setUnreadCount((prev) => Math.max(0, prev - 1));
+          setItems((prev) =>
+            prev.map((entry) =>
+              entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
+            ),
+          );
+        }
       }
+      startTransition(() => router.push(getNotificationHref(item, locale, role)));
+    } finally {
+      setOpeningId(null);
     }
-    router.push(getNotificationHref(item, locale, role));
   }
 
   async function handleMarkAllRead() {
@@ -97,6 +105,9 @@ export function NotificationsPageClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">{labels.title}</h1>
+          {isNavigating && (
+            <Spinner className="text-[#087f6b]" label={locale === 'vi' ? 'Đang tải' : 'Loading'} />
+          )}
           <Badge tone={connectionState === 'live' ? 'success' : 'neutral'}>
             {connectionState === 'polling'
               ? labels.polling
@@ -115,6 +126,7 @@ export function NotificationsPageClient({
           <Button
             variant={unreadOnly ? 'outline' : 'primary'}
             size="sm"
+            loading={isNavigating}
             onClick={() => setFilter(false)}
           >
             {labels.filterAll}
@@ -122,6 +134,7 @@ export function NotificationsPageClient({
           <Button
             variant={unreadOnly ? 'primary' : 'outline'}
             size="sm"
+            loading={isNavigating}
             onClick={() => setFilter(true)}
           >
             {labels.filterUnread}
@@ -147,6 +160,7 @@ export function NotificationsPageClient({
               <button
                 type="button"
                 onClick={() => handleOpenNotification(item)}
+                disabled={openingId !== null}
                 className={`flex w-full items-start justify-between gap-4 p-4 text-left transition hover:bg-[#fbfcfb] ${
                   !item.readAt ? 'bg-[#edf7f3]' : ''
                 }`}
@@ -154,6 +168,12 @@ export function NotificationsPageClient({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-[#172c29]">{item.title}</span>
+                    {openingId === item.id && (
+                      <Spinner
+                        className="text-[#087f6b]"
+                        label={locale === 'vi' ? 'Đang mở' : 'Opening'}
+                      />
+                    )}
                     {!item.readAt && <span className="h-2 w-2 rounded-full bg-[#087f6b]" />}
                   </div>
                   <p className="text-sm text-[#62736f]">{item.body}</p>

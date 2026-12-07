@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { USER_ROLES, UserStatus } from '@ltwnc/shared';
@@ -38,11 +38,12 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
   const [lockTarget, setLockTarget] = useState<AdminUser | null>(null);
   const [unlockTarget, setUnlockTarget] = useState<AdminUser | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isNavigating, startTransition] = useTransition();
 
   function changePage(nextPage: number) {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    router.push(`${pathname}?${params.toString()}`);
+    startTransition(() => router.push(`${pathname}?${params.toString()}`));
   }
 
   async function handleLock() {
@@ -144,6 +145,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
       />
 
       <DataTable
+        loading={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

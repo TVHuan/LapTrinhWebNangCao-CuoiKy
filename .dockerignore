@@ -1,0 +1,13 @@
+.git
+.next
+.next-dev
+**/.next
+**/.next-dev
+**/node_modules
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/dist
+**/*.dump
+**/*.sql

@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react';
 import { Role } from '@ltwnc/shared';
 
 import { logoutAction } from '@/features/auth/actions';
+import { Spinner } from '@/components/ui/spinner';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import enAdmin from '@/messages/en/admin.json';
 import enRecruiter from '@/messages/en/recruiter.json';
@@ -52,6 +53,7 @@ interface NavItem {
 export function BackofficeShell({ locale, user, children }: BackofficeShellProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [logoutPending, setLogoutPending] = useState(false);
 
   const recruiterNav = (locale === 'en' ? enRecruiter : viRecruiter).nav;
   const adminNav = (locale === 'en' ? enAdmin : viAdmin).nav;
@@ -123,7 +125,12 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
 
   async function handleLogout() {
     // Auth.js signOut revokes the backend refresh token and clears the session cookie (H02).
-    await logoutAction(locale);
+    setLogoutPending(true);
+    try {
+      await logoutAction(locale);
+    } finally {
+      setLogoutPending(false);
+    }
   }
 
   const sidebarContent = (
@@ -186,10 +193,27 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
         <button
           type="button"
           onClick={handleLogout}
+          disabled={logoutPending}
+          aria-busy={logoutPending}
           className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-[#a22e22] hover:bg-[#fff3f1]"
         >
-          <LogOut className="h-4 w-4" />
-          <span>{user.role === Role.ADMIN ? adminNav.logout : recruiterNav.logout}</span>
+          {logoutPending ? (
+            <Spinner
+              className="text-[#a22e22]"
+              label={locale === 'vi' ? 'Đang đăng xuất' : 'Signing out'}
+            />
+          ) : (
+            <LogOut className="h-4 w-4" />
+          )}
+          <span>
+            {logoutPending
+              ? locale === 'vi'
+                ? 'Đang đăng xuất...'
+                : 'Signing out...'
+              : user.role === Role.ADMIN
+                ? adminNav.logout
+                : recruiterNav.logout}
+          </span>
         </button>
       </div>
     </div>
