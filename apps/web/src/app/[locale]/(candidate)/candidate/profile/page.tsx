@@ -19,7 +19,7 @@ export default async function Profile({
     { token, user } = await requireUser(['CANDIDATE'], locale);
   const [profile, meta] = await Promise.all([
     apiData<CandidateProfile>('/me/profile', { token, locale }),
-    getMeta(locale, ['skills', 'locations']),
+    getMeta(locale, ['skills', 'industries', 'locations']),
   ]);
   const step = first(q.step) as Step | undefined;
   return (
@@ -36,6 +36,7 @@ export default async function Profile({
         profile={profile}
         skills={meta.skills}
         locations={meta.locations}
+        industries={meta.industries}
         initialStep={step && steps.includes(step) ? step : 'basic'}
         returnTo={q.returnTo ? safeReturnTo(first(q.returnTo), `/${locale}/jobs`) : undefined}
       />

@@ -38,7 +38,11 @@ export const getJob = cache(async (slug: string, locale: Locale) => {
     const detail = await apiData<PublicJobDetail>(`/jobs/${encodeURIComponent(slug)}`, {
       locale,
       revalidate: 300,
-      tags: [`job:${page.id}`, ...(page.companyId ? [`company:${page.companyId}`] : [])],
+      tags: [
+        'catalogs',
+        `job:${page.id}`,
+        ...(page.companyId ? [`company:${page.companyId}`] : []),
+      ],
     });
     // Time advances even while a public response is cached.
     return detail.expiresAt && Date.parse(detail.expiresAt) <= Date.now()
@@ -55,7 +59,7 @@ export const getCompany = cache(async (slug: string, locale: Locale) => {
     return await apiData<PublicCompanyDetail>(`/companies/${encodeURIComponent(slug)}`, {
       locale,
       revalidate: 300,
-      tags: [`company:${page.id}`],
+      tags: ['catalogs', `company:${page.id}`],
     });
   } catch (e) {
     if (e instanceof ApiRequestError && e.statusCode === 404) notFound();
@@ -70,7 +74,7 @@ export const getCompanyJobs = cache(async (slug: string, locale: Locale, page: n
     {
       locale,
       revalidate: 300,
-      tags: [`company:${company.id}`],
+      tags: ['catalogs', `company:${company.id}`],
     },
   );
 });

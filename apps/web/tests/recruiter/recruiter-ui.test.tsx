@@ -200,7 +200,17 @@ beforeEach(() => {
 describe('JobForm (T04/T09)', () => {
   it('creates a draft with normalized payload and navigates to the edit page', async () => {
     jobActions.create.mockResolvedValue({ ok: true, data: { id: 'job-new' } });
-    render(<JobForm locale="en" skillsCatalog={skillsCatalog} locations={[]} />);
+    render(
+      <JobForm
+        locale="en"
+        skillsCatalog={skillsCatalog}
+        locations={[]}
+        workModes={[
+          { id: 'wm-onsite', code: WorkMode.ONSITE, name: 'On-site' },
+          { id: 'wm-remote', code: WorkMode.REMOTE, name: 'Remote' },
+        ]}
+      />,
+    );
 
     expect(screen.getByRole('heading', { name: 'Create Job' })).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Work Mode'));

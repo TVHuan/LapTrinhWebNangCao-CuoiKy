@@ -44,6 +44,14 @@ export default async function NewRecruiterJobPage({
     );
   }
 
-  const meta = await getMetaCatalog(locale, ['skills', 'locations']);
-  return <JobForm locale={locale} skillsCatalog={meta.skills} locations={meta.locations} />;
+  const meta = await getMetaCatalog(locale, ['skills', 'industries', 'locations', 'workModes']);
+  return (
+    <JobForm
+      locale={locale}
+      skillsCatalog={meta.skills}
+      locations={meta.locations}
+      industries={meta.industries}
+      workModes={meta.workModes}
+    />
+  );
 }
