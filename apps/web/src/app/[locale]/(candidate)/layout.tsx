@@ -1,5 +1,5 @@
 import { UserAvatar } from '@/features/account/user-avatar';
-import { requireUser } from '@/lib/auth/require-user';
+import { requireVerifiedUser } from '@/lib/auth/require-user';
 import { SiteHeader } from '@/components/layouts/public/site-header';
 import { CandidateNav } from '@/components/layouts/candidate/candidate-nav';
 import { logoutAction } from '@/features/auth/actions';
@@ -15,7 +15,7 @@ export default async function Layout({
 }) {
   const { locale: rawLocale } = await params;
   const locale = rawLocale as Locale;
-  const { user } = await requireUser(['CANDIDATE'], locale);
+  const { user } = await requireVerifiedUser(['CANDIDATE'], locale);
   return (
     <>
       <SiteHeader locale={locale} user={user} />
