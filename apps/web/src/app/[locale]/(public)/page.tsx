@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Search, ArrowUpRight, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import type { PublicJobListItem, PublicCompanyListItem } from '@ltwnc/shared';
 import { apiPage } from '@/lib/api/server';
 import { getMeta } from '@/lib/api/meta';
@@ -55,10 +56,13 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 {t.keyword}
               </label>
               <Input id="home-search" name="q" placeholder={t.keyword} maxLength={200} />
-              <button className="btn btn-primary">
+              <FormSubmitButton
+                className="btn btn-primary"
+                pendingLabel={vi ? 'Đang tìm...' : 'Searching...'}
+              >
                 {t.search}
                 <ArrowRight size={17} />
-              </button>
+              </FormSubmitButton>
             </form>
             <div className="search-hint">
               <span>{vi ? 'Khám phá kỹ năng:' : 'Explore skills:'}</span>

@@ -163,7 +163,7 @@ export function AuthForm({
             </p>
           </>
         )}
-        <button className="btn btn-primary" disabled={pending}>
+        <button className="btn btn-primary" disabled={pending} aria-busy={pending}>
           {pending ? t.pending : kind === 'login' ? t.login : t.register}
         </button>
       </fieldset>

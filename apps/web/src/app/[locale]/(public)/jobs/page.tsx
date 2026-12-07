@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FilterPanel } from '@/features/public/filter-panel';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -134,10 +135,13 @@ export default async function Jobs({
                 defaultChecked={q.isPaid === 'true'}
                 label={t.paid}
               />
-              <button className="btn btn-primary">
+              <FormSubmitButton
+                className="btn btn-primary"
+                pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
+              >
                 <Search size={16} />
                 {t.filter}
-              </button>
+              </FormSubmitButton>
               <Link className="text-link mt-4 justify-center w-full" href={`/${locale}/jobs`}>
                 {t.reset}
               </Link>

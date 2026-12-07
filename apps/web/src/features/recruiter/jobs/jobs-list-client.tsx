@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { JobStatus } from '@ltwnc/shared';
@@ -45,6 +45,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
   const [reopenTarget, setReopenTarget] = useState<RecruiterJobListItem | null>(null);
   const [reopenExpiresAt, setReopenExpiresAt] = useState('');
   const [busy, setBusy] = useState(false);
+  const [isNavigating, startTransition] = useTransition();
 
   const tabs: Array<{ key: string; label: string; status?: JobStatus }> = [
     { key: 'all', label: msg.jobs.tabs.all },
@@ -62,13 +63,13 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
       params.delete('status');
     }
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
   }
 
   function changePage(nextPage: number) {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(nextPage));
-    router.push(`${pathname}?${params.toString()}`);
+    startTransition(() => router.push(`${pathname}?${params.toString()}`));
   }
 
   async function handleCloseJob(job: RecruiterJobListItem) {
@@ -159,7 +160,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
             {msg.jobs.actions.applications}
           </Link>
           {row.status === JobStatus.PUBLISHED && (
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => handleCloseJob(row)}>
+            <Button size="sm" variant="outline" loading={busy} onClick={() => handleCloseJob(row)}>
               {msg.jobs.actions.close}
             </Button>
           )}
@@ -216,6 +217,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
       <FilterBar searchPlaceholder={ui.search} submitLabel={ui.filter} resetLabel={ui.reset} />
 
       <DataTable
+        loading={isNavigating}
         columns={columns}
         rows={data.data}
         getRowKey={(row) => row.id}

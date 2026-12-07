@@ -11,6 +11,7 @@ import { cleanQuery, first, queryString, type SearchQuery } from '@/features/pub
 import { dictionary, statusLabel } from '@/i18n/config';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Select } from '@/components/ui/select';
+import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import type { Locale } from '@/lib/routes';
 export default async function Applications({
   params,
@@ -48,7 +49,12 @@ export default async function Applications({
           }))}
           containerClassName="mb-0"
         />
-        <button className="btn btn-primary">{t.filter}</button>
+        <FormSubmitButton
+          className="btn btn-primary"
+          pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
+        >
+          {t.filter}
+        </FormSubmitButton>
       </form>
       {data.data.length ? (
         data.data.map((a) => (

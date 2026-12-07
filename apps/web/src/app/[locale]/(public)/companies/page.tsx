@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
+import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { publicCompaniesQuerySchema, type PublicCompanyListItem } from '@ltwnc/shared';
 import { apiPage } from '@/lib/api/server';
@@ -98,7 +99,12 @@ export default async function Companies({
               }
             />
             <div className="form-actions">
-              <button className="btn btn-primary">{t.filter}</button>
+              <FormSubmitButton
+                className="btn btn-primary"
+                pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
+              >
+                {t.filter}
+              </FormSubmitButton>
               <Link className="text-link" href={`/${locale}/companies`}>
                 {t.reset}
               </Link>

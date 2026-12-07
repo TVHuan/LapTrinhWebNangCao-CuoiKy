@@ -725,7 +725,7 @@ function ReadyProfileEditor({
               </>
             )}
             <div className="form-actions">
-              <button className="btn btn-primary" disabled={pending}>
+              <button className="btn btn-primary" disabled={pending} aria-busy={pending}>
                 {pending ? t.pending : t.save}
               </button>
               {steps.indexOf(step) > 0 && (

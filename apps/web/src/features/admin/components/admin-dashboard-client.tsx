@@ -2,12 +2,14 @@
 
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 
 import { ApplicationStatus, JobStatus } from '@ltwnc/shared';
 
 import { StatCard } from '@/components/backoffice/stat-card';
 import { DataTable } from '@/components/ui/data-table';
 import { Select } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import enAdmin from '@/messages/en/admin.json';
 import enRecruiter from '@/messages/en/recruiter.json';
@@ -32,6 +34,7 @@ export interface AdminDashboardClientProps {
 export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const [isNavigating, startTransition] = useTransition();
   const msg = locale === 'en' ? enAdmin : viAdmin;
   const statuses = (locale === 'en' ? enRecruiter : viRecruiter).statuses;
   const ui = locale === 'en' ? enUi : viUi;
@@ -85,10 +88,18 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
           <p className="text-sm text-slate-600 dark:text-slate-400">{msg.dashboard.subtitle}</p>
         </div>
         <div className="w-48">
+          {isNavigating && (
+            <Spinner
+              className="mb-1 text-[#087f6b]"
+              label={locale === 'vi' ? 'Đang tải' : 'Loading'}
+            />
+          )}
           <Select
             label={msg.dashboard.daysRange}
             value={String(stats.days)}
-            onValueChange={(value) => router.push(`${pathname}?days=${value}`)}
+            onValueChange={(value) =>
+              startTransition(() => router.push(`${pathname}?days=${value}`))
+            }
             options={[
               { value: '7', label: msg.dashboard.daysOption.replace('{days}', '7') },
               { value: '30', label: msg.dashboard.daysOption.replace('{days}', '30') },

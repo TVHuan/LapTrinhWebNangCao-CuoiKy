@@ -258,6 +258,7 @@ export function AccountForm({
           <button
             className={`btn ${kind === 'logout-all' ? 'btn-danger' : 'btn-primary'}`}
             disabled={pending}
+            aria-busy={pending}
           >
             {pending
               ? t.pending

@@ -3,11 +3,12 @@
 import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
 import enNotifications from '@/messages/en/notifications.json';
 import viNotifications from '@/messages/vi/notifications.json';
 
@@ -35,10 +36,13 @@ export function NotificationBell({
   initialUnreadCount = 0,
 }: NotificationBellProps) {
   const router = useRouter();
+  const [isNavigating, startTransition] = useTransition();
   const labels = locale === 'en' ? enNotifications : viNotifications;
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [busyAll, setBusyAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -92,27 +96,37 @@ export function NotificationBell({
   }
 
   async function handleSelectItem(item: NotificationItem) {
-    if (!item.readAt) {
-      const res = await markNotificationReadAction(locale, item.id);
-      if (res.ok) {
-        setUnreadCount((prev) => Math.max(0, prev - 1));
-        setItems((prev) =>
-          prev.map((entry) =>
-            entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
-          ),
-        );
+    setOpeningId(item.id);
+    try {
+      if (!item.readAt) {
+        const res = await markNotificationReadAction(locale, item.id);
+        if (res.ok) {
+          setUnreadCount((prev) => Math.max(0, prev - 1));
+          setItems((prev) =>
+            prev.map((entry) =>
+              entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry,
+            ),
+          );
+        }
       }
+      setOpen(false);
+      startTransition(() => router.push(getNotificationHref(item, locale, role)));
+    } finally {
+      setOpeningId(null);
     }
-    setOpen(false);
-    router.push(getNotificationHref(item, locale, role));
   }
 
   async function handleMarkAllRead() {
-    const res = await markAllNotificationsReadAction(locale);
-    if (res.ok) {
-      const now = new Date().toISOString();
-      setUnreadCount(0);
-      setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
+    setBusyAll(true);
+    try {
+      const res = await markAllNotificationsReadAction(locale);
+      if (res.ok) {
+        const now = new Date().toISOString();
+        setUnreadCount(0);
+        setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
+      }
+    } finally {
+      setBusyAll(false);
     }
   }
 
@@ -126,7 +140,11 @@ export function NotificationBell({
         onClick={handleTogglePopover}
         className="relative inline-flex items-center gap-1.5 rounded-lg border border-[#e1e9e5] bg-white px-2.5 py-2 text-sm text-[#172c29] hover:border-[#087f6b] hover:text-[#087f6b] focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none"
       >
-        <Bell className="h-4 w-4" aria-hidden="true" />
+        {isNavigating || loading ? (
+          <Spinner className="text-[#087f6b]" label={locale === 'vi' ? 'Đang mở' : 'Opening'} />
+        ) : (
+          <Bell className="h-4 w-4" aria-hidden="true" />
+        )}
         {!compact && <span className="hidden sm:inline">{labels.bellLabel}</span>}
         {unreadCount > 0 && (
           <span
@@ -149,9 +167,16 @@ export function NotificationBell({
             {unreadCount > 0 && (
               <button
                 type="button"
+                disabled={busyAll}
                 onClick={handleMarkAllRead}
                 className="text-xs font-semibold text-[#087f6b] hover:underline"
               >
+                {busyAll && (
+                  <Spinner
+                    className="mr-1 text-[#087f6b]"
+                    label={locale === 'vi' ? 'Đang xử lý' : 'Working'}
+                  />
+                )}
                 {labels.markAllRead}
               </button>
             )}
@@ -167,7 +192,7 @@ export function NotificationBell({
             ) : error ? (
               <div className="space-y-2 p-4 text-center">
                 <p className="text-xs text-[#a22e22]">{error}</p>
-                <Button variant="outline" size="sm" onClick={loadRecent}>
+                <Button variant="outline" size="sm" loading={loading} onClick={loadRecent}>
                   {labels.retry}
                 </Button>
               </div>
@@ -180,12 +205,18 @@ export function NotificationBell({
                     <button
                       type="button"
                       onClick={() => handleSelectItem(item)}
+                      disabled={openingId !== null}
                       className={`w-full rounded-lg px-3 py-2.5 text-left transition hover:bg-[#fbfcfb] ${
                         item.readAt ? 'opacity-75' : 'bg-[#edf7f3]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs font-semibold text-[#172c29]">{item.title}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-xs font-semibold text-[#172c29]">{item.title}</p>
+                          {openingId === item.id && (
+                            <Spinner label={locale === 'vi' ? 'Đang mở' : 'Opening'} />
+                          )}
+                        </div>
                         {!item.readAt && (
                           <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#087f6b]" />
                         )}
