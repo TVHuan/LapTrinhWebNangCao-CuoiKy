@@ -4,3 +4,5 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # These URLs and the app name are intentionally public frontend configuration.
+  SECRETS_SCAN_OMIT_KEYS = "API_URL,AUTH_URL,NEXT_PUBLIC_API_URL,NEXT_PUBLIC_APP_NAME,NEXT_PUBLIC_APP_URL"
