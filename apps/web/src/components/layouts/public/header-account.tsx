@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { ArrowUpRight, ChevronDown, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import { UserAvatar } from '@/features/account/user-avatar';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
-import { logoutAction } from '@/features/auth/actions';
 import { Spinner } from '@/components/ui/spinner';
 import { buttonVariants } from '@/components/ui/button';
 import type { HeaderUser } from '@/features/auth/header-user';
@@ -72,7 +71,13 @@ export function HeaderAccount({
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await logoutAction(locale);
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      }).catch(() => undefined);
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/${locale}`);
     } finally {
       setLoggingOut(false);
     }

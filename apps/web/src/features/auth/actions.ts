@@ -5,6 +5,7 @@ import { registerCandidateSchema, registerRecruiterSchema } from '@ltwnc/shared'
 import { signIn, signOut } from '@/auth';
 import { apiData } from '@/lib/api/server';
 import { errorMessage } from '@/lib/api/errors';
+import { clearAuthCookies } from '@/lib/auth/clear-cookies';
 import { safeReturnTo, type Locale } from '@/lib/routes';
 export type AuthState = { error?: string; fields?: Record<string, string> };
 export async function authenticate(
@@ -83,7 +84,9 @@ export async function authenticate(
   redirect(safeReturnTo(form.get('returnTo'), `/${locale}/auth/continue`));
 }
 export async function logoutAction(locale: Locale) {
-  await signOut({ redirectTo: `/${locale}` });
+  await signOut({ redirect: false }).catch(() => undefined);
+  await clearAuthCookies();
+  redirect(`/${locale}`);
 }
 export async function googleAction(locale: Locale) {
   await signIn('google', { redirectTo: `/${locale}/auth/continue` });

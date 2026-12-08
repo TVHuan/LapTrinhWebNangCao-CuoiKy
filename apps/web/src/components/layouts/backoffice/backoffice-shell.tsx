@@ -136,10 +136,24 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   }, [drawerOpen]);
 
   async function handleLogout() {
-    // Auth.js signOut revokes the backend refresh token and clears the session cookie (H02).
+    // Revoke backend refresh token and expire all Auth.js cookies via dedicated Route Handler
+    // (outside proxy.ts) in addition to logoutAction, then hard-navigate to clear client cache.
     setLogoutPending(true);
     try {
-      await logoutAction(locale);
+      const actionPromise = logoutAction(locale);
+      const apiLogout =
+        typeof fetch === 'function'
+          ? fetch('/api/auth/logout', {
+              method: 'POST',
+              credentials: 'same-origin',
+              cache: 'no-store',
+            }).catch(() => undefined)
+          : Promise.resolve();
+      await Promise.allSettled([apiLogout, actionPromise]);
+      if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(`/${locale}`);
+      }
     } finally {
       setLogoutPending(false);
     }

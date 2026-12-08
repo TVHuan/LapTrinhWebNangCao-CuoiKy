@@ -8,6 +8,7 @@ import {
   type AvatarResult,
 } from '@ltwnc/shared';
 import { requireUser } from '@/lib/auth/require-user';
+import { clearAuthCookies } from '@/lib/auth/clear-cookies';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { errorMessage, ApiRequestError } from '@/lib/api/errors';
 import { updateSession, signOut } from '@/auth';
@@ -112,6 +113,9 @@ export async function updateAccount(
           : undefined,
     };
   }
-  if (logOut) await signOut({ redirectTo: `/${locale}/login` });
+  if (logOut) {
+    await clearAuthCookies();
+    await signOut({ redirectTo: `/${locale}/login` });
+  }
   return { success: locale === 'vi' ? 'Đã cập nhật thành công.' : 'Updated successfully.' };
 }
