@@ -2,12 +2,12 @@ import { ApiDataResponse, ApiErrorResponses } from '../../common/swagger/api-res
 import { JobViewerContextDto } from '../../common/swagger/public.dto';
 import { Controller, Get, Param, HttpStatus } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Role, profileCompletion, type Locale, type JobViewerContext } from '@ltwnc/shared';
+import { Role, type Locale, type JobViewerContext } from '@ltwnc/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Lang } from '../../common/decorators/lang.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { ProfilesService } from '../profiles/profiles.service';
+import { CvDocumentsService } from '../cvs/cv-documents.service';
 import { CvsService } from '../cvs/cvs.service';
 import { PublicJobsService } from './public-jobs.service';
 
@@ -18,8 +18,8 @@ import { PublicJobsService } from './public-jobs.service';
 export class JobContextController {
   constructor(
     private readonly jobs: PublicJobsService,
-    private readonly profiles: ProfilesService,
     private readonly cvs: CvsService,
+    private readonly cvDocuments: CvDocumentsService,
   ) {}
   @Get(':slug/context')
   @ApiOperation({
@@ -32,18 +32,24 @@ export class JobContextController {
     @Param('slug') slug: string,
     @Lang() lang: Locale,
   ): Promise<JobViewerContext> {
-    const [job, steps, cvs] = await Promise.all([
+    const [job, cvs, docs] = await Promise.all([
       this.jobs.viewerContext(slug, lang, user),
-      this.profiles.completedSteps(user.id),
       this.cvs.list(user.id),
+      this.cvDocuments.list(user.id),
     ]);
-    const completion = profileCompletion(steps);
     return {
       ...job,
       role: Role.CANDIDATE,
-      canApply: completion.canApply,
-      missingStep: completion.missingRequired[0]?.toLowerCase(),
+      canApply: true,
       cvs,
+      cvDocuments: docs.map((d) => ({
+        id: d.id,
+        title: d.title,
+        mode: d.mode,
+        templateKey: d.templateKey,
+        updatedAt: d.updatedAt,
+        publishedCvFileId: d.publishedCvFileId,
+      })),
     };
   }
 }

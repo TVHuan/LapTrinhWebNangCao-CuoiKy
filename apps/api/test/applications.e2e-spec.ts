@@ -214,7 +214,7 @@ describe('Nộp đơn, chống nộp trùng (e2e)', () => {
       expect(errorOf(res).code).toBe('JOB_NOT_ACCEPTING');
     });
 
-    it('3. hồ sơ thiếu bước: 400 PROFILE_INCOMPLETE, details là bước còn thiếu (đã dịch)', async () => {
+    it('3. hồ sơ chưa hoàn thiện vẫn cho phép nộp đơn ngay nếu có CV hợp lệ (201)', async () => {
       const session = await newCandidate();
       await http()
         .put('/api/v1/me/profile/basic')
@@ -222,14 +222,8 @@ describe('Nộp đơn, chống nộp trùng (e2e)', () => {
         .send({ headline: 'Mới bắt đầu' })
         .expect(200);
       const cv = await uploadCv(session);
-      const res = await apply(session, openJob.id, { cvFileId: cv.id }).expect(400);
-      expect(errorOf(res)).toMatchObject({
-        code: 'PROFILE_INCOMPLETE',
-        details: [
-          { field: 'EDUCATION', message: 'Bước bắt buộc chưa hoàn thành' },
-          { field: 'SKILLS', message: 'Bước bắt buộc chưa hoàn thành' },
-        ],
-      });
+      const res = await apply(session, openJob.id, { cvFileId: cv.id }).expect(201);
+      expect((res.body as { data: { status: string } }).data.status).toBe('SUBMITTED');
     });
 
     it('4. CV của người khác hoặc CV đã xóa: 400 CV_INVALID', async () => {

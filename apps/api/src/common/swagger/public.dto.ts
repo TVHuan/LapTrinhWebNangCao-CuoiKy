@@ -135,5 +135,17 @@ export class JobViewerContextDto extends createZodDto(
         createdAt: z.iso.datetime(),
       }),
     ),
+    cvDocuments: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          title: z.string(),
+          mode: z.string(),
+          templateKey: z.string(),
+          updatedAt: z.iso.datetime(),
+          publishedCvFileId: z.uuid().nullable(),
+        }),
+      )
+      .optional(),
   }),
 ) {}

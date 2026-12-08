@@ -4100,6 +4100,466 @@
         ]
       }
     },
+    "/api/v1/me/cv-documents": {
+      "get": {
+        "operationId": "CvDocumentsController_list",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Danh sách CV tạo trên InternPath, mới cập nhật lên trước",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      },
+      "post": {
+        "operationId": "CvDocumentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCvDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo bản thiết kế CV mới (Template hoặc Canvas)",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      }
+    },
+    "/api/v1/me/cv-documents/{id}": {
+      "get": {
+        "operationId": "CvDocumentsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chi tiết một bản thiết kế CV của ứng viên",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      },
+      "patch": {
+        "operationId": "CvDocumentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCvDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cập nhật nội dung, giao diện hoặc khối Canvas của CV",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      },
+      "delete": {
+        "operationId": "CvDocumentsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa bản thiết kế CV (không xóa PDF đã gắn vào đơn đã nộp)",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      }
+    },
+    "/api/v1/me/cv-documents/{id}/duplicate": {
+      "post": {
+        "operationId": "CvDocumentsController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nhân bản một CV hiện có",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      }
+    },
+    "/api/v1/me/cv-documents/{id}/publish-pdf": {
+      "post": {
+        "operationId": "CvDocumentsController_publishPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất bản bản PDF từ CV Studio vào thư viện CV để ứng tuyển",
+        "tags": [
+          "Candidate – CV Studio"
+        ]
+      }
+    },
     "/api/v1/files/cvs/{id}": {
       "get": {
         "description": "Ứng viên tải CV của mình; nhà tuyển dụng tải CV gắn với đơn vào tin của công ty mình. Còn lại (kể cả admin, CV đã xóa) trả 404 để không lộ CV có tồn tại.",
@@ -7902,6 +8362,47 @@
                 "createdAt"
               ]
             }
+          },
+          "cvDocuments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "templateKey": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "publishedCvFileId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "mode",
+                "templateKey",
+                "updatedAt",
+                "publishedCvFileId"
+              ]
+            }
           }
         },
         "required": [
@@ -9821,6 +10322,1068 @@
           "isDefault",
           "createdAt"
         ]
+      },
+      "CreateCvDocumentDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "mode": {
+            "default": "TEMPLATE",
+            "type": "string",
+            "enum": [
+              "TEMPLATE",
+              "CANVAS"
+            ]
+          },
+          "templateKey": {
+            "default": "modern-emerald",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "locale": {
+            "default": "vi",
+            "type": "string",
+            "enum": [
+              "vi",
+              "en"
+            ]
+          },
+          "theme": {
+            "type": "object",
+            "properties": {
+              "primaryColor": {
+                "default": "#047857",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fontFamily": {
+                "default": "sans",
+                "type": "string",
+                "enum": [
+                  "sans",
+                  "serif",
+                  "mono"
+                ]
+              },
+              "fontSize": {
+                "default": "md",
+                "type": "string",
+                "enum": [
+                  "sm",
+                  "md",
+                  "lg"
+                ]
+              },
+              "lineHeight": {
+                "default": 1.45,
+                "type": "number",
+                "minimum": 1.1,
+                "maximum": 2
+              }
+            }
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "personal": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "roleTitle": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 140
+                  },
+                  "email": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "phone": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "location": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "website": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "dob": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "avatarUrl": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "summary": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              },
+              "education": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "school": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "major": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "gpa": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "details": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 1000
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "experience": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "company": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "position": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "projects": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "role": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 140
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "techStack": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "link": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "skills": {
+                "default": [],
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "level": {
+                      "default": 3,
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "activities": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 1500
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "certificates": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 1500
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "sectionOrder": {
+                "default": [
+                  "summary",
+                  "education",
+                  "experience",
+                  "projects",
+                  "skills",
+                  "activities",
+                  "certificates"
+                ],
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "summary",
+                    "education",
+                    "experience",
+                    "projects",
+                    "skills",
+                    "activities",
+                    "certificates"
+                  ]
+                }
+              },
+              "hiddenSections": {
+                "default": [],
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "summary",
+                    "education",
+                    "experience",
+                    "projects",
+                    "skills",
+                    "activities",
+                    "certificates"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "personal"
+            ]
+          },
+          "canvasBlocks": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "HEADING",
+                    "TEXT",
+                    "CONTACT",
+                    "SKILLS",
+                    "SECTION",
+                    "AVATAR",
+                    "SHAPE",
+                    "DIVIDER"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1200
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2400
+                },
+                "w": {
+                  "type": "number",
+                  "minimum": 20,
+                  "maximum": 1200
+                },
+                "h": {
+                  "type": "number",
+                  "minimum": 8,
+                  "maximum": 2000
+                },
+                "zIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "items": {
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "style": {
+                  "default": {},
+                  "type": "object",
+                  "properties": {
+                    "backgroundColor": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "textColor": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "borderColor": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "borderRadius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 999
+                    },
+                    "fontSize": {
+                      "type": "number",
+                      "minimum": 8,
+                      "maximum": 72
+                    },
+                    "fontWeight": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "medium",
+                        "semibold",
+                        "bold"
+                      ]
+                    },
+                    "align": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    }
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "x",
+                "y",
+                "w",
+                "h",
+                "zIndex"
+              ]
+            }
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateCvDocumentDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TEMPLATE",
+              "CANVAS"
+            ]
+          },
+          "templateKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "vi",
+              "en"
+            ]
+          },
+          "theme": {
+            "type": "object",
+            "properties": {
+              "primaryColor": {
+                "default": "#047857",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fontFamily": {
+                "default": "sans",
+                "type": "string",
+                "enum": [
+                  "sans",
+                  "serif",
+                  "mono"
+                ]
+              },
+              "fontSize": {
+                "default": "md",
+                "type": "string",
+                "enum": [
+                  "sm",
+                  "md",
+                  "lg"
+                ]
+              },
+              "lineHeight": {
+                "default": 1.45,
+                "type": "number",
+                "minimum": 1.1,
+                "maximum": 2
+              }
+            }
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "personal": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "roleTitle": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 140
+                  },
+                  "email": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "phone": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "location": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "website": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "dob": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "avatarUrl": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "summary": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              },
+              "education": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "school": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "major": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "gpa": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "details": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 1000
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "experience": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "company": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "position": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "projects": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "role": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 140
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "techStack": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "link": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "skills": {
+                "default": [],
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "level": {
+                      "default": 3,
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "activities": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 1500
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "certificates": {
+                "default": [],
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "period": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "description": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 1500
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "sectionOrder": {
+                "default": [
+                  "summary",
+                  "education",
+                  "experience",
+                  "projects",
+                  "skills",
+                  "activities",
+                  "certificates"
+                ],
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "summary",
+                    "education",
+                    "experience",
+                    "projects",
+                    "skills",
+                    "activities",
+                    "certificates"
+                  ]
+                }
+              },
+              "hiddenSections": {
+                "default": [],
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "summary",
+                    "education",
+                    "experience",
+                    "projects",
+                    "skills",
+                    "activities",
+                    "certificates"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "personal"
+            ]
+          },
+          "canvasBlocks": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "HEADING",
+                    "TEXT",
+                    "CONTACT",
+                    "SKILLS",
+                    "SECTION",
+                    "AVATAR",
+                    "SHAPE",
+                    "DIVIDER"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1200
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2400
+                },
+                "w": {
+                  "type": "number",
+                  "minimum": 20,
+                  "maximum": 1200
+                },
+                "h": {
+                  "type": "number",
+                  "minimum": 8,
+                  "maximum": 2000
+                },
+                "zIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "items": {
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "style": {
+                  "default": {},
+                  "type": "object",
+                  "properties": {
+                    "backgroundColor": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "textColor": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "borderColor": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "borderRadius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 999
+                    },
+                    "fontSize": {
+                      "type": "number",
+                      "minimum": 8,
+                      "maximum": 72
+                    },
+                    "fontWeight": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "medium",
+                        "semibold",
+                        "bold"
+                      ]
+                    },
+                    "align": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    },
+                    "padding": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    }
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "x",
+                "y",
+                "w",
+                "h",
+                "zIndex"
+              ]
+            }
+          }
+        }
       },
       "CvDownloadDto": {
         "type": "object",

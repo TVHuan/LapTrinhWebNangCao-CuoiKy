@@ -153,15 +153,10 @@ describe('ApplicationsService.apply', () => {
     );
   });
 
-  it('nhánh 3: hồ sơ thiếu bước bắt buộc → 400 PROFILE_INCOMPLETE, details là bước còn thiếu', async () => {
-    profiles.completedSteps.mockResolvedValue([ProfileStep.BASIC]);
-    const error = await errorOf(service.apply(CANDIDATE, JOB, input, 'vi'));
-    expect(error.code).toBe(ErrorCode.PROFILE_INCOMPLETE);
-    expect(error.details).toEqual([
-      { field: 'EDUCATION', message: 'PROFILE_STEP_INCOMPLETE' },
-      { field: 'SKILLS', message: 'PROFILE_STEP_INCOMPLETE' },
-    ]);
-    expect(cvs.findUsable).not.toHaveBeenCalled();
+  it('nhánh 3: hồ sơ chưa hoàn thiện vẫn cho phép nộp đơn ngay nếu có CV hợp lệ', async () => {
+    profiles.completedSteps.mockResolvedValue([]);
+    await expect(service.apply(CANDIDATE, JOB, input, 'vi')).resolves.toEqual({ id: 'app-1' });
+    expect(cvs.findUsable).toHaveBeenCalledWith(CANDIDATE, CV, manager);
   });
 
   it('nhánh 4: CV không phải của mình hoặc đã xóa → 400 CV_INVALID', async () => {

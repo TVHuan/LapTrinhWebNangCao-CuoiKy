@@ -5,8 +5,6 @@ import {
   ApplicationStatus,
   ErrorCode,
   NotificationType,
-  profileCompletion,
-  ValidationMessage,
   type ApplyInput,
   type CandidateApplication,
   type CandidateApplicationListItem,
@@ -81,19 +79,6 @@ export class ApplicationsService {
         await manager.query('SELECT id FROM candidate_profiles WHERE user_id = $1 FOR SHARE', [
           candidateId,
         ]);
-        const completion = profileCompletion(
-          await this.profilesService.completedSteps(candidateId, manager),
-        );
-        if (!completion.canApply) {
-          throw new AppException(
-            ErrorCode.PROFILE_INCOMPLETE,
-            undefined,
-            completion.missingRequired.map((step) => ({
-              field: step,
-              message: ValidationMessage.PROFILE_STEP_INCOMPLETE,
-            })),
-          );
-        }
 
         const cv = await this.cvsService.findUsable(candidateId, input.cvFileId, manager);
         if (!cv) throw new AppException(ErrorCode.CV_INVALID);

@@ -55,10 +55,20 @@ describe('Gợi ý việc theo matchScore (e2e)', () => {
     await app.init();
     dataSource = app.get<DataSource>(getDataSourceToken());
     admin = await adminSession(app, dataSource);
+    const industryRows = await dataSource.query<{ id: string }[]>(
+      `INSERT INTO industries (slug, name_vi, name_en) VALUES ($1, $2, $3) RETURNING id`,
+      [`e2e-rec-ind-${runId}`, `Ngành E2E ${runId}`, `E2E Industry ${runId}`],
+    );
+    const industryId = industryRows[0]?.id ?? '';
     for (const key of SKILLS) {
       const rows = await dataSource.query<{ id: string }[]>(
-        `INSERT INTO skills (slug, name_vi, name_en) VALUES ($1, $2, $3) RETURNING id`,
-        [`e2e-rec-${runId}-${key}`, `Kỹ năng ${key.toUpperCase()}`, `Skill ${key.toUpperCase()}`],
+        `INSERT INTO skills (slug, name_vi, name_en, industry_id) VALUES ($1, $2, $3, $4) RETURNING id`,
+        [
+          `e2e-rec-${runId}-${key}`,
+          `Kỹ năng ${key.toUpperCase()}`,
+          `Skill ${key.toUpperCase()}`,
+          industryId,
+        ],
       );
       skillId[key] = rows[0]?.id ?? '';
     }
@@ -114,6 +124,7 @@ describe('Gợi ý việc theo matchScore (e2e)', () => {
   afterAll(async () => {
     await dataSource.query(`DELETE FROM users WHERE email LIKE 'e2e-rec-${runId}%'`);
     await dataSource.query(`DELETE FROM skills WHERE slug LIKE 'e2e-rec-${runId}-%'`);
+    await dataSource.query(`DELETE FROM industries WHERE slug = $1`, [`e2e-rec-ind-${runId}`]);
     await admin.cleanup();
     await app.close();
   });
