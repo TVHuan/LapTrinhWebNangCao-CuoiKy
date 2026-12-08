@@ -84,6 +84,34 @@ export const NotificationType = {
 } as const;
 export type NotificationType = ValueOf<typeof NotificationType>;
 
+export const CvDocumentMode = {
+  TEMPLATE: 'TEMPLATE',
+  CANVAS: 'CANVAS',
+} as const;
+export type CvDocumentMode = ValueOf<typeof CvDocumentMode>;
+
+export const CvTemplateStyle = {
+  SIMPLE: 'SIMPLE',
+  PROFESSIONAL: 'PROFESSIONAL',
+  MODERN: 'MODERN',
+  IMPRESSIVE: 'IMPRESSIVE',
+  HARVARD: 'HARVARD',
+  ATS: 'ATS',
+} as const;
+export type CvTemplateStyle = ValueOf<typeof CvTemplateStyle>;
+
+export const CvCanvasBlockType = {
+  HEADING: 'HEADING',
+  TEXT: 'TEXT',
+  CONTACT: 'CONTACT',
+  SKILLS: 'SKILLS',
+  SECTION: 'SECTION',
+  AVATAR: 'AVATAR',
+  SHAPE: 'SHAPE',
+  DIVIDER: 'DIVIDER',
+} as const;
+export type CvCanvasBlockType = ValueOf<typeof CvCanvasBlockType>;
+
 const applicationStatuses: readonly string[] = Object.values(ApplicationStatus);
 
 export function isApplicationStatus(value: unknown): value is ApplicationStatus {

@@ -23,6 +23,7 @@ export * from './schemas/admin.schema';
 export * from './schemas/job.schema';
 export * from './schemas/public.schema';
 export * from './schemas/profile.schema';
+export * from './schemas/cv-document.schema';
 export * from './schemas/application.schema';
 export * from './schemas/notification.schema';
 export * from './schemas/seo.schema';

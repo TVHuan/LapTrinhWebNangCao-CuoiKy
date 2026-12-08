@@ -2,6 +2,8 @@
 export const CV_MAX_MB = 5;
 export const CV_MAX_BYTES = CV_MAX_MB * 1024 * 1024;
 export const CV_MAX_COUNT = 5;
+/** Số bản thiết kế CV (CV Studio) tối đa mỗi ứng viên được lưu. */
+export const CV_DOCUMENT_MAX_COUNT = 10;
 
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d]; // "%PDF-"
 
