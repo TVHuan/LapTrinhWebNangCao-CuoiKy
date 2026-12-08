@@ -84,9 +84,6 @@ describe('/auth/me và đổi mật khẩu (e2e)', () => {
       ).body as { data: AuthResponse }
     ).data;
 
-    // Đợi sang giây mới để mốc đổi mật khẩu chắc chắn sau thời điểm cấp token cũ.
-    await new Promise((resolve) => setTimeout(resolve, 1100));
-
     const res = await http()
       .patch('/api/v1/auth/me/password')
       .set(bearer(session.accessToken))

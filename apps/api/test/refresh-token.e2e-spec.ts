@@ -146,4 +146,42 @@ describe('Refresh token xoay vòng (e2e)', () => {
       .send({ refreshToken: 'x'.repeat(86) })
       .expect(401);
   });
+
+  it.each(['logout', 'logout-all'] as const)(
+    '%s also invalidates rotated ancestors inside the grace window',
+    async (route) => {
+      const session = await newSession();
+      const rotated = (
+        (await refresh(session.refreshToken).expect(200)).body as { data: AuthResponse }
+      ).data;
+      await http()
+        .post(`/api/v1/auth/${route}`)
+        .set('Authorization', `Bearer ${rotated.accessToken}`)
+        .send(route === 'logout' ? { refreshToken: rotated.refreshToken } : {})
+        .expect(204);
+      await refresh(session.refreshToken).expect(401);
+      await refresh(rotated.refreshToken).expect(401);
+    },
+  );
+
+  it('concurrent refresh cannot leave an active token after logout-all completes', async () => {
+    const session = await newSession();
+    const [rotation] = await Promise.all([
+      refresh(session.refreshToken),
+      http()
+        .post('/api/v1/auth/logout-all')
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .expect(204),
+    ]);
+    expect([200, 401]).toContain(rotation.status);
+    await refresh(session.refreshToken).expect(401);
+    if (rotation.status === 200) {
+      await refresh((rotation.body as { data: AuthResponse }).data.refreshToken).expect(401);
+    }
+    const active = await dataSource.query<unknown[]>(
+      'SELECT id FROM refresh_tokens WHERE user_id = $1 AND revoked_at IS NULL',
+      [session.user.id],
+    );
+    expect(active).toHaveLength(0);
+  });
 });

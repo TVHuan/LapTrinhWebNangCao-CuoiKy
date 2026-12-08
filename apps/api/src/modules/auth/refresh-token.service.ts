@@ -3,10 +3,11 @@ import type { ConfigType } from '@nestjs/config';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { ErrorCode } from '@ltwnc/shared';
 import { randomUUID } from 'node:crypto';
-import { DataSource, EntityManager, IsNull, LessThan, Repository } from 'typeorm';
+import { DataSource, EntityManager, LessThan, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
 import { jwtConfig } from '../../config/jwt.config';
 import { RefreshToken } from './entities/refresh-token.entity';
+import { User } from '../users/entities/user.entity';
 import { decideRefresh, generateRefreshToken, hashRefreshToken } from './refresh-token.policy';
 
 /** Thông tin thiết bị gửi kèm, chỉ để tra cứu phiên đăng nhập. */
@@ -46,8 +47,12 @@ export class RefreshTokenService {
    * Không ném lỗi trong transaction, vì lệnh thu hồi family khi phát hiện dùng lại phải được commit.
    */
   async rotate(token: string, client: ClientInfo): Promise<IssuedRefreshToken> {
-    const now = new Date();
     const result = await this.dataSource.transaction(async (manager): Promise<RotateResult> => {
+      const owner = await manager.findOneBy(RefreshToken, { tokenHash: hashRefreshToken(token) });
+      if (!owner) return { ok: false, code: ErrorCode.AUTH_REFRESH_INVALID };
+      // Serialize refresh and revocation for this user before locking token rows.
+      await this.lockUser(manager, owner.userId);
+      const now = new Date();
       const current = await manager.findOne(RefreshToken, {
         where: { tokenHash: hashRefreshToken(token) },
         lock: { mode: 'pessimistic_write' },
@@ -78,14 +83,32 @@ export class RefreshTokenService {
 
   /** Đăng xuất phiên hiện tại: thu hồi cả family của token, chỉ khi token thuộc user này. */
   async revokeSession(token: string, userId: string): Promise<void> {
-    const current = await this.tokens.findOneBy({ tokenHash: hashRefreshToken(token), userId });
-    if (current) await this.revokeFamilyWith(this.tokens.manager, current.familyId, new Date());
+    await this.dataSource.transaction(async (manager) => {
+      await this.lockUser(manager, userId);
+      const current = await manager.findOneBy(RefreshToken, {
+        tokenHash: hashRefreshToken(token),
+        userId,
+      });
+      if (current) await this.revokeFamilyWith(manager, current.familyId, new Date());
+    });
   }
 
   /** Đăng xuất mọi thiết bị; cũng dùng khi đổi mật khẩu hoặc bị admin khóa. */
   async revokeAllForUser(userId: string, manager?: EntityManager): Promise<void> {
-    const tokens = manager ? manager.getRepository(RefreshToken) : this.tokens;
-    await tokens.update({ userId, revokedAt: IsNull() }, { revokedAt: new Date() });
+    const revoke = async (transaction: EntityManager) => {
+      await this.lockUser(transaction, userId);
+      // Clear rotation markers on ancestors too: they must no longer qualify for grace.
+      await transaction.update(
+        RefreshToken,
+        { userId },
+        {
+          revokedAt: new Date(),
+          replacedById: null,
+        },
+      );
+    };
+    if (manager) await revoke(manager);
+    else await this.dataSource.transaction(revoke);
   }
 
   /** Xóa token đã hết hạn quá `olderThanSeconds`; cron chạy hằng ngày. Trả số dòng đã xóa. */
@@ -121,6 +144,14 @@ export class RefreshTokenService {
     familyId: string,
     now: Date,
   ): Promise<void> {
-    await manager.update(RefreshToken, { familyId, revokedAt: IsNull() }, { revokedAt: now });
+    await manager.update(RefreshToken, { familyId }, { revokedAt: now, replacedById: null });
+  }
+
+  private async lockUser(manager: EntityManager, userId: string): Promise<void> {
+    await manager.findOne(User, {
+      where: { id: userId },
+      select: { id: true },
+      lock: { mode: 'pessimistic_write' },
+    });
   }
 }

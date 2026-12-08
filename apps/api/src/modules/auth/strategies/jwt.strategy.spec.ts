@@ -72,8 +72,50 @@ describe('JwtStrategy.validate', () => {
     );
   });
 
-  it('token cấp cùng giây hoặc sau khi đổi mật khẩu vẫn hợp lệ', async () => {
+  it('rejects legacy tokens from the same second as a password change', async () => {
     findById.mockResolvedValue(user({ passwordChangedAt: new Date(nowSeconds * 1000 + 700) }));
+    await expectCode(
+      { sub: 'user-1', role: Role.CANDIDATE, iat: nowSeconds },
+      ErrorCode.AUTH_TOKEN_INVALID,
+    );
+  });
+
+  it.each([undefined, 0, nowSeconds * 1000 + 100])(
+    'rejects an old password version %s even within the same second',
+    async (passwordVersion) => {
+      findById.mockResolvedValue(user({ passwordChangedAt: new Date(nowSeconds * 1000 + 700) }));
+      await expectCode(
+        { sub: 'user-1', role: Role.CANDIDATE, passwordVersion },
+        ErrorCode.AUTH_TOKEN_INVALID,
+      );
+    },
+  );
+
+  it('accepts the replacement token immediately after a password change', async () => {
+    const passwordVersion = nowSeconds * 1000 + 700;
+    findById.mockResolvedValue(user({ passwordChangedAt: new Date(passwordVersion) }));
+    await expect(
+      strategy.validate({
+        sub: 'user-1',
+        role: Role.CANDIDATE,
+        iat: nowSeconds,
+        passwordVersion,
+      }),
+    ).resolves.toMatchObject({ id: 'user-1' });
+  });
+
+  it.each([-1, NaN, Infinity, '0', 0.5])(
+    'rejects invalid password version %s',
+    async (passwordVersion) => {
+      await expectCode(
+        { sub: 'user-1', role: Role.CANDIDATE, passwordVersion },
+        ErrorCode.AUTH_TOKEN_INVALID,
+      );
+    },
+  );
+
+  it('accepts legacy tokens issued after a password change', async () => {
+    findById.mockResolvedValue(user({ passwordChangedAt: new Date(nowSeconds * 1000 - 300) }));
     await expect(
       strategy.validate({ sub: 'user-1', role: Role.CANDIDATE, iat: nowSeconds }),
     ).resolves.toMatchObject({ id: 'user-1' });

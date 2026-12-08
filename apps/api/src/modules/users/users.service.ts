@@ -113,7 +113,12 @@ export class UsersService {
    * cấp trước mốc này, nên các thiết bị khác bị đăng xuất ngay chứ không đợi token hết hạn.
    */
   async setPassword(id: string, passwordHash: string): Promise<User> {
-    await this.users.update(id, { passwordHash, passwordChangedAt: new Date() });
+    await this.users.update(id, {
+      passwordHash,
+      // Keep versions distinct even for concurrent changes within one millisecond.
+      passwordChangedAt: () =>
+        "GREATEST(date_trunc('milliseconds', clock_timestamp()), password_changed_at + interval '1 millisecond')",
+    });
     const user = await this.users.findOneBy({ id });
     if (!user) throw new AppException(ErrorCode.NOT_FOUND);
     return user;

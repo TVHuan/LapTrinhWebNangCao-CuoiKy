@@ -244,7 +244,11 @@ export class AuthService {
   }
 
   private async buildResponse(user: User, refresh: IssuedRefreshToken): Promise<AuthResponse> {
-    const payload: JwtPayload = { sub: user.id, role: user.role };
+    const payload: JwtPayload = {
+      sub: user.id,
+      role: user.role,
+      passwordVersion: user.passwordChangedAt?.getTime() ?? 0,
+    };
     const accessToken = await this.jwtService.signAsync(payload);
     const accessExpiresAt = new Date(Date.now() + this.config.accessTtlSeconds * 1000);
     return {

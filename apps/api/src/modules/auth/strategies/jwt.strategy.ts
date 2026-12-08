@@ -36,11 +36,13 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (!user) throw new AppException(ErrorCode.AUTH_TOKEN_INVALID);
     if (user.status === UserStatus.LOCKED) throw new AppException(ErrorCode.AUTH_ACCOUNT_LOCKED);
 
-    // iat tính bằng giây; so với mốc đổi mật khẩu làm tròn xuống giây để token cấp ngay sau khi đổi vẫn hợp lệ.
+    // New tokens bind to the exact password version. Legacy tokens are accepted only
+    // when their second-resolution issue time is provably after the password change.
+    const passwordVersion = user.passwordChangedAt?.getTime() ?? 0;
     if (
-      user.passwordChangedAt &&
-      payload.iat !== undefined &&
-      payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)
+      payload.passwordVersion !== undefined
+        ? payload.passwordVersion !== passwordVersion
+        : passwordVersion > 0 && (payload.iat === undefined || payload.iat * 1000 < passwordVersion)
     ) {
       throw new AppException(ErrorCode.AUTH_TOKEN_INVALID);
     }

@@ -188,7 +188,11 @@ describe('AuthService', () => {
         refreshTokenExpiresAt: '2026-11-16T00:00:00.000Z',
       });
       expect(result.user).not.toHaveProperty('passwordHash');
-      expect(jwtService.signAsync).toHaveBeenCalledWith({ sub: 'user-1', role: Role.CANDIDATE });
+      expect(jwtService.signAsync).toHaveBeenCalledWith({
+        sub: 'user-1',
+        role: Role.CANDIDATE,
+        passwordVersion: 0,
+      });
       expect(refreshTokenService.issueForNewSession).toHaveBeenCalledWith('user-1', client);
     });
 
@@ -416,6 +420,26 @@ describe('AuthService', () => {
     beforeEach(() => {
       passwordService.hash.mockResolvedValue('hash-moi');
       usersService.setPassword.mockResolvedValue(makeUser());
+    });
+
+    it('binds the replacement access token to the exact password-change version', async () => {
+      const changedAt = new Date('2026-12-08T02:00:00.900Z');
+      usersService.findByIdWithPassword.mockResolvedValue(makeUser());
+      passwordService.verify.mockResolvedValue(true);
+      usersService.setPassword.mockResolvedValue(makeUser({ passwordChangedAt: changedAt }));
+      await service.changePassword(
+        'user-1',
+        {
+          currentPassword: 'cu123456',
+          newPassword: 'moi123456',
+        },
+        client,
+      );
+      expect(jwtService.signAsync).toHaveBeenCalledWith({
+        sub: 'user-1',
+        role: Role.CANDIDATE,
+        passwordVersion: changedAt.getTime(),
+      });
     });
 
     it('đúng mật khẩu hiện tại: thu hồi mọi phiên, đặt mật khẩu mới rồi mở phiên mới', async () => {

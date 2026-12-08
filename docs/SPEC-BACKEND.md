@@ -327,9 +327,9 @@ Recruiter chỉ đăng ký được qua form, vì cần nhập thông tin công 
   - Khi access token còn dưới 60 giây, gọi `/auth/refresh` rồi cập nhật token.
   - Refresh thất bại thì gắn `error: 'RefreshTokenError'` vào session để giao diện buộc đăng nhập lại.
   - `maxAge` của session là 7 ngày, khớp với refresh token.
-- **Thu hồi:** `/auth/logout` thu hồi family hiện tại, `/auth/logout-all` thu hồi mọi family của user. Đổi mật khẩu hoặc bị admin khóa cũng thu hồi toàn bộ.
+- **Thu hồi:** `/auth/logout` thu hồi family hiện tại, `/auth/logout-all` thu hồi mọi family của user. Đổi mật khẩu hoặc bị admin khóa cũng thu hồi toàn bộ. Thu hồi xóa `replacedById` trên cả token đã xoay để token cũ không còn hưởng ân hạn; refresh và thu hồi khóa cùng dòng user trong transaction để request đồng thời không khôi phục phiên.
 - Cron hằng ngày xóa refresh token đã hết hạn quá 7 ngày.
-- `JwtStrategy.validate()` luôn đọc user từ DB: user không còn thì 401, bị khóa thì 403. Role lấy từ DB chứ không lấy từ payload. Token có iat trước passwordChangedAt cũng trả 401 AUTH\_TOKEN\_INVALID, nên đổi mật khẩu vô hiệu ngay access token cũ.
+- `JwtStrategy.validate()` luôn đọc user từ DB: user không còn thì 401, bị khóa thì 403. Role lấy từ DB chứ không lấy từ payload. Access token mới chứa `passwordVersion` bằng `passwordChangedAt` theo millisecond (0 khi chưa đổi mật khẩu); phiên bản khác DB trả 401 `AUTH_TOKEN_INVALID`, kể cả đổi mật khẩu cùng giây cấp token. Token cũ chưa có claim này chỉ được chấp nhận nếu chưa đổi mật khẩu hoặc `iat` chứng minh token được cấp sau mốc đổi mật khẩu.
 - Đăng ký: `POST /auth/register/candidate` và `POST /auth/register/recruiter` (kèm thông tin công ty). Email trùng trả 409 `AUTH_EMAIL_TAKEN`.
 - Mật khẩu tối thiểu 8 ký tự, có cả chữ và số, băm bằng argon2id.
 - Giới hạn tần suất cho `/auth/login`, `/auth/register/*`, `/auth/refresh` và `/auth/oauth/google`, vượt thì trả 429 `TOO_MANY_REQUESTS` kèm header `Retry-After`. Hai lớp: theo IP cho từng route (`RATE_LIMIT_AUTH_PER_MINUTE`, mặc định 30/phút) và riêng đăng nhập theo email (`RATE_LIMIT_LOGIN_PER_EMAIL`, mặc định 10 lần/15 phút). Lớp theo email cần thiết vì Auth.js gọi `/auth/login` từ server Next, mọi người dùng có thể chung một IP.
