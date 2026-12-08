@@ -29,7 +29,12 @@ export function CandidateNav({ locale }: { locale: Locale }) {
         ['/recommended-jobs', t.recommended, Sparkles],
         ['/account', t.account, Settings],
       ].map(([url, label, Icon]) => {
-        const dest = url === '/account' ? `/${locale}/account` : `/${locale}/candidate${url}`,
+        const dest =
+            url === '/account'
+              ? `/${locale}/account`
+              : url === '/cvs'
+                ? `/${locale}/cv`
+                : `/${locale}/candidate${url}`,
           I = Icon as typeof Settings;
         return (
           <Link

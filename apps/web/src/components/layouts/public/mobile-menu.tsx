@@ -30,6 +30,8 @@ export function MobileMenu({ locale }: { locale: Locale }) {
         {[
           ['/jobs', t.jobs],
           ['/companies', t.companies],
+          ['/cv', t.cvs],
+          ['/cv/templates', locale === 'vi' ? 'Mẫu CV' : 'CV Templates'],
           ['/candidate', t.overview],
           ['/register', t.register],
         ].map(([url, label]) => (

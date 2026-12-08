@@ -9,6 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         '/api/',
         '/unauthorized',
         '/*/candidate',
+        '/*/cv/builder',
         '/*/account',
         '/*/recruiter',
         '/*/admin',

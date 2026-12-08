@@ -216,6 +216,7 @@ p {
 }
 .desktop-nav {
   display: flex;
+  align-items: center;
   gap: 27px;
   font-size: 14px;
   font-weight: 600;

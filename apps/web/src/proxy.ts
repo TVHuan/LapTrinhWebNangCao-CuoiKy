@@ -16,17 +16,26 @@ export const proxy = auth(async (request) => {
   const match = pathname.match(
     /^\/(vi|en)\/(candidate|account|recruiter|admin|notifications)(?:\/|$)/,
   );
-  if (match && (!request.auth?.user || request.auth.error))
+  const cvPrivate = pathname.match(/^\/(vi|en)\/cv(?:\/(?!templates(?:\/|$)).*)?$/);
+  const protectedArea = match
+    ? { locale: match[1], area: match[2] }
+    : cvPrivate
+      ? { locale: cvPrivate[1], area: 'candidate' }
+      : null;
+  if (protectedArea && (!request.auth?.user || request.auth.error))
     return NextResponse.redirect(
-      new URL(`/${match[1]}/login?returnTo=${encodeURIComponent(pathname + search)}`, request.url),
+      new URL(
+        `/${protectedArea.locale}/login?returnTo=${encodeURIComponent(pathname + search)}`,
+        request.url,
+      ),
     );
-  if (match && request.auth?.user) {
+  if (protectedArea && request.auth?.user) {
     const required =
-      match[2] === 'candidate'
+      protectedArea.area === 'candidate'
         ? 'CANDIDATE'
-        : match[2] === 'recruiter'
+        : protectedArea.area === 'recruiter'
           ? 'RECRUITER'
-          : match[2] === 'admin'
+          : protectedArea.area === 'admin'
             ? 'ADMIN'
             : undefined;
     if (required && request.auth.user.role !== required)

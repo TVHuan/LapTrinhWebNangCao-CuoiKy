@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { HeaderAccount } from './header-account';
+import { CvNavMenu } from './cv-nav-menu';
 import { getHeaderUser, type HeaderUser } from '@/features/auth/header-user';
 import { MobileMenu } from './mobile-menu';
 import { BriefcaseBusiness } from 'lucide-react';
@@ -24,6 +25,7 @@ export async function SiteHeader({ locale, user }: { locale: Locale; user?: Head
         >
           <Link href={`/${locale}/jobs`}>{t.jobs}</Link>
           <Link href={`/${locale}/companies`}>{t.companies}</Link>
+          <CvNavMenu locale={locale} />
           <Link href={`/${locale}/candidate`}>
             {locale === 'vi' ? 'Dành cho ứng viên' : 'For candidates'}
           </Link>
