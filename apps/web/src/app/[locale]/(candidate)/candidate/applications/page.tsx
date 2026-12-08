@@ -28,13 +28,15 @@ export default async function Applications({
   );
   return (
     <>
-      <h1>{t.applications}</h1>
-      <p>
-        {locale === 'vi'
-          ? 'Theo dõi từng bước trong hành trình ứng tuyển.'
-          : 'Follow every step of your application journey.'}
-      </p>
-      <form action={`/${locale}/candidate/applications`} className="flex items-end gap-4 mb-6">
+      <header className="candidate-page-heading">
+        <h1>{t.applications}</h1>
+        <p>
+          {locale === 'vi'
+            ? 'Theo dõi từng bước trong hành trình ứng tuyển.'
+            : 'Follow every step of your application journey.'}
+        </p>
+      </header>
+      <form action={`/${locale}/candidate/applications`} className="candidate-filter-bar">
         <Select
           name="status"
           label={t.status}
@@ -54,18 +56,28 @@ export default async function Applications({
         </FormSubmitButton>
       </form>
       {data.data.length ? (
-        data.data.map((a) => (
-          <Link className="row-card" key={a.id} href={`/${locale}/candidate/applications/${a.id}`}>
-            <div>
-              <h3>{a.job.title}</h3>
-              <p>
-                {a.job.company.name} ·{' '}
-                {new Date(a.submittedAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB')}
-              </p>
-            </div>
-            <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
-          </Link>
-        ))
+        <div className="candidate-application-list">
+          {data.data.map((a) => (
+            <Link
+              className="row-card candidate-application-card"
+              key={a.id}
+              href={`/${locale}/candidate/applications/${a.id}`}
+            >
+              <div className="candidate-application-info">
+                <h3>{a.job.title}</h3>
+                <p className="application-company">{a.job.company.name}</p>
+                <p className="application-date">
+                  <time dateTime={a.submittedAt}>
+                    {new Date(a.submittedAt).toLocaleDateString(
+                      locale === 'vi' ? 'vi-VN' : 'en-GB',
+                    )}
+                  </time>
+                </p>
+              </div>
+              <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
+            </Link>
+          ))}
+        </div>
       ) : (
         <EmptyState
           locale={locale}

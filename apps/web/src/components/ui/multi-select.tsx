@@ -19,6 +19,8 @@ export interface MultiSelectProps {
   searchPlaceholder?: string;
   emptyLabel?: string;
   clearLabel?: string;
+  selectedCountLabel?: (count: number) => string;
+  error?: string;
   className?: string;
   disabled?: boolean;
 }
@@ -35,10 +37,13 @@ export function MultiSelect({
   searchPlaceholder = 'Search options...',
   emptyLabel = 'No options',
   clearLabel = 'Clear',
+  selectedCountLabel = (count) => `${count} selected`,
+  error,
   className,
   disabled,
 }: MultiSelectProps) {
   const id = useId();
+  const errorId = `${id}-error`;
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [internalValues, setInternalValues] = useState([...values]);
@@ -57,7 +62,7 @@ export function MultiSelect({
     selected.length > 0
       ? selected.length <= 2
         ? selected.map((option) => option.label).join(', ')
-        : `${selected.length} selected`
+        : selectedCountLabel(selected.length)
       : placeholder;
 
   function toggle(value: string) {
@@ -98,7 +103,11 @@ export function MultiSelect({
             disabled={disabled}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:outline-none focus-visible:border-[#087f6b] focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
+            aria-describedby={error ? errorId : undefined}
+            className={cn(
+              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:border-[#087f6b] focus-visible:ring-2 focus-visible:ring-[#087f6b]/20 disabled:cursor-not-allowed disabled:opacity-50',
+              error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20',
+            )}
           >
             <span className={cn('truncate', selected.length === 0 && 'text-[#62736f]')}>
               {summary}
@@ -115,7 +124,7 @@ export function MultiSelect({
           >
             {selected.length > 0 && (
               <div className="flex items-center justify-between border-b border-[#e1e9e5] px-3 py-2 text-xs text-[#62736f]">
-                <span>{selected.length} selected</span>
+                <span>{selectedCountLabel(selected.length)}</span>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 font-medium text-[#087f6b] hover:text-[#066956]"
@@ -173,6 +182,11 @@ export function MultiSelect({
         </Popover.Portal>
       </Popover.Root>
       {hint && <p className="text-xs text-[#62736f]">{hint}</p>}
+      {error && (
+        <p id={errorId} role="alert" className="text-xs text-red-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -28,14 +28,16 @@ export default async function Application({
   }
   return (
     <>
-      <div className="breadcrumb">
-        <Link href={`/${locale}/candidate/applications`}>{t.applications}</Link>
-        <span>/</span>
-        <span>{t.details}</span>
-      </div>
-      <h1>{a.job.title}</h1>
-      <p>{a.job.company.name}</p>
-      <div className="panel mb-6">
+      <header className="candidate-page-heading application-detail-heading">
+        <div className="breadcrumb">
+          <Link href={`/${locale}/candidate/applications`}>{t.applications}</Link>
+          <span>/</span>
+          <span>{t.details}</span>
+        </div>
+        <h1>{a.job.title}</h1>
+        <p className="application-company">{a.job.company.name}</p>
+      </header>
+      <div className="panel application-detail-card mb-6">
         <div className="flex justify-between items-center gap-4 mb-5">
           <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
           <Link className="text-link" href={`/${a.job.locale}/jobs/${a.job.slug}`}>

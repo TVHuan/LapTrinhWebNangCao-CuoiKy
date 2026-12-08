@@ -104,6 +104,8 @@ describe('profile wizard interactions', () => {
     await user.click(screen.getByRole('button', { name: '+ Add education' }));
     await user.type(screen.getByLabelText('School *'), 'University');
     await user.click(screen.getByRole('button', { name: '3. Skills' }));
+    expect(screen.queryByLabelText('TypeScript', { exact: true })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Skills' }));
     await user.click(screen.getByLabelText('TypeScript', { exact: true }));
     await user.click(screen.getByLabelText('TypeScript level'));
     await user.click(screen.getByRole('option', { name: '4/5' }));

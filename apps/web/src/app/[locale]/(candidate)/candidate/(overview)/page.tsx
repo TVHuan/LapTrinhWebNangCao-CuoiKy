@@ -103,12 +103,18 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
       </div>
       {applications.data.length ? (
         applications.data.map((a) => (
-          <Link className="row-card" key={a.id} href={`/${locale}/candidate/applications/${a.id}`}>
-            <div>
+          <Link
+            className="row-card candidate-application-card"
+            key={a.id}
+            href={`/${locale}/candidate/applications/${a.id}`}
+          >
+            <div className="candidate-application-info">
               <h3>{a.job.title}</h3>
-              <p>
-                {a.job.company.name} ·{' '}
-                {new Date(a.submittedAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
+              <p className="application-company">{a.job.company.name}</p>
+              <p className="application-date">
+                <time dateTime={a.submittedAt}>
+                  {new Date(a.submittedAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
+                </time>
               </p>
             </div>
             <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />

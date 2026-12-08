@@ -6,14 +6,12 @@ import { useDraftStorage } from '@/hooks/use-draft-storage';
 import type { CandidateProfile, SkillItem, LocationItem, IndustryItem } from '@ltwnc/shared';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { hydrate, saveStep, clearStep } from '@/store/slices/profile-draft-slice';
-import { useDebounce } from '@/hooks/use-debounce';
-import { usePagination } from '@/hooks/use-pagination';
 import { saveProfile, type ProfileState } from './actions';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { MonthPicker } from '@/components/ui/month-picker';
 import {
   initialProfile,
@@ -112,7 +110,6 @@ function ReadyProfileEditor({
     [localError, setLocalError] = useState(''),
     [result, setResult] = useState<ProfileState>({}),
     [pending, startTransition] = useTransition(),
-    [search, setSearch] = useState(''),
     focus = useRef<HTMLDivElement>(null);
   const draft = useAppSelector((state) => state.profileDraft);
   const activeDraft = draft.userId === userId ? draft.steps : EMPTY_DRAFT;
@@ -127,17 +124,6 @@ function ReadyProfileEditor({
   );
   const dirty = Object.keys(activeDraft).length > 0;
   const [skillIndustry, setSkillIndustry] = useState('');
-  const debounced = useDebounce(search, 200),
-    filtered = useMemo(
-      () =>
-        skills.filter(
-          (s) =>
-            (!skillIndustry || s.industryId === skillIndustry) &&
-            s.name.toLowerCase().includes(debounced.toLowerCase()),
-        ),
-      [skills, debounced, skillIndustry],
-    ),
-    pagination = usePagination(filtered, 8);
   const labels = {
     basic: vi ? 'Thông tin cơ bản' : 'Basic information',
     education: vi ? 'Học vấn' : 'Education',
@@ -532,46 +518,42 @@ function ReadyProfileEditor({
                     ? 'Chọn ít nhất một kỹ năng. Tự đánh giá từ 1 (mới học) đến 5 (thành thạo).'
                     : 'Choose at least one skill. Rate yourself from 1 (beginner) to 5 (proficient).'}
                 </p>
-                <div className="field">
-                  <Input
-                    label={vi ? 'Tìm kỹ năng' : 'Find a skill'}
-                    value={search}
-                    onChange={(event) => {
-                      setSearch(event.target.value);
-                      pagination.goToPage(1);
-                    }}
-                  />
-                </div>
-                {error('items') && (
-                  <p className="field-error mb-4" role="alert" tabIndex={-1}>
-                    {error('items')}
-                  </p>
-                )}
-                <div className="tags">
-                  {model.skills.items.map((x) => (
-                    <span key={x.skillId}>
-                      {skills.find((s) => s.id === x.skillId)?.name ?? x.skillId} · {x.level}/5
-                    </span>
-                  ))}
-                </div>
-                {pagination.currentItems.map((skill) => {
-                  const selected = model.skills.items.find((x) => x.skillId === skill.id);
-                  return (
-                    <div className="row-card" key={skill.id}>
-                      <Checkbox
-                        label={skill.name}
-                        checked={!!selected}
-                        onChange={(event) =>
-                          update('skills', {
-                            items: event.target.checked
-                              ? [...model.skills.items, { skillId: skill.id, level: 1 }]
-                              : model.skills.items.filter((x) => x.skillId !== skill.id),
-                          })
-                        }
-                      />
-                      {selected && (
+                <MultiSelect
+                  label={vi ? 'Kỹ năng' : 'Skills'}
+                  placeholder={vi ? 'Chọn kỹ năng' : 'Select skills'}
+                  searchPlaceholder={vi ? 'Tìm kỹ năng...' : 'Search skills...'}
+                  emptyLabel={vi ? 'Không tìm thấy kỹ năng' : 'No skills found'}
+                  clearLabel={vi ? 'Xóa lựa chọn' : 'Clear'}
+                  selectedCountLabel={(count) =>
+                    vi ? `${count} kỹ năng đã chọn` : `${count} selected`
+                  }
+                  values={model.skills.items.map((item) => item.skillId)}
+                  options={skills
+                    .filter(
+                      (skill) =>
+                        !skillIndustry ||
+                        skill.industryId === skillIndustry ||
+                        model.skills.items.some((item) => item.skillId === skill.id),
+                    )
+                    .map((skill) => ({ value: skill.id, label: skill.name }))}
+                  error={error('items')}
+                  onValuesChange={(skillIds) => {
+                    const current = new Map(model.skills.items.map((item) => [item.skillId, item]));
+                    update('skills', {
+                      items: skillIds.map(
+                        (skillId) => current.get(skillId) ?? { skillId, level: 1 },
+                      ),
+                    });
+                  }}
+                />
+                <div className="selected-skill-list">
+                  {model.skills.items.map((selected) => {
+                    const skill = skills.find((item) => item.id === selected.skillId);
+                    return (
+                      <div className="selected-skill-card" key={selected.skillId}>
+                        <strong>{skill?.name ?? selected.skillId}</strong>
                         <Select
-                          ariaLabel={`${skill.name} ${vi ? 'mức độ' : 'level'}`}
+                          ariaLabel={`${skill?.name ?? selected.skillId} ${vi ? 'mức độ' : 'level'}`}
                           value={String(selected.level)}
                           options={[1, 2, 3, 4, 5].map((level) => ({
                             value: String(level),
@@ -580,36 +562,30 @@ function ReadyProfileEditor({
                           className="w-24"
                           onValueChange={(value) =>
                             update('skills', {
-                              items: model.skills.items.map((x) =>
-                                x.skillId === skill.id ? { ...x, level: Number(value) } : x,
+                              items: model.skills.items.map((item) =>
+                                item.skillId === selected.skillId
+                                  ? { ...item, level: Number(value) }
+                                  : item,
                               ),
                             })
                           }
                         />
-                      )}
-                    </div>
-                  );
-                })}
-                <div className="form-actions">
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={pagination.currentPage === 1}
-                    onClick={() => pagination.goToPage(pagination.currentPage - 1)}
-                  >
-                    {t.previous}
-                  </button>
-                  <span className="text-xs">
-                    {pagination.currentPage}/{pagination.totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={pagination.currentPage === pagination.totalPages}
-                    onClick={() => pagination.goToPage(pagination.currentPage + 1)}
-                  >
-                    {t.next}
-                  </button>
+                        <button
+                          type="button"
+                          className="text-link"
+                          onClick={() =>
+                            update('skills', {
+                              items: model.skills.items.filter(
+                                (item) => item.skillId !== selected.skillId,
+                              ),
+                            })
+                          }
+                        >
+                          {t.remove}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </>
             )}

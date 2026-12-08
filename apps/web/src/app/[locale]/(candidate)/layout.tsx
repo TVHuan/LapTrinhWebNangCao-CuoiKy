@@ -19,8 +19,8 @@ export default async function Layout({
   return (
     <>
       <SiteHeader locale={locale} user={user} />
-      <div className="container">
-        <div className="flex justify-between items-center pt-5 gap-4">
+      <div className="container candidate-area">
+        <div className="candidate-account-bar">
           <p className="text-sm flex gap-2 items-center">
             <UserAvatar url={user.avatarUrl} name={user.name} size={30} />
             {locale === 'vi' ? 'Xin chào' : 'Hello'}, <strong>{user.name}</strong>
