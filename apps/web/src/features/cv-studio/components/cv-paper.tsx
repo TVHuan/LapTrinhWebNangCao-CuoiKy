@@ -319,7 +319,16 @@ function renderCanvasBlockStatic(block: CvCanvasBlock) {
           ...boxStyle,
           border: s.borderColor ? `1.5px solid ${s.borderColor}` : undefined,
         }}
-      />
+      >
+        {block.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={block.imageUrl}
+            alt={block.title || ''}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        )}
+      </div>
     );
   }
   if (block.type === CvCanvasBlockType.DIVIDER) {

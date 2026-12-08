@@ -7,9 +7,9 @@ import { CvCanvasBlockType, type CvCanvasBlock, type CvTheme } from '@ltwnc/shar
 import { A4_HEIGHT, A4_WIDTH } from './cv-paper';
 
 const SNAP_STEP = 8;
-const CENTER_SNAP_THRESHOLD = 6;
+const SMART_SNAP_THRESHOLD = 5;
 
-type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
+type ResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
 function snap(value: number, enabled: boolean) {
   return enabled ? Math.round(value / SNAP_STEP) * SNAP_STEP : Math.round(value);
@@ -50,7 +50,7 @@ export function CanvasStage({
   onDeleteBlock: (id: string) => void;
 }) {
   const [drag, setDrag] = useState<{
-    kind: 'move' | ResizeCorner;
+    kind: 'move' | ResizeHandle;
     id: string;
     startX: number;
     startY: number;
@@ -77,7 +77,7 @@ export function CanvasStage({
   const startInteraction = (
     event: React.PointerEvent,
     block: CvCanvasBlock,
-    kind: 'move' | ResizeCorner,
+    kind: 'move' | ResizeHandle,
   ) => {
     if (editingId === block.id) return;
     event.stopPropagation();
@@ -109,22 +109,67 @@ export function CanvasStage({
     let nextGuideV: number | null = null;
     let nextGuideH: number | null = null;
 
+    const otherBlocks = blocks.filter(
+      (other) => other.id !== drag.id && !(other.w >= A4_WIDTH - 4 && other.h >= A4_HEIGHT - 4),
+    );
+    const vTargets = [0, A4_WIDTH / 2, A4_WIDTH];
+    const hTargets = [0, A4_HEIGHT / 2, A4_HEIGHT];
+    for (const o of otherBlocks) {
+      vTargets.push(o.x, o.x + o.w / 2, o.x + o.w);
+      hTargets.push(o.y, o.y + o.h / 2, o.y + o.h);
+    }
+
     const next = blocks.map((b) => {
       if (b.id !== drag.id) return b;
       if (drag.kind === 'move') {
         let nx = clamp(snap(drag.origX + dx, showGrid), 0, Math.max(0, A4_WIDTH - b.w));
         let ny = clamp(snap(drag.origY + dy, showGrid), 0, Math.max(0, A4_HEIGHT - b.h));
 
-        const centerX = nx + b.w / 2;
-        if (Math.abs(centerX - A4_WIDTH / 2) <= CENTER_SNAP_THRESHOLD) {
-          nx = Math.round(A4_WIDTH / 2 - b.w / 2);
-          nextGuideV = A4_WIDTH / 2;
+        // Multi-object & page-center smart snapping (Canva-style)
+        let bestVDist = SMART_SNAP_THRESHOLD + 1;
+        let bestNx = nx;
+        for (const target of vTargets) {
+          const candidates: [number, number][] = [
+            [Math.abs(nx - target), target],
+            [Math.abs(nx + b.w / 2 - target), target - b.w / 2],
+            [Math.abs(nx + b.w - target), target - b.w],
+          ];
+          for (const [dist, snappedX] of candidates) {
+            if (dist < bestVDist) {
+              bestVDist = dist;
+              bestNx = clamp(Math.round(snappedX), 0, Math.max(0, A4_WIDTH - b.w));
+              nextGuideV = target;
+            }
+          }
         }
-        const centerY = ny + b.h / 2;
-        if (Math.abs(centerY - A4_HEIGHT / 2) <= CENTER_SNAP_THRESHOLD) {
-          ny = Math.round(A4_HEIGHT / 2 - b.h / 2);
-          nextGuideH = A4_HEIGHT / 2;
+        if (bestVDist <= SMART_SNAP_THRESHOLD) {
+          nx = bestNx;
+        } else {
+          nextGuideV = null;
         }
+
+        let bestHDist = SMART_SNAP_THRESHOLD + 1;
+        let bestNy = ny;
+        for (const target of hTargets) {
+          const candidates: [number, number][] = [
+            [Math.abs(ny - target), target],
+            [Math.abs(ny + b.h / 2 - target), target - b.h / 2],
+            [Math.abs(ny + b.h - target), target - b.h],
+          ];
+          for (const [dist, snappedY] of candidates) {
+            if (dist < bestHDist) {
+              bestHDist = dist;
+              bestNy = clamp(Math.round(snappedY), 0, Math.max(0, A4_HEIGHT - b.h));
+              nextGuideH = target;
+            }
+          }
+        }
+        if (bestHDist <= SMART_SNAP_THRESHOLD) {
+          ny = bestNy;
+        } else {
+          nextGuideH = null;
+        }
+
         return { ...b, x: nx, y: ny };
       }
 
@@ -133,18 +178,23 @@ export function CanvasStage({
       let nw = drag.origW;
       let nh = drag.origH;
 
-      if (drag.kind === 'se' || drag.kind === 'ne') {
+      const resizesEast = drag.kind === 'e' || drag.kind === 'ne' || drag.kind === 'se';
+      const resizesWest = drag.kind === 'w' || drag.kind === 'nw' || drag.kind === 'sw';
+      const resizesSouth = drag.kind === 's' || drag.kind === 'se' || drag.kind === 'sw';
+      const resizesNorth = drag.kind === 'n' || drag.kind === 'ne' || drag.kind === 'nw';
+
+      if (resizesEast) {
         nw = clamp(snap(drag.origW + dx, showGrid), 32, A4_WIDTH - drag.origX);
       }
-      if (drag.kind === 'sw' || drag.kind === 'nw') {
+      if (resizesWest) {
         const right = drag.origX + drag.origW;
         nx = clamp(snap(drag.origX + dx, showGrid), 0, right - 32);
         nw = right - nx;
       }
-      if (drag.kind === 'se' || drag.kind === 'sw') {
+      if (resizesSouth) {
         nh = clamp(snap(drag.origH + dy, showGrid), 16, A4_HEIGHT - drag.origY);
       }
-      if (drag.kind === 'ne' || drag.kind === 'nw') {
+      if (resizesNorth) {
         const bottom = drag.origY + drag.origH;
         ny = clamp(snap(drag.origY + dy, showGrid), 0, bottom - 16);
         nh = bottom - ny;
@@ -174,7 +224,24 @@ export function CanvasStage({
     const s = block.style ?? {};
     const isEditing = editingId === block.id;
 
-    if (block.type === CvCanvasBlockType.SHAPE) return null;
+    if (block.type === CvCanvasBlockType.SHAPE) {
+      if (!block.imageUrl) return null;
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={block.imageUrl}
+          alt={block.title || ''}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            borderRadius: s.borderRadius ?? 0,
+            pointerEvents: 'none',
+            display: 'block',
+          }}
+        />
+      );
+    }
     if (block.type === CvCanvasBlockType.DIVIDER) {
       return (
         <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
@@ -262,7 +329,7 @@ export function CanvasStage({
     }
     if (block.type === CvCanvasBlockType.CONTACT || block.type === CvCanvasBlockType.SKILLS) {
       return (
-        <div>
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
           {block.title && (
             <div
               style={{
@@ -278,13 +345,50 @@ export function CanvasStage({
               {block.title}
             </div>
           )}
-          <ul
-            style={{ margin: 0, paddingLeft: 14, display: 'flex', flexDirection: 'column', gap: 4 }}
-          >
-            {(block.items ?? []).map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
+          {isEditing ? (
+            <textarea
+              autoFocus
+              value={(block.items ?? []).join('\n')}
+              onChange={(e) =>
+                onChangeBlocks(
+                  blocks.map((b) =>
+                    b.id === block.id ? { ...b, items: e.target.value.split('\n') } : b,
+                  ),
+                )
+              }
+              onBlur={() => setEditingId(null)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setEditingId(null);
+              }}
+              style={{
+                flex: 1,
+                width: '100%',
+                resize: 'none',
+                background: 'rgba(255,255,255,0.22)',
+                color: 'inherit',
+                fontSize: s.fontSize ?? 12,
+                lineHeight: 1.45,
+                border: '1px solid #047857',
+                borderRadius: 4,
+                padding: 4,
+                outline: 'none',
+              }}
+            />
+          ) : (
+            <ul
+              style={{
+                margin: 0,
+                paddingLeft: 14,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+              }}
+            >
+              {(block.items ?? []).map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          )}
         </div>
       );
     }
@@ -381,11 +485,56 @@ export function CanvasStage({
     );
   };
 
-  const corners: { corner: ResizeCorner; style: CSSProperties; cursor: string }[] = [
-    { corner: 'nw', style: { left: -5, top: -5 }, cursor: 'nwse-resize' },
-    { corner: 'ne', style: { right: -5, top: -5 }, cursor: 'nesw-resize' },
-    { corner: 'sw', style: { left: -5, bottom: -5 }, cursor: 'nesw-resize' },
-    { corner: 'se', style: { right: -5, bottom: -5 }, cursor: 'nwse-resize' },
+  const handles: {
+    handle: ResizeHandle;
+    style: CSSProperties;
+    cursor: string;
+    isEdge?: boolean;
+  }[] = [
+    {
+      handle: 'nw',
+      style: { left: -5, top: -5, width: 10, height: 10, borderRadius: 3 },
+      cursor: 'nwse-resize',
+    },
+    {
+      handle: 'ne',
+      style: { right: -5, top: -5, width: 10, height: 10, borderRadius: 3 },
+      cursor: 'nesw-resize',
+    },
+    {
+      handle: 'sw',
+      style: { left: -5, bottom: -5, width: 10, height: 10, borderRadius: 3 },
+      cursor: 'nesw-resize',
+    },
+    {
+      handle: 'se',
+      style: { right: -5, bottom: -5, width: 10, height: 10, borderRadius: 3 },
+      cursor: 'nwse-resize',
+    },
+    {
+      handle: 'n',
+      style: { left: '50%', top: -4, width: 18, height: 6, marginLeft: -9, borderRadius: 999 },
+      cursor: 'ns-resize',
+      isEdge: true,
+    },
+    {
+      handle: 's',
+      style: { left: '50%', bottom: -4, width: 18, height: 6, marginLeft: -9, borderRadius: 999 },
+      cursor: 'ns-resize',
+      isEdge: true,
+    },
+    {
+      handle: 'w',
+      style: { top: '50%', left: -4, width: 6, height: 18, marginTop: -9, borderRadius: 999 },
+      cursor: 'ew-resize',
+      isEdge: true,
+    },
+    {
+      handle: 'e',
+      style: { top: '50%', right: -4, width: 6, height: 18, marginTop: -9, borderRadius: 999 },
+      cursor: 'ew-resize',
+      isEdge: true,
+    },
   ];
 
   return (
@@ -456,14 +605,17 @@ export function CanvasStage({
             const canInlineEdit =
               block.type === CvCanvasBlockType.HEADING ||
               block.type === CvCanvasBlockType.TEXT ||
-              block.type === CvCanvasBlockType.SECTION;
+              block.type === CvCanvasBlockType.SECTION ||
+              block.type === CvCanvasBlockType.CONTACT ||
+              block.type === CvCanvasBlockType.SKILLS;
+            const isFullPageBg = block.w >= A4_WIDTH - 4 && block.h >= A4_HEIGHT - 4;
             const style: CSSProperties = {
               position: 'absolute',
               left: block.x,
               top: block.y,
               width: block.w,
               height: block.h,
-              zIndex: isSelected ? Math.max(block.zIndex, 50) : block.zIndex,
+              zIndex: isSelected && !isFullPageBg ? Math.max(block.zIndex, 50) : block.zIndex,
               backgroundColor: s.backgroundColor || 'transparent',
               color: s.textColor || '#0f172a',
               borderRadius: s.borderRadius ?? 0,
@@ -501,8 +653,8 @@ export function CanvasStage({
                     onPointerDown={(e) => e.stopPropagation()}
                     style={{
                       position: 'absolute',
-                      top: block.y < 42 ? block.h + 8 : -38,
-                      right: 0,
+                      top: isFullPageBg ? 10 : block.y < 42 ? block.h + 8 : -38,
+                      right: isFullPageBg ? 10 : 0,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 2,
@@ -563,21 +715,18 @@ export function CanvasStage({
                   </div>
                 )}
 
-                {/* 4-corner resize handles */}
+                {/* 8-point Canva-style resize handles */}
                 {isSelected &&
                   editingId !== block.id &&
-                  corners.map(({ corner, style: pos, cursor }) => (
+                  handles.map(({ handle, style: pos, cursor }) => (
                     <div
-                      key={corner}
+                      key={handle}
                       role="presentation"
                       title="Resize"
-                      onPointerDown={(e) => startInteraction(e, block, corner)}
+                      onPointerDown={(e) => startInteraction(e, block, handle)}
                       style={{
                         position: 'absolute',
                         ...pos,
-                        width: 10,
-                        height: 10,
-                        borderRadius: 3,
                         background: '#ffffff',
                         border: '2px solid #047857',
                         cursor,

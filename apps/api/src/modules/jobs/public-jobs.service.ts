@@ -25,6 +25,7 @@ import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { containsPattern } from '../../common/utils/search';
 import type { RequestUser } from '../../common/types/request-user';
 import { Job } from './entities/job.entity';
+import { Position } from '../meta/entities/position.entity';
 import { WorkModeCatalog } from '../meta/entities/work-mode.entity';
 import { SavedJob } from './entities/saved-job.entity';
 import { Application } from '../applications/entities/application.entity';
@@ -213,6 +214,23 @@ export class PublicJobsService {
     }
     if (query.locationId)
       builder.andWhere('job.locationId = :locationId', { locationId: query.locationId });
+    if (query.positionId) {
+      const pos = await this.jobs.manager.findOneBy(Position, { id: query.positionId });
+      if (pos) {
+        const coreEn =
+          pos.nameEn.replace(/\b(developer|engineer|intern)\b/gi, '').trim() || pos.nameEn;
+        builder.andWhere(
+          '(job.positionId = :positionId OR tv.search_text LIKE :posVi OR tv.search_text LIKE :posEn OR tl.search_text LIKE :posEn)',
+          {
+            positionId: query.positionId,
+            posVi: containsPattern(pos.nameVi),
+            posEn: containsPattern(coreEn),
+          },
+        );
+      } else {
+        builder.andWhere('job.positionId = :positionId', { positionId: query.positionId });
+      }
+    }
     if (query.workMode) builder.andWhere('job.workMode = :workMode', { workMode: query.workMode });
     if (query.isPaid !== undefined)
       builder.andWhere('job.isPaid = :isPaid', { isPaid: query.isPaid });

@@ -113,7 +113,7 @@ export const cvCanvasBlockSchema = z.object({
   title: z.string().trim().max(200).optional(),
   text: z.string().trim().max(4000).optional(),
   items: z.array(z.string().trim().max(300)).max(30).optional(),
-  imageUrl: z.string().trim().max(500).optional(),
+  imageUrl: z.string().trim().max(600_000).optional(),
   style: cvCanvasBlockStyleSchema.default({}),
 });
 

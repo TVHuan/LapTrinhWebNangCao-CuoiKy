@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
-import type { NextFunction, Request, Response } from 'express';
+import { json, urlencoded, type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { appConfig } from './config/app.config';
@@ -27,6 +27,8 @@ export function configureApp(app: INestApplication): void {
   }
 
   useSecurityHeaders(app);
+  app.use(json({ limit: '2mb' }));
+  app.use(urlencoded({ extended: true, limit: '2mb' }));
   // Chỉ frontend được gọi từ trình duyệt. Xác thực bằng header Bearer, không dùng cookie.
   app.enableCors({
     // Dạng mảng: origin lạ không nhận header Access-Control-Allow-Origin nào.

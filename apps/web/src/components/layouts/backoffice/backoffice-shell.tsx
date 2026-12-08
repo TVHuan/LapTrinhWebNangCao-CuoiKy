@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Sparkles,
   User,
   Users,
   X,
@@ -93,6 +94,11 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             label: locale === 'vi' ? 'Danh mục' : 'Catalogs',
             icon: <Tags className="h-4 w-4" />,
           },
+          {
+            href: `/${locale}/admin/ai-settings`,
+            label: locale === 'vi' ? 'Cài đặt AI' : 'AI Settings',
+            icon: <Sparkles className="h-4 w-4" />,
+          },
         ]
       : [
           {
@@ -144,7 +150,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain">
         <div className="space-y-2 px-2">
           <Link
-            href={`/${locale}`}
+            href={`/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`}
             className="inline-flex items-center text-[22px] font-extrabold tracking-tight text-[#172c29]"
           >
             <span className="mr-2.5 grid h-8 w-8 place-items-center rounded-[10px] bg-[#087f6b] text-white">

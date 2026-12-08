@@ -17,9 +17,10 @@ import { toast } from 'sonner';
 import type { PublicJobDetail } from '@ltwnc/shared/client';
 import type { JobContext } from './job-context';
 import { fetchJobContext } from './job-context-client';
-import { ActionForm } from './action-form';
+import { SaveJobHeartButton } from './save-job-heart';
 import { candidateAction } from './actions';
 import { validateCv } from './validation';
+import { JobAiMatchPanel } from '@/features/ai/components/job-ai-match-panel';
 import type { Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
 
@@ -48,6 +49,7 @@ export function JobActions({
   const [dragOver, setDragOver] = useState(false);
   const [submitting, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const autoOpenedRef = useRef(false);
 
   const t = dictionary(locale);
   const vi = locale === 'vi';
@@ -78,6 +80,18 @@ export function JobActions({
         if (!active) return;
         setContext(value);
         initDefaultChoice(value);
+        if (
+          !autoOpenedRef.current &&
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('apply') === '1' &&
+          value.role === 'CANDIDATE' &&
+          !value.hasApplied &&
+          value.isAcceptingApplications !== false &&
+          job.isAcceptingApplications
+        ) {
+          autoOpenedRef.current = true;
+          setModalOpen(true);
+        }
       })
       .catch(() => {
         if (active)
@@ -90,7 +104,7 @@ export function JobActions({
     return () => {
       active = false;
     };
-  }, [locale, job.slug, vi, initDefaultChoice]);
+  }, [locale, job.slug, job.isAcceptingApplications, vi, initDefaultChoice]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -249,31 +263,41 @@ export function JobActions({
       )}
 
       {personal.hasApplied ? (
-        <p className="feedback mt-4">
-          {vi ? 'Bạn đã ứng tuyển vào vị trí này.' : 'You have already applied to this position.'}{' '}
-          <Link href={`/${locale}/candidate/applications`}>{t.applications} →</Link>
-        </p>
+        <div className="mt-4 flex items-center gap-2.5">
+          <p className="feedback !mt-0 flex-1">
+            {vi ? 'Bạn đã ứng tuyển vào vị trí này.' : 'You have already applied to this position.'}{' '}
+            <Link href={`/${locale}/candidate/applications`}>{t.applications} →</Link>
+          </p>
+          <SaveJobHeartButton
+            jobId={job.id}
+            locale={locale}
+            controlledSaved={Boolean(personal.isSaved)}
+            onToggled={() => reload()}
+            size="md"
+          />
+        </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => {
-            setSubmitError(null);
-            setModalOpen(true);
-          }}
-          className="btn btn-primary w-full"
-        >
-          <Send size={16} />
-          {vi ? 'Ứng tuyển ngay' : 'Apply now'}
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitError(null);
+              setModalOpen(true);
+            }}
+            className="btn btn-primary flex-1"
+          >
+            <Send size={16} />
+            {vi ? 'Ứng tuyển ngay' : 'Apply now'}
+          </button>
+          <SaveJobHeartButton
+            jobId={job.id}
+            locale={locale}
+            controlledSaved={Boolean(personal.isSaved)}
+            onToggled={() => reload()}
+            size="md"
+          />
+        </div>
       )}
-
-      <ActionForm
-        locale={locale}
-        onSuccess={reload}
-        operation={personal.isSaved ? 'unsave' : 'save'}
-        id={job.id}
-        label={personal.isSaved ? t.unsave : t.saveJob}
-      />
 
       {/* TopCV-style Application Modal */}
       {modalOpen && (
@@ -516,6 +540,15 @@ export function JobActions({
                     </div>
                   </div>
                 </div>
+
+                {/* Section 1.5: AI Job Match Evaluation for the currently selected CV */}
+                <JobAiMatchPanel
+                  locale={locale}
+                  jobId={job.id}
+                  cvDocumentId={choice.kind === 'doc' ? choice.docId : undefined}
+                  cvFileId={choice.kind === 'file' ? choice.cvFileId : undefined}
+                  uploadFile={choice.kind === 'upload' ? uploadFile : null}
+                />
 
                 {/* Section 2: Thư giới thiệu */}
                 <div>

@@ -31,7 +31,8 @@
     "cloudinary:check": "ts-node src/infrastructure/cloudinary/cloudinary-check.ts",
     "mail:check": "ts-node src/infrastructure/mail/mail-check.ts",
     "openapi": "ts-node src/openapi/export-openapi.ts",
-    "jobs:close-expired": "ts-node src/modules/jobs/close-expired-jobs.cli.ts"
+    "jobs:close-expired": "ts-node src/modules/jobs/close-expired-jobs.cli.ts",
+    "benchmark:ai": "ts-node src/modules/ai/benchmark/run-benchmark.ts"
   },
   "dependencies": {
     "@ltwnc/shared": "*",

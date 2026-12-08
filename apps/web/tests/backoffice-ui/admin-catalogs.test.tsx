@@ -33,7 +33,13 @@ describe('Admin catalogs', () => {
     render(
       <AdminCatalogsClient
         locale="vi"
-        initialData={{ industries: [industry], skills: [], locations: [], 'work-modes': [] }}
+        initialData={{
+          industries: [industry],
+          positions: [],
+          skills: [],
+          locations: [],
+          'work-modes': [],
+        }}
       />,
     );
     await user.click(screen.getByRole('button', { name: 'Kỹ năng (0)' }));
@@ -63,7 +69,13 @@ describe('Admin catalogs', () => {
     render(
       <AdminCatalogsClient
         locale="vi"
-        initialData={{ industries: [industry], skills: [], locations: [], 'work-modes': [] }}
+        initialData={{
+          industries: [industry],
+          positions: [],
+          skills: [],
+          locations: [],
+          'work-modes': [],
+        }}
       />,
     );
     await user.click(screen.getByRole('button', { name: 'Xóa' }));

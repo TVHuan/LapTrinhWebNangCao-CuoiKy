@@ -24,3 +24,12 @@ export class LocationItemDto extends createZodDto(
 export class WorkModeItemDto extends createZodDto(
   z.object({ id: z.uuid(), code: z.string(), name }),
 ) {}
+
+export class PositionItemDto extends createZodDto(
+  z.object({
+    id: z.uuid(),
+    slug: z.string().meta({ example: 'frontend-developer' }),
+    name,
+    industryId: z.uuid().nullable().optional(),
+  }),
+) {}

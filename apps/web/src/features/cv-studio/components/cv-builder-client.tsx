@@ -26,12 +26,19 @@ import {
   type Locale,
 } from '@ltwnc/shared/client';
 import { fetchProfileForCvSyncAction, publishCvPdfAction, saveCvDocumentAction } from '../actions';
+import {
+  compressImageToDataUrl,
+  createCanvaBackgroundBlock,
+  exportCanvasTemplateJson,
+  parseCanvasTemplateJson,
+} from '../canvas-io';
 import { exportElementToPdfFile, triggerBrowserDownload } from '../pdf-export';
 import { contentToCanvasBlocks, profileToCvContent } from '../templates';
 import { CanvasStage } from './canvas-stage';
 import { CanvasToolboxPanel } from './canvas-toolbox-panel';
 import { CvPaper } from './cv-paper';
 import { TemplateEditorPanel } from './template-editor-panel';
+import { CvAiReviewButton } from '@/features/ai/components/cv-ai-review-modal';
 
 interface BuilderSnapshot {
   mode: CvDocumentMode;
@@ -61,6 +68,7 @@ export function CvBuilderClient({
   const [history, setHistory] = useState<BuilderSnapshot[]>([]);
   const [future, setFuture] = useState<BuilderSnapshot[]>([]);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [clipboardBlock, setClipboardBlock] = useState<CvCanvasBlock | null>(null);
   const [zoom, setZoom] = useState(0.82);
   const [showGrid, setShowGrid] = useState(true);
   const [dirty, setDirty] = useState(false);
@@ -203,7 +211,33 @@ export function CvBuilderClient({
         return;
       }
 
-      if (state.mode !== CvDocumentMode.CANVAS || !selectedBlockId) return;
+      if (state.mode !== CvDocumentMode.CANVAS) return;
+
+      if (mod && key === 'v' && clipboardBlock) {
+        event.preventDefault();
+        const pasted: CvCanvasBlock = {
+          ...structuredClone(clipboardBlock),
+          id: `blk-${Math.random().toString(36).slice(2, 8)}`,
+          x: Math.min(700, clipboardBlock.x + 20),
+          y: Math.min(1000, clipboardBlock.y + 20),
+        };
+        pushState({ ...state, canvasBlocks: [...state.canvasBlocks, pasted] });
+        setSelectedBlockId(pasted.id);
+        setClipboardBlock(pasted);
+        return;
+      }
+
+      if (!selectedBlockId) return;
+
+      if (mod && key === 'c') {
+        const current = state.canvasBlocks.find((b) => b.id === selectedBlockId);
+        if (current) {
+          event.preventDefault();
+          setClipboardBlock(structuredClone(current));
+          toast.info(vi ? 'Đã sao chép khối (Ctrl+V để dán).' : 'Block copied (Ctrl+V to paste).');
+        }
+        return;
+      }
 
       if (mod && key === 'd') {
         event.preventDefault();
@@ -247,6 +281,7 @@ export function CvBuilderClient({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    clipboardBlock,
     deleteBlockById,
     duplicateBlockById,
     handleRedo,
@@ -256,6 +291,7 @@ export function CvBuilderClient({
     saving,
     selectedBlockId,
     state,
+    vi,
   ]);
 
   const handleDownloadPdf = async () => {
@@ -317,6 +353,70 @@ export function CvBuilderClient({
     const nextContent = profileToCvContent(res.profile, res.user, docLocale, state.content);
     pushState({ ...state, content: nextContent });
     toast.success(vi ? 'Đã đồng bộ dữ liệu từ Hồ sơ của tôi.' : 'Synced from My Profile.');
+  };
+
+  const handleImportCanvaImage = async (file: File) => {
+    try {
+      const { dataUrl } = await compressImageToDataUrl(file);
+      const bgBlock = createCanvaBackgroundBlock(dataUrl);
+      const withoutOldBg = state.canvasBlocks.filter((b) => !b.id.startsWith('canva-bg-'));
+      pushState({
+        ...state,
+        mode: CvDocumentMode.CANVAS,
+        canvasBlocks: [bgBlock, ...withoutOldBg],
+      });
+      setSelectedBlockId(bgBlock.id);
+      toast.success(
+        vi
+          ? 'Đã import ảnh mẫu Canva làm nền A4! Bạn có thể thêm chữ và kéo thả tự do lên trên.'
+          : 'Imported Canva design as A4 background! Add and drag blocks freely on top.',
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : vi
+            ? 'Không thể import ảnh Canva.'
+            : 'Failed to import Canva image.',
+      );
+    }
+  };
+
+  const handleImportTemplateJson = async (file: File) => {
+    try {
+      const parsed = await parseCanvasTemplateJson(file);
+      pushState({
+        ...state,
+        mode: CvDocumentMode.CANVAS,
+        theme: parsed.theme ? { ...state.theme, ...parsed.theme } : state.theme,
+        canvasBlocks: parsed.canvasBlocks,
+      });
+      setSelectedBlockId(null);
+      toast.success(
+        vi
+          ? `Đã import mẫu Canvas (${parsed.canvasBlocks.length} khối).`
+          : `Imported Canvas template (${parsed.canvasBlocks.length} blocks).`,
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : vi
+            ? 'Không thể đọc file mẫu JSON.'
+            : 'Invalid template JSON.',
+      );
+    }
+  };
+
+  const handleExportTemplateJson = () => {
+    exportCanvasTemplateJson(title, state.theme, state.canvasBlocks);
+    toast.success(vi ? 'Đã xuất file mẫu Canvas (.json).' : 'Exported Canvas template (.json).');
+  };
+
+  const handleClearCanvas = () => {
+    pushState({ ...state, canvasBlocks: [] });
+    setSelectedBlockId(null);
+    toast.info(vi ? 'Đã xóa trắng trang Canvas.' : 'Cleared Canvas.');
   };
 
   const selectedBlock = state.canvasBlocks.find((b) => b.id === selectedBlockId) ?? null;
@@ -455,6 +555,12 @@ export function CvBuilderClient({
             <option value="en">EN</option>
           </select>
 
+          <CvAiReviewButton
+            locale={locale}
+            cvDocumentId={initialDoc.id}
+            beforeAnalyze={dirty ? handleSave : undefined}
+          />
+
           <button
             type="button"
             disabled={saving}
@@ -513,7 +619,9 @@ export function CvBuilderClient({
             <CanvasToolboxPanel
               locale={locale}
               primaryColor={state.theme.primaryColor}
+              blocks={state.canvasBlocks}
               selectedBlock={selectedBlock}
+              onSelectBlock={setSelectedBlockId}
               onAddBlock={(block) => {
                 pushState({ ...state, canvasBlocks: [...state.canvasBlocks, block] });
                 setSelectedBlockId(block.id);
@@ -526,6 +634,10 @@ export function CvBuilderClient({
               }
               onDuplicateBlock={duplicateBlockById}
               onDeleteBlock={deleteBlockById}
+              onImportCanvaImage={handleImportCanvaImage}
+              onImportTemplateJson={handleImportTemplateJson}
+              onExportTemplateJson={handleExportTemplateJson}
+              onClearCanvas={handleClearCanvas}
             />
           )}
         </aside>

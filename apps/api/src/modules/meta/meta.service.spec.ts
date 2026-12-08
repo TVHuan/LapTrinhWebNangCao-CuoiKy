@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Industry } from './entities/industry.entity';
 import { Location } from './entities/location.entity';
+import { Position } from './entities/position.entity';
 import { Skill } from './entities/skill.entity';
 import { MetaService } from './meta.service';
 import { WorkModeCatalog } from './entities/work-mode.entity';
@@ -24,6 +25,7 @@ describe('MetaService', () => {
         { provide: getRepositoryToken(Industry), useValue: industries },
         { provide: getRepositoryToken(Location), useValue: locations },
         { provide: getRepositoryToken(WorkModeCatalog), useValue: { find: jest.fn() } },
+        { provide: getRepositoryToken(Position), useValue: { find: jest.fn() } },
       ],
     }).compile();
     service = moduleRef.get(MetaService);

@@ -19,6 +19,7 @@ import { requireUser } from '@/lib/auth/require-user';
 import { apiData } from '@/lib/api/server';
 import { ActionForm } from '@/features/candidate/action-form';
 import { FileInput } from '@/components/ui/file-input';
+import { buttonVariants } from '@/components/ui/button';
 import { CvDocumentsGrid } from '@/features/cv-studio/components/cv-hub-client';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
@@ -59,10 +60,14 @@ export default async function CvHubPage({ params }: { params: Promise<{ locale: 
               </div>
               <Link
                 href={`/${locale}/cv/templates`}
-                className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-800"
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'md',
+                  className: 'rounded-full px-5 py-2.5 font-bold shadow-sm',
+                })}
               >
                 <FilePlus2 size={17} />
-                {vi ? '+ Tạo CV' : '+ Create CV'}
+                {vi ? 'Tạo CV' : 'Create CV'}
               </Link>
             </div>
 
@@ -87,7 +92,7 @@ export default async function CvHubPage({ params }: { params: Promise<{ locale: 
               </div>
             </div>
 
-            <div className="mb-6 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
+            <div className="mb-6">
               <ActionForm
                 locale={locale}
                 operation="cv-upload"
@@ -97,6 +102,8 @@ export default async function CvHubPage({ params }: { params: Promise<{ locale: 
               >
                 <FileInput
                   name="file"
+                  locale={locale}
+                  variant="dropzone"
                   label={vi ? 'Tải lên tệp CV mới (PDF)' : 'Upload new CV file (PDF)'}
                   accept="application/pdf,.pdf"
                   required

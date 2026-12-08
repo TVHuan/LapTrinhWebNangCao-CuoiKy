@@ -42,11 +42,11 @@ export default async function Jobs({
   const [jobs, meta] = await Promise.allSettled([
     parsed.success
       ? apiPage<PublicJobListItem>(
-          `/jobs?${queryString(q, ['q', 'skills', 'industryId', 'locationId', 'workMode', 'isPaid', 'sort', 'page'])}&limit=12`,
+          `/jobs?${queryString(q, ['q', 'skills', 'industryId', 'positionId', 'locationId', 'workMode', 'isPaid', 'sort', 'page'])}&limit=12`,
           { locale },
         )
       : Promise.reject(new Error('Invalid filters')),
-    getMeta(locale, ['skills', 'industries', 'locations', 'workModes']),
+    getMeta(locale, ['skills', 'industries', 'locations', 'workModes', 'positions']),
   ]);
   return (
     <>
@@ -75,6 +75,22 @@ export default async function Jobs({
                 placeholder={t.keyword}
                 defaultValue={first(q.q)}
                 maxLength={100}
+              />
+              <Select
+                name="positionId"
+                label={vi ? 'Vị trí công việc' : 'Job position'}
+                placeholder={t.all}
+                searchPlaceholder={vi ? 'Tìm vị trí...' : 'Search positions...'}
+                emptyLabel={vi ? 'Không tìm thấy vị trí' : 'No positions found'}
+                defaultValue={first(q.positionId) ?? ''}
+                options={
+                  meta.status === 'fulfilled'
+                    ? meta.value.positions.map((pos) => ({
+                        value: pos.id,
+                        label: pos.name,
+                      }))
+                    : []
+                }
               />
               <Select
                 name="locationId"

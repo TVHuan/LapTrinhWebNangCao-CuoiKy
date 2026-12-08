@@ -5,6 +5,8 @@ import './company-card.css';
 import { safeExternalUrl } from '@/lib/urls';
 import { ArrowRight, Building2, Search, ArrowUpRight } from 'lucide-react';
 import type { PublicJobListItem, PublicCompanyListItem, PaginationMeta } from '@ltwnc/shared';
+import { SaveJobHeartButton } from '@/features/candidate/save-job-heart';
+import { JobTitleWithPreview } from './job-title-preview';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
 export function EmptyState({
@@ -87,21 +89,27 @@ export function workModeLabel(mode: string, locale: Locale): string {
 export function JobCard({
   job,
   locale,
+  initialSaved = false,
   children,
 }: {
   job: PublicJobListItem;
   locale: Locale;
+  initialSaved?: boolean;
   children?: React.ReactNode;
 }) {
-  const jobHref = `/${job.locale}/jobs/${job.slug}`;
+  const salaryText = salary(job, locale);
+  const workModeText = job.workModeName ?? workModeLabel(job.workMode, locale);
   return (
     <article className="job-card">
       <div className="job-card-main">
         <CompanyLogo name={job.company.name} url={job.company.logoUrl} size={88} />
         <div className="job-card-heading">
-          <Link className="job-title" href={jobHref} title={job.title}>
-            <h3>{job.title}</h3>
-          </Link>
+          <JobTitleWithPreview
+            job={job}
+            locale={locale}
+            salaryText={salaryText}
+            workModeText={workModeText}
+          />
           <Link
             className="company-name"
             href={`/${job.company.locale}/companies/${job.company.slug}`}
@@ -109,23 +117,15 @@ export function JobCard({
           >
             {job.company.name}
           </Link>
-          <span className="job-card-work-mode">
-            {job.workModeName ?? workModeLabel(job.workMode, locale)}
-          </span>
+          <span className="job-card-work-mode">{workModeText}</span>
         </div>
       </div>
       <div className="job-card-summary">
         <div className="job-meta">
-          <span className="salary">{salary(job, locale)}</span>
+          <span className="salary">{salaryText}</span>
           <span>{job.location?.name ?? (locale === 'vi' ? 'Làm việc từ xa' : 'Remote')}</span>
         </div>
-        <Link
-          className="job-card-open"
-          href={jobHref}
-          aria-label={`${locale === 'vi' ? 'Xem chi tiết' : 'View details'}: ${job.title}`}
-        >
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </Link>
+        <SaveJobHeartButton jobId={job.id} locale={locale} initialSaved={initialSaved} />
       </div>
       {children && <div className="job-card-extra">{children}</div>}
     </article>

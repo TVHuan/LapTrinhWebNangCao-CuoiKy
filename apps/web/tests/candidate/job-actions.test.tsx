@@ -9,6 +9,11 @@ vi.mock('@/features/candidate/job-context-client', () => ({ fetchJobContext: vi.
 vi.mock('@/features/candidate/actions', () => ({
   candidateAction: vi.fn(),
 }));
+vi.mock('@/features/ai/actions', () => ({
+  evaluateCvAction: vi.fn(),
+  evaluateJobMatchAction: vi.fn(),
+  evaluateJobMatchUploadAction: vi.fn(),
+}));
 vi.mock('@/features/candidate/action-form', () => ({
   ActionForm: ({
     label,

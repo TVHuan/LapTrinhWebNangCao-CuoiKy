@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/lib/routes';
 import { LocaleProvider } from '@/providers/locale-provider';
+import { SavedJobsFloatingButton } from '@/features/candidate/saved-jobs-floating-button';
 export function generateStaticParams() {
   return [{ locale: 'vi' }, { locale: 'en' }];
 }
@@ -15,7 +16,10 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   return (
     <LocaleProvider locale={locale}>
-      <div lang={locale}>{children}</div>
+      <div lang={locale}>
+        {children}
+        <SavedJobsFloatingButton locale={locale} />
+      </div>
     </LocaleProvider>
   );
 }

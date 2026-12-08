@@ -15,6 +15,7 @@ import { localeMiddleware } from './common/middleware/locale.middleware';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware';
 import { AppZodValidationPipe } from './common/pipes/zod-validation.pipe';
 import { appConfig } from './config/app.config';
+import { aiConfig } from './config/ai.config';
 import { cloudinaryConfig } from './config/cloudinary.config';
 import { googleConfig } from './config/google.config';
 import { revalidateConfig } from './config/revalidate.config';
@@ -40,6 +41,7 @@ import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './modules/users/users.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { SeoModule } from './modules/seo/seo.module';
+import { AiModule } from './modules/ai/ai.module';
 
 @Module({
   imports: [
@@ -51,6 +53,7 @@ import { SeoModule } from './modules/seo/seo.module';
       validate: validateEnv,
       load: [
         appConfig,
+        aiConfig,
         databaseConfig,
         jwtConfig,
         googleConfig,
@@ -89,6 +92,7 @@ import { SeoModule } from './modules/seo/seo.module';
     AdminModule,
     StatsModule,
     SeoModule,
+    AiModule,
   ],
   providers: [
     // Khai bằng APP_* thay vì app.useGlobal*() để chạy cả trong test e2e và dùng được DI.

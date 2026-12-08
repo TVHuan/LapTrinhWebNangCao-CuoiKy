@@ -8,6 +8,8 @@ import { validateAvatar } from './validation';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { FileInput } from '@/components/ui/file-input';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { UserAvatar } from './user-avatar';
 import type { MutationState } from '@/features/candidate/actions';
@@ -21,6 +23,7 @@ export function AccountForm({
   user: AuthUser;
 }) {
   const [clientError, setClientError] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string>();
   const allowAvatarReset = useRef(false);
   const [profileValues, setProfileValues] = useState({
@@ -39,7 +42,6 @@ export function AccountForm({
     ),
     t = dictionary(locale),
     vi = locale === 'vi',
-    dialog = useRef<HTMLDialogElement>(null),
     form = useRef<HTMLFormElement>(null),
     confirmed = useRef(false);
   useEffect(
@@ -86,7 +88,8 @@ export function AccountForm({
           }
           if (kind === 'logout-all' && !confirmed.current) {
             e.preventDefault();
-            dialog.current?.showModal();
+            setConfirmOpen(true);
+            return;
           }
           confirmed.current = false;
         }}
@@ -114,6 +117,7 @@ export function AccountForm({
                 <Input
                   id={`${prefix}-name`}
                   name="name"
+                  placeholder={vi ? 'Nhập họ và tên của bạn' : 'Enter your full name'}
                   aria-labelledby={`${prefix}-name-label`}
                   aria-invalid={!!state.fields?.name}
                   aria-describedby={state.fields?.name ? `${prefix}-name-error` : undefined}
@@ -186,6 +190,7 @@ export function AccountForm({
                 <FileInput
                   id={`${prefix}-file`}
                   name="file"
+                  locale={locale}
                   label={vi ? 'Ảnh đại diện' : 'Avatar'}
                   accept="image/jpeg,image/png,image/webp"
                   hint="JPG, PNG, WebP · ≤ 2 MB"
@@ -212,6 +217,7 @@ export function AccountForm({
                   id={`${prefix}-currentPassword`}
                   type="password"
                   name="currentPassword"
+                  placeholder={vi ? 'Nhập mật khẩu hiện tại' : 'Enter current password'}
                   aria-labelledby={`${prefix}-currentPassword-label`}
                   aria-invalid={!!state.fields?.currentPassword}
                   aria-describedby={
@@ -236,6 +242,11 @@ export function AccountForm({
                   id={`${prefix}-newPassword`}
                   type="password"
                   name="newPassword"
+                  placeholder={
+                    vi
+                      ? 'Nhập mật khẩu mới (ít nhất 8 ký tự)'
+                      : 'Enter new password (at least 8 characters)'
+                  }
                   aria-labelledby={`${prefix}-newPassword-label`}
                   aria-invalid={!!state.fields?.newPassword}
                   aria-describedby={
@@ -255,10 +266,10 @@ export function AccountForm({
               </label>
             </>
           )}
-          <button
-            className={`btn ${kind === 'logout-all' ? 'btn-danger' : 'btn-primary'}`}
-            disabled={pending}
-            aria-busy={pending}
+          <Button
+            type="submit"
+            variant={kind === 'logout-all' ? 'danger' : 'primary'}
+            loading={pending}
           >
             {pending
               ? t.pending
@@ -267,43 +278,29 @@ export function AccountForm({
                   ? 'Đăng xuất mọi thiết bị'
                   : 'Sign out all devices'
                 : t.save}
-          </button>
+          </Button>
         </fieldset>
       </form>
       {kind === 'logout-all' && (
-        <dialog
-          className="confirm-dialog"
-          ref={dialog}
-          aria-label={vi ? 'Đăng xuất mọi thiết bị' : 'Sign out all devices'}
-        >
-          <h2>{vi ? 'Đăng xuất mọi thiết bị?' : 'Sign out all devices?'}</h2>
-          <p>
-            {vi
+        <ConfirmDialog
+          open={confirmOpen}
+          title={vi ? 'Đăng xuất mọi thiết bị?' : 'Sign out all devices?'}
+          description={
+            vi
               ? 'Bạn sẽ cần đăng nhập lại trên cả thiết bị hiện tại.'
-              : 'You will need to sign in again, including on this device.'}
-          </p>
-          <div className="form-actions">
-            <button
-              type="button"
-              className="btn btn-outline"
-              autoFocus
-              onClick={() => dialog.current?.close()}
-            >
-              {t.cancel}
-            </button>
-            <button
-              type="button"
-              className="btn btn-danger"
-              onClick={() => {
-                confirmed.current = true;
-                dialog.current?.close();
-                form.current?.requestSubmit();
-              }}
-            >
-              {t.confirm}
-            </button>
-          </div>
-        </dialog>
+              : 'You will need to sign in again, including on this device.'
+          }
+          confirmLabel={t.confirm}
+          cancelLabel={t.cancel}
+          destructive
+          loading={pending}
+          onCancel={() => setConfirmOpen(false)}
+          onConfirm={() => {
+            confirmed.current = true;
+            setConfirmOpen(false);
+            form.current?.requestSubmit();
+          }}
+        />
       )}
     </>
   );

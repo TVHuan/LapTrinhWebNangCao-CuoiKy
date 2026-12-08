@@ -32,6 +32,7 @@ function Field({
   onChange,
   type = 'text',
   locale = 'vi',
+  placeholder,
   error,
   required = false,
 }: {
@@ -41,6 +42,7 @@ function Field({
   onChange: (v: string) => void;
   type?: string;
   locale?: Locale;
+  placeholder?: string;
   error?: string;
   required?: boolean;
 }) {
@@ -75,6 +77,7 @@ function Field({
         name={name}
         type={type}
         label={label}
+        placeholder={placeholder}
         value={value ?? ''}
         onChange={(event) => onChange(event.target.value)}
         error={error}
@@ -286,6 +289,11 @@ function ReadyProfileEditor({
                 <Field
                   name="headline"
                   label={vi ? 'Tiêu đề giới thiệu *' : 'Professional headline *'}
+                  placeholder={
+                    vi
+                      ? 'VD: Sinh viên năm 4 CNTT – Thực tập sinh Frontend'
+                      : 'e.g. Final-year CS student – Frontend Intern'
+                  }
                   value={basic.headline}
                   required
                   error={error('headline')}
@@ -295,6 +303,7 @@ function ReadyProfileEditor({
                   <Field
                     name="phone"
                     label={vi ? 'Số điện thoại' : 'Phone'}
+                    placeholder={vi ? 'VD: 0912 345 678' : 'e.g. +84 912 345 678'}
                     type="tel"
                     value={basic.phone}
                     error={error('phone')}
@@ -314,7 +323,7 @@ function ReadyProfileEditor({
                   <Select
                     id="locationId"
                     label={t.location}
-                    placeholder="—"
+                    placeholder={vi ? 'Chọn tỉnh/thành phố' : 'Select a location'}
                     value={basic.locationId ?? ''}
                     onValueChange={(value) =>
                       update('basic', { ...basic, locationId: value || null })
@@ -330,6 +339,11 @@ function ReadyProfileEditor({
                   <Textarea
                     id="about"
                     label={vi ? 'Giới thiệu bản thân' : 'About you'}
+                    placeholder={
+                      vi
+                        ? 'Giới thiệu ngắn về định hướng nghề nghiệp, thế mạnh và mục tiêu thực tập của bạn...'
+                        : 'Share a brief summary of your background, strengths, and internship goals...'
+                    }
                     value={basic.about ?? ''}
                     maxLength={3000}
                     rows={4}
@@ -343,6 +357,9 @@ function ReadyProfileEditor({
                     <Field
                       name={`links.${i}.label`}
                       label={vi ? 'Tên liên kết' : 'Link label'}
+                      placeholder={
+                        vi ? 'VD: GitHub, LinkedIn, Portfolio' : 'e.g. GitHub, Portfolio'
+                      }
                       value={link.label}
                       error={error(`links.${i}.label`)}
                       onChange={(v) =>
@@ -355,6 +372,7 @@ function ReadyProfileEditor({
                     <Field
                       name={`links.${i}.url`}
                       label="URL"
+                      placeholder="https://github.com/username"
                       type="url"
                       value={link.url}
                       error={error(`links.${i}.url`)}
@@ -410,6 +428,11 @@ function ReadyProfileEditor({
                     <Field
                       name={`items.${i}.school`}
                       label={vi ? 'Trường *' : 'School *'}
+                      placeholder={
+                        vi
+                          ? 'VD: Học viện Công nghệ Bưu chính Viễn thông'
+                          : 'e.g. Hanoi University of Science and Technology'
+                      }
                       required
                       value={item.school}
                       error={error(`items.${i}.school`)}
@@ -432,6 +455,15 @@ function ReadyProfileEditor({
                               : vi
                                 ? 'Bằng cấp'
                                 : 'Degree'
+                          }
+                          placeholder={
+                            k === 'major'
+                              ? vi
+                                ? 'VD: Công nghệ thông tin'
+                                : 'e.g. Computer Science'
+                              : vi
+                                ? 'VD: Cử nhân / Kỹ sư'
+                                : 'e.g. Bachelor of Science'
                           }
                           value={item[k]}
                           error={error(`items.${i}.${k}`)}
@@ -472,6 +504,7 @@ function ReadyProfileEditor({
                     <Field
                       name={`items.${i}.gpa`}
                       label="GPA (0–4)"
+                      placeholder="VD: 3.45"
                       type="number"
                       value={item.gpa}
                       error={error(`items.${i}.gpa`)}
@@ -535,6 +568,11 @@ function ReadyProfileEditor({
                 <div className="field">
                   <Input
                     label={vi ? 'Tìm kỹ năng' : 'Find a skill'}
+                    placeholder={
+                      vi
+                        ? 'Nhập tên kỹ năng cần tìm (VD: React, Node.js)...'
+                        : 'Type a skill name (e.g. React, Node.js)...'
+                    }
                     value={search}
                     onChange={(event) => {
                       setSearch(event.target.value);
@@ -651,6 +689,17 @@ function ReadyProfileEditor({
                                 : 'Role'
                               : 'URL'
                         }
+                        placeholder={
+                          k === 'name'
+                            ? vi
+                              ? 'VD: InternPath – Cổng tuyển dụng thực tập'
+                              : 'e.g. InternPath – Internship Portal'
+                            : k === 'role'
+                              ? vi
+                                ? 'VD: Full-stack Developer'
+                                : 'e.g. Full-stack Developer'
+                              : 'https://github.com/username/project'
+                        }
                         type={k === 'url' ? 'url' : 'text'}
                         value={item[k]}
                         required={k === 'name'}
@@ -668,6 +717,11 @@ function ReadyProfileEditor({
                         vi
                           ? 'Công nghệ (phân cách bằng dấu phẩy)'
                           : 'Technologies (comma-separated)'
+                      }
+                      placeholder={
+                        vi
+                          ? 'VD: Next.js, TypeScript, NestJS, PostgreSQL'
+                          : 'e.g. Next.js, TypeScript, NestJS, PostgreSQL'
                       }
                       value={item.techStack.join(', ')}
                       error={
@@ -688,6 +742,11 @@ function ReadyProfileEditor({
                       <Textarea
                         id={`items.${i}.description`}
                         label={vi ? 'Mô tả' : 'Description'}
+                        placeholder={
+                          vi
+                            ? 'Mô tả bài toán, công việc bạn đảm nhiệm và kết quả đạt được...'
+                            : 'Describe the problem, your responsibilities, and key outcomes...'
+                        }
                         maxLength={3000}
                         rows={3}
                         value={item.description ?? ''}

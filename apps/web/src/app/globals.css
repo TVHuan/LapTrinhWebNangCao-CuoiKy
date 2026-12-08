@@ -38,6 +38,21 @@
   outline: 2px solid #19a58d;
   outline-offset: 2px;
 }
+.calendar-popover .rdp-dropdowns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.calendar-popover .rdp-dropdown {
+  border: 1px solid #cfdcd3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #172c29;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 6px;
+  cursor: pointer;
+}
 .user-avatar {
   display: inline-flex;
   align-items: center;
@@ -217,8 +232,8 @@ p {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 27px;
-  font-size: 14px;
+  gap: 20px;
+  font-size: 15px;
   font-weight: 600;
   flex: 1;
 }

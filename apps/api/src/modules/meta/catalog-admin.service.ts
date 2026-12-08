@@ -14,6 +14,7 @@ import { RevalidateService } from '../../infrastructure/revalidate/revalidate.se
 const TABLES = {
   industries: { table: 'industries', key: 'slug' },
   skills: { table: 'skills', key: 'slug' },
+  positions: { table: 'positions', key: 'slug' },
   locations: { table: 'locations', key: 'code' },
   'work-modes': { table: 'work_modes', key: 'code' },
 } as const;
@@ -28,6 +29,7 @@ const REFERENCES: Record<CatalogKind, string[]> = {
     'SELECT 1 FROM job_skills WHERE skill_id = $1',
     'SELECT 1 FROM candidate_skills WHERE skill_id = $1',
   ],
+  positions: ['SELECT 1 FROM jobs WHERE position_id = $1'],
   locations: [
     'SELECT 1 FROM jobs WHERE location_id = $1',
     'SELECT 1 FROM companies WHERE location_id = $1',
@@ -52,13 +54,15 @@ export class CatalogAdminService {
   async list(value: string): Promise<AdminCatalogItem[]> {
     const kind = this.kind(value);
     const { table, key } = TABLES[kind];
+    const hasIndustry = kind === 'skills' || kind === 'positions';
     return this.db.query(`SELECT id, ${key} AS key, name_vi AS "nameVi", name_en AS "nameEn",
-      ${kind === 'skills' ? 'industry_id' : 'NULL::uuid'} AS "industryId" FROM ${table} ORDER BY name_vi, id`);
+      ${hasIndustry ? 'industry_id' : 'NULL::uuid'} AS "industryId" FROM ${table} ORDER BY name_vi, id`);
   }
 
   async save(value: string, input: CatalogInput, id?: string): Promise<AdminCatalogItem> {
     const kind = this.kind(value);
     const { table, key } = TABLES[kind];
+    const hasIndustry = kind === 'skills' || kind === 'positions';
     const pattern =
       kind === 'work-modes' ? /^[A-Z0-9]+(?:_[A-Z0-9]+)*$/ : /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
     if (!pattern.test(input.key) || (kind === 'skills' && !input.industryId))
@@ -73,7 +77,7 @@ export class CatalogAdminService {
         if (!existing) throw new AppException(ErrorCode.NOT_FOUND);
         if (existing.key !== input.key) throw new AppException(ErrorCode.BAD_REQUEST);
       }
-      if (kind === 'skills') {
+      if (hasIndustry && input.industryId) {
         const parents: { id: string }[] = await manager.query(
           'SELECT id FROM industries WHERE id = $1 FOR KEY SHARE',
           [input.industryId],
@@ -81,20 +85,20 @@ export class CatalogAdminService {
         if (!parents.length) throw new AppException(ErrorCode.INVALID_REFERENCE);
       }
       const params: unknown[] = [input.key, input.nameVi, input.nameEn];
-      if (kind === 'skills') params.push(input.industryId);
-      const returning = `id, ${key} AS key, name_vi AS "nameVi", name_en AS "nameEn", ${kind === 'skills' ? 'industry_id' : 'NULL::uuid'} AS "industryId"`;
+      if (hasIndustry) params.push(input.industryId ?? null);
+      const returning = `id, ${key} AS key, name_vi AS "nameVi", name_en AS "nameEn", ${hasIndustry ? 'industry_id' : 'NULL::uuid'} AS "industryId"`;
       let rows: AdminCatalogItem[];
       if (id) {
         params.push(id);
         rows = await manager.query(
           `WITH saved AS (UPDATE ${table} SET ${key}=$1, name_vi=$2, name_en=$3, updated_at=now()
-          ${kind === 'skills' ? ', industry_id=$4' : ''} WHERE id=$${params.length} RETURNING ${returning}) SELECT * FROM saved`,
+          ${hasIndustry ? ', industry_id=$4' : ''} WHERE id=$${params.length} RETURNING ${returning}) SELECT * FROM saved`,
           params,
         );
       } else {
         rows = await manager.query(
-          `INSERT INTO ${table}(${key},name_vi,name_en${kind === 'skills' ? ',industry_id' : ''})
-          VALUES ($1,$2,$3${kind === 'skills' ? ',$4' : ''}) RETURNING ${returning}`,
+          `INSERT INTO ${table}(${key},name_vi,name_en${hasIndustry ? ',industry_id' : ''})
+          VALUES ($1,$2,$3${hasIndustry ? ',$4' : ''}) RETURNING ${returning}`,
           params,
         );
       }

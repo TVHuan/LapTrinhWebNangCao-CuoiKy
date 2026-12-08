@@ -1,10 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { IndustryItem, Locale, LocationItem, SkillItem, WorkModeItem } from '@ltwnc/shared';
+import type {
+  IndustryItem,
+  Locale,
+  LocationItem,
+  PositionItem,
+  SkillItem,
+  WorkModeItem,
+} from '@ltwnc/shared';
 import { Repository } from 'typeorm';
 import { Industry } from './entities/industry.entity';
 import { localizedName } from './entities/localized-name.entity';
 import { Location } from './entities/location.entity';
+import { Position } from './entities/position.entity';
 import { Skill } from './entities/skill.entity';
 import { WorkModeCatalog } from './entities/work-mode.entity';
 
@@ -24,6 +32,7 @@ export class MetaService {
     @InjectRepository(Industry) private readonly industries: Repository<Industry>,
     @InjectRepository(Location) private readonly locations: Repository<Location>,
     @InjectRepository(WorkModeCatalog) private readonly workModes: Repository<WorkModeCatalog>,
+    @InjectRepository(Position) private readonly positions: Repository<Position>,
   ) {}
 
   async listSkills(locale: Locale, industryId?: string): Promise<SkillItem[]> {
@@ -59,6 +68,19 @@ export class MetaService {
     const rows = await this.workModes.find();
     return sortByName(
       rows.map((row) => ({ id: row.id, code: row.code, name: localizedName(row, locale) })),
+      locale,
+    );
+  }
+
+  async listPositions(locale: Locale, industryId?: string): Promise<PositionItem[]> {
+    const rows = await this.positions.find({ where: industryId ? { industryId } : {} });
+    return sortByName(
+      rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        name: localizedName(row, locale),
+        industryId: row.industryId,
+      })),
       locale,
     );
   }

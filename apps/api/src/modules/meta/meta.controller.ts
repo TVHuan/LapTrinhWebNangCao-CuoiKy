@@ -7,12 +7,19 @@ import {
   type IndustryItem,
   type Locale,
   type LocationItem,
+  type PositionItem,
   type SkillItem,
 } from '@ltwnc/shared';
 import { Lang } from '../../common/decorators/lang.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ApiDataResponse } from '../../common/swagger/api-response.decorators';
-import { IndustryItemDto, LocationItemDto, SkillItemDto, WorkModeItemDto } from './dto/meta.dto';
+import {
+  IndustryItemDto,
+  LocationItemDto,
+  PositionItemDto,
+  SkillItemDto,
+  WorkModeItemDto,
+} from './dto/meta.dto';
 import { MetaService } from './meta.service';
 
 /** Next caches by tag; browsers must revalidate after administrators edit catalogs. */
@@ -55,5 +62,13 @@ export class MetaController {
   @Header('Cache-Control', CATALOG_CACHE_CONTROL)
   workModes(@Lang() lang: Locale) {
     return this.metaService.listWorkModes(lang);
+  }
+
+  @Get('positions')
+  @Header('Cache-Control', CATALOG_CACHE_CONTROL)
+  @ApiOperation({ summary: 'Danh sách vị trí công việc, xếp theo tên' })
+  @ApiDataResponse(PositionItemDto, { isArray: true })
+  positions(@Lang() lang: Locale, @Query() query: SkillsQueryDto): Promise<PositionItem[]> {
+    return this.metaService.listPositions(lang, query.industryId);
   }
 }

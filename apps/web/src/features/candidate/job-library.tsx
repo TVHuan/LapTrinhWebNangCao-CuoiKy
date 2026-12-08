@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { SavedJobItem, RecommendedJob } from '@ltwnc/shared';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiPage, apiData } from '@/lib/api/server';
-import { ActionForm } from './action-form';
 import { JobCard, EmptyState, Pagination } from '@/features/public/components';
 import { first, type SearchQuery } from '@/features/public/query';
 import { dictionary } from '@/i18n/config';
@@ -44,13 +43,12 @@ export async function JobLibrary({
       >
         {jobs.length ? (
           jobs.map((j) => (
-            <JobCard key={j.id} job={j} locale={locale}>
+            <JobCard key={j.id} job={j} locale={locale} initialSaved={saved}>
               {'isAcceptingApplications' in j ? (
                 <div>
                   <span className="status-pill">
                     {j.isAcceptingApplications ? t.active : t.closed}
                   </span>
-                  <ActionForm locale={locale} operation="unsave" id={j.id} label={t.unsave} />
                 </div>
               ) : (
                 <div>

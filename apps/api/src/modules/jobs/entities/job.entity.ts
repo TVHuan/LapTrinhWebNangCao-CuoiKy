@@ -3,6 +3,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm
 import { AppBaseEntity } from '../../../common/entities/app-base.entity';
 import { Company } from '../../companies/entities/company.entity';
 import { Location } from '../../meta/entities/location.entity';
+import { Position } from '../../meta/entities/position.entity';
 import { WorkModeCatalog } from '../../meta/entities/work-mode.entity';
 import { JobSkill } from './job-skill.entity';
 import { JobTranslation } from './job-translation.entity';
@@ -73,6 +74,14 @@ export class Job extends AppBaseEntity {
   @ManyToOne(() => Location, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'location_id' })
   location?: Location | null;
+
+  @Index('idx_jobs_position_id')
+  @Column({ type: 'uuid', nullable: true })
+  positionId: string | null;
+
+  @ManyToOne(() => Position, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'position_id' })
+  position?: Position | null;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   address: string | null;

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { Building2, Calendar, ExternalLink, FileText } from 'lucide-react';
 import type { CandidateApplication } from '@ltwnc/shared';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiData } from '@/lib/api/server';
@@ -9,6 +10,7 @@ import { ActionForm } from '@/features/candidate/action-form';
 import { dictionary, statusLabel } from '@/i18n/config';
 import { StatusBadge } from '@/components/ui/status-badge';
 import type { Locale } from '@/lib/routes';
+
 export default async function Application({
   params,
 }: {
@@ -26,6 +28,14 @@ export default async function Application({
     if (e instanceof ApiRequestError && e.statusCode === 404) notFound();
     throw e;
   }
+
+  const initials = a.job.company.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+
   return (
     <>
       <div className="breadcrumb">
@@ -33,60 +43,126 @@ export default async function Application({
         <span>/</span>
         <span>{t.details}</span>
       </div>
-      <h1>{a.job.title}</h1>
-      <p>{a.job.company.name}</p>
-      <div className="panel mb-6">
-        <div className="flex justify-between items-center gap-4 mb-5">
-          <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
-          <Link className="text-link" href={`/${a.job.locale}/jobs/${a.job.slug}`}>
-            {locale === 'vi' ? 'Xem tin' : 'View job'} ↗
-          </Link>
-        </div>
-        <div className="detail-row">
-          <span>CV</span>
-          <strong>{a.cv.originalName}</strong>
-        </div>
-        <div className="mt-4">
-          <ActionForm locale={locale} operation="cv-download" id={a.cv.id} label={t.download} />
-        </div>
-        {a.coverLetter && (
-          <>
-            <h3 className="mt-6 mb-3">{t.cover}</h3>
-            <p className="text-sm whitespace-pre-wrap">{a.coverLetter}</p>
-          </>
-        )}
-        {['SUBMITTED', 'REVIEWING', 'INTERVIEW'].includes(a.status) && (
-          <div className="mt-6">
-            <ActionForm
-              locale={locale}
-              operation="withdraw"
-              id={a.id}
-              label={t.withdraw}
-              variant="btn-danger"
-              confirm={
-                vi
-                  ? 'Sau khi rút đơn, bạn không thể ứng tuyển lại vào tin này. Bạn có chắc muốn tiếp tục?'
-                  : 'Once withdrawn, you cannot apply to this job again. Are you sure you want to continue?'
-              }
-            />
+
+      {/* Header với Logo công ty lớn, tiêu đề cân đối, căn thẳng hàng */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e1e9e5] bg-white p-5">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#dce6e0] bg-white p-1.5 text-lg font-extrabold text-[#087f6b] shadow-2xs">
+            {a.job.company.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={a.job.company.logoUrl}
+                alt={a.job.company.name}
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              initials || 'CO'
+            )}
           </div>
-        )}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="!m-0 !text-[22px] !leading-snug font-bold text-[#172c29]">
+                {a.job.title}
+              </h1>
+              <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#52675c]">
+              <Link
+                href={`/${a.job.company.locale}/companies/${a.job.company.slug}`}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#172c29] hover:text-[#087f6b]"
+              >
+                <Building2 size={15} className="text-[#087f6b]" />
+                {a.job.company.name}
+              </Link>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar size={14} className="text-[#62736f]" />
+                {vi ? 'Nộp ngày: ' : 'Submitted: '}
+                {new Date(a.submittedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB')}
+              </span>
+            </div>
+          </div>
+        </div>
+        <Link
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d6e4dc] bg-white px-3.5 py-2 text-xs font-semibold text-[#087f6b] transition hover:border-[#087f6b] hover:bg-[#edf7f3]"
+          href={`/${a.job.locale}/jobs/${a.job.slug}`}
+        >
+          <span>{vi ? 'Xem tin tuyển dụng' : 'View job posting'}</span>
+          <ExternalLink size={14} />
+        </Link>
       </div>
-      <section className="panel">
-        <h2>{vi ? 'Tiến trình ứng tuyển' : 'Application timeline'}</h2>
-        <ol className="timeline">
-          {a.history.map((h, i) => (
-            <li key={`${h.changedAt}-${i}`}>
-              <strong>{statusLabel(h.toStatus, locale)}</strong>
-              <br />
-              <time dateTime={h.changedAt}>
-                {new Date(h.changedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB')}
-              </time>
-              {h.note && <p className="whitespace-pre-wrap">{h.note}</p>}
-            </li>
-          ))}
-        </ol>
-      </section>
+
+      {/* Split Pane 2 ngăn Trái (Thông tin đơn) - Phải (Tiến trình ứng tuyển), căn thẳng mép trên */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(300px,0.75fr)]">
+        {/* Ngăn trái: Thông tin đơn, CV, Thư giới thiệu, Thao tác */}
+        <div className="panel !m-0 space-y-6">
+          <div>
+            <h2 className="!mt-0 mb-3 text-base font-bold text-[#172c29]">
+              {vi ? 'Hồ sơ & CV đã nộp' : 'Submitted CV & Details'}
+            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e1e9e5] bg-[#f8fbf9] p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#edf7f3] text-[#087f6b]">
+                  <FileText size={18} />
+                </span>
+                <div className="min-w-0">
+                  <p className="!m-0 truncate text-sm font-bold text-[#172c29]">
+                    {a.cv.originalName}
+                  </p>
+                  <p className="!m-0 text-xs text-[#62736f]">
+                    {vi ? 'Bản CV cố định tại thời điểm nộp đơn' : 'Snapshot CV at submission'}
+                  </p>
+                </div>
+              </div>
+              <ActionForm locale={locale} operation="cv-download" id={a.cv.id} label={t.download} />
+            </div>
+          </div>
+
+          {a.coverLetter && (
+            <div className="border-t border-[#eef2f0] pt-5">
+              <h3 className="mb-2.5 text-sm font-bold text-[#172c29]">{t.cover}</h3>
+              <p className="whitespace-pre-wrap rounded-xl border border-[#eef2f0] bg-[#fbfcfb] p-4 text-sm leading-relaxed text-[#2c3e3a]">
+                {a.coverLetter}
+              </p>
+            </div>
+          )}
+
+          {['SUBMITTED', 'REVIEWING', 'INTERVIEW'].includes(a.status) && (
+            <div className="border-t border-[#eef2f0] pt-5">
+              <ActionForm
+                locale={locale}
+                operation="withdraw"
+                id={a.id}
+                label={t.withdraw}
+                variant="btn-danger"
+                confirm={
+                  vi
+                    ? 'Sau khi rút đơn, bạn không thể ứng tuyển lại vào tin này. Bạn có chắc muốn tiếp tục?'
+                    : 'Once withdrawn, you cannot apply to this job again. Are you sure you want to continue?'
+                }
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Ngăn phải: Tiến trình ứng tuyển */}
+        <aside className="panel !m-0 lg:sticky lg:top-24">
+          <h2 className="!mt-0 mb-4 text-base font-bold text-[#172c29]">
+            {vi ? 'Tiến trình ứng tuyển' : 'Application timeline'}
+          </h2>
+          <ol className="timeline">
+            {a.history.map((h, i) => (
+              <li key={`${h.changedAt}-${i}`}>
+                <strong>{statusLabel(h.toStatus, locale)}</strong>
+                <br />
+                <time dateTime={h.changedAt}>
+                  {new Date(h.changedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB')}
+                </time>
+                {h.note && <p className="mt-1 whitespace-pre-wrap text-sm">{h.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
     </>
   );
 }

@@ -3,6 +3,20 @@ import { cleanup, render, screen } from '@testing-library/react';
 import type { CandidateProfile, CvFile } from '@ltwnc/shared';
 vi.mock('@/lib/auth/require-user', () => ({
   requireUser: vi.fn().mockResolvedValue({ token: 'server-only-test-token' }),
+  requireVerifiedUser: vi.fn().mockResolvedValue({
+    token: 'server-only-test-token',
+    user: {
+      id: 'user-1',
+      email: 'cand@example.com',
+      name: 'Candidate QA',
+      role: 'CANDIDATE',
+      preferredLocale: 'en',
+      avatarUrl: null,
+    },
+  }),
+}));
+vi.mock('@/features/account/account-form', () => ({
+  AccountForm: ({ kind }: { kind: string }) => <div data-testid={`account-form-${kind}`} />,
 }));
 vi.mock('@/lib/api/server', () => ({ apiData: vi.fn(), apiPage: vi.fn() }));
 import Overview from '@/app/[locale]/(candidate)/candidate/(overview)/page';
@@ -51,10 +65,7 @@ describe('candidate overview next action', () => {
     expect(
       screen.getByRole('heading', { name: 'Add a CV to get ready to apply' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Upload CV →' })).toHaveAttribute(
-      'href',
-      '/en/candidate/cvs',
-    );
+    expect(screen.getByRole('link', { name: 'Upload CV →' })).toHaveAttribute('href', '/en/cv');
     expect(screen.getByRole('heading', { name: 'No applications yet' })).toBeInTheDocument();
     expect(screen.queryByText(/Try changing your filters/)).not.toBeInTheDocument();
   });

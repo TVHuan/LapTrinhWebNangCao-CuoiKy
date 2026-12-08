@@ -27,6 +27,7 @@ beforeEach(() => {
     industries: [],
     locations: [],
     workModes: [],
+    positions: [],
   });
 });
 

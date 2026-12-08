@@ -106,6 +106,9 @@ export function DatePicker({
                   mode="single"
                   autoFocus
                   locale={locale}
+                  captionLayout="dropdown"
+                  startMonth={minDate ?? new Date(1950, 0)}
+                  endMonth={maxDate ?? new Date(2040, 11)}
                   selected={selected}
                   disabled={disabledDays.length ? disabledDays : undefined}
                   defaultMonth={selected}
@@ -118,6 +121,33 @@ export function DatePicker({
                     setOpen(false);
                   }}
                 />
+                <div className="flex items-center justify-between border-t border-[#eef2f0] px-3 py-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const today = new Date();
+                      onChange(
+                        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
+                      );
+                      setOpen(false);
+                    }}
+                    className="font-semibold text-[#087f6b] hover:underline"
+                  >
+                    {locale === 'vi' ? 'Hôm nay' : 'Today'}
+                  </button>
+                  {selected && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange('');
+                        setOpen(false);
+                      }}
+                      className="font-medium text-[#62736f] hover:text-red-600"
+                    >
+                      {locale === 'vi' ? 'Xóa' : 'Clear'}
+                    </button>
+                  )}
+                </div>
               </Suspense>
             </Popover.Content>
           </Popover.Portal>

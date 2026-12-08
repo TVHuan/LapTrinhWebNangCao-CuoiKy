@@ -10,6 +10,27 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Select } from '@/components/ui/select';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import type { Locale } from '@/lib/routes';
+
+function CompanyLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+
+  return (
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e1e9e5] bg-[#f4f8f6] text-xs font-bold text-[#087f6b]">
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl} alt={name} className="h-full w-full object-cover" />
+      ) : (
+        initials || 'CO'
+      )}
+    </div>
+  );
+}
+
 export default async function Applications({
   params,
   searchParams,
@@ -34,7 +55,7 @@ export default async function Applications({
           ? 'Theo dõi từng bước trong hành trình ứng tuyển.'
           : 'Follow every step of your application journey.'}
       </p>
-      <form action={`/${locale}/candidate/applications`} className="flex items-end gap-4 mb-6">
+      <form action={`/${locale}/candidate/applications`} className="mb-6 flex items-end gap-4">
         <Select
           name="status"
           label={t.status}
@@ -54,18 +75,29 @@ export default async function Applications({
         </FormSubmitButton>
       </form>
       {data.data.length ? (
-        data.data.map((a) => (
-          <Link className="row-card" key={a.id} href={`/${locale}/candidate/applications/${a.id}`}>
-            <div>
-              <h3>{a.job.title}</h3>
-              <p>
-                {a.job.company.name} ·{' '}
-                {new Date(a.submittedAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB')}
-              </p>
-            </div>
-            <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
-          </Link>
-        ))
+        <div className="space-y-3">
+          {data.data.map((a) => (
+            <Link
+              className="row-card"
+              key={a.id}
+              href={`/${locale}/candidate/applications/${a.id}`}
+            >
+              <div className="flex min-w-0 items-center gap-3.5">
+                <CompanyLogo name={a.job.company.name} logoUrl={a.job.company.logoUrl} />
+                <div className="min-w-0">
+                  <h3 className="truncate">{a.job.title}</h3>
+                  <p>
+                    {a.job.company.name} ·{' '}
+                    {new Date(a.submittedAt).toLocaleDateString(
+                      locale === 'vi' ? 'vi-VN' : 'en-GB',
+                    )}
+                  </p>
+                </div>
+              </div>
+              <StatusBadge status={a.status} label={statusLabel(a.status, locale)} />
+            </Link>
+          ))}
+        </div>
       ) : (
         <EmptyState
           locale={locale}

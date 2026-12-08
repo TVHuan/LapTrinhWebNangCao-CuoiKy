@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-export const catalogKindSchema = z.enum(['industries', 'skills', 'locations', 'work-modes']);
+export const catalogKindSchema = z.enum([
+  'industries',
+  'skills',
+  'positions',
+  'locations',
+  'work-modes',
+]);
 export const catalogInputSchema = z.object({
   key: z
     .string()

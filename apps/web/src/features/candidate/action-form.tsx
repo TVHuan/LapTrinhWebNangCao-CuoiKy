@@ -6,6 +6,7 @@ import { candidateAction, type CandidateOperation, type MutationState } from './
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
 import { validateCv } from './validation';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 export function ActionForm({
   locale,
   operation,
@@ -30,6 +31,7 @@ export function ActionForm({
   profileReturnTo?: string;
 }) {
   const [clientError, setClientError] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const allowReset = useRef(false);
   const [state, action, pending] = useActionState<MutationState, FormData>(
       async (previous, data) => {
@@ -40,7 +42,6 @@ export function ActionForm({
       },
       {},
     ),
-    dialog = useRef<HTMLDialogElement>(null),
     form = useRef<HTMLFormElement>(null),
     button = useRef<HTMLButtonElement>(null),
     confirmed = useRef(false),
@@ -81,7 +82,8 @@ export function ActionForm({
           }
           if (confirm && !confirmed.current) {
             event.preventDefault();
-            dialog.current?.showModal();
+            setConfirmOpen(true);
+            return;
           }
           confirmed.current = false;
         }}
@@ -122,36 +124,24 @@ export function ActionForm({
         </fieldset>
       </form>
       {confirm && (
-        <dialog
-          ref={dialog}
-          className="confirm-dialog"
-          aria-labelledby={`confirm-${operation}-${id}`}
-          onClose={() => button.current?.focus()}
-        >
-          <h2 id={`confirm-${operation}-${id}`}>{label}</h2>
-          <p>{confirm}</p>
-          <div className="form-actions">
-            <button
-              className="btn btn-outline"
-              type="button"
-              onClick={() => dialog.current?.close()}
-              autoFocus
-            >
-              {t.cancel}
-            </button>
-            <button
-              className={`btn ${operation === 'apply' ? 'btn-primary' : 'btn-danger'}`}
-              type="button"
-              onClick={() => {
-                confirmed.current = true;
-                dialog.current?.close();
-                form.current?.requestSubmit();
-              }}
-            >
-              {t.confirm}
-            </button>
-          </div>
-        </dialog>
+        <ConfirmDialog
+          open={confirmOpen}
+          title={label}
+          description={confirm}
+          confirmLabel={t.confirm}
+          cancelLabel={t.cancel}
+          destructive={operation !== 'apply'}
+          loading={pending}
+          onCancel={() => {
+            setConfirmOpen(false);
+            button.current?.focus();
+          }}
+          onConfirm={() => {
+            confirmed.current = true;
+            setConfirmOpen(false);
+            form.current?.requestSubmit();
+          }}
+        />
       )}
     </>
   );

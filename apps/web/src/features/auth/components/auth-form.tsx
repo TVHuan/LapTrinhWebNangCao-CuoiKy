@@ -40,6 +40,7 @@ export function AuthForm({
             <span id={`${prefix}-name-label`}> {t.name} </span>
             <Input
               name="name"
+              placeholder={vi ? 'Nhập họ và tên của bạn' : 'Enter your full name'}
               aria-labelledby={`${prefix}-name-label`}
               aria-describedby={state.fields?.name ? `${prefix}-name-error` : undefined}
               value={values.name}
@@ -87,6 +88,7 @@ export function AuthForm({
           <Input
             type="password"
             name="password"
+            placeholder={vi ? 'Nhập mật khẩu' : 'Enter your password'}
             aria-labelledby={`${prefix}-password-label`}
             aria-describedby={state.fields?.password ? `${prefix}-password-error` : undefined}
             required
@@ -117,6 +119,7 @@ export function AuthForm({
               <Input
                 aria-invalid={!!state.fields?.companyName}
                 name="companyName"
+                placeholder={vi ? 'VD: Công ty Cổ phần Công nghệ ABC' : 'e.g. ABC Technology JSC'}
                 aria-labelledby={`${prefix}-companyName-label`}
                 aria-describedby={
                   state.fields?.companyName ? `${prefix}-companyName-error` : undefined

@@ -28,14 +28,16 @@ export function AdminCatalogsClient({
   const [deleting, setDeleting] = useState<AdminCatalogItem>();
   const labels: Record<CatalogKind, string> = {
     industries: vi ? 'Lĩnh vực' : 'Industries',
+    positions: vi ? 'Vị trí công việc' : 'Job positions',
     skills: vi ? 'Kỹ năng' : 'Skills',
     locations: vi ? 'Địa điểm' : 'Locations',
     'work-modes': vi ? 'Hình thức làm việc' : 'Work modes',
   };
+  const hasIndustry = kind === 'skills' || kind === 'positions';
   const name = (item: AdminCatalogItem) => (vi ? item.nameVi : item.nameEn);
   const rows = data[kind].filter(
     (item) =>
-      (!parent || kind !== 'skills' || item.industryId === parent) &&
+      (!parent || !hasIndustry || item.industryId === parent) &&
       `${item.nameVi} ${item.nameEn} ${item.key}`
         .toLocaleLowerCase()
         .includes(search.toLocaleLowerCase()),
@@ -170,7 +172,7 @@ export function AdminCatalogsClient({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          {kind === 'skills' && (
+          {hasIndustry && (
             <Select
               label={labels.industries}
               placeholder={vi ? 'Tất cả lĩnh vực' : 'All industries'}
@@ -187,7 +189,7 @@ export function AdminCatalogsClient({
               <thead>
                 <tr className="border-b">
                   <th className="p-2">{vi ? 'Danh mục' : 'Catalog'}</th>
-                  {kind === 'skills' && <th className="p-2">{labels.industries}</th>}
+                  {hasIndustry && <th className="p-2">{labels.industries}</th>}
                   <th className="p-2">{vi ? 'Thao tác' : 'Actions'}</th>
                 </tr>
               </thead>
@@ -198,7 +200,7 @@ export function AdminCatalogsClient({
                       <strong className="font-semibold">{name(item)}</strong>
                       <div className="text-xs text-slate-500">{item.key}</div>
                     </td>
-                    {kind === 'skills' && (
+                    {hasIndustry && (
                       <td className="p-2">
                         {data.industries.find((industry) => industry.id === item.industryId)?.[
                           vi ? 'nameVi' : 'nameEn'
@@ -292,10 +294,14 @@ export function AdminCatalogsClient({
             value={form.nameEn}
             onChange={(e) => setForm({ ...form, nameEn: e.target.value })}
           />
-          {kind === 'skills' && (
+          {hasIndustry && (
             <Select
-              label={labels.industries}
-              required
+              label={
+                kind === 'positions'
+                  ? `${labels.industries} (${vi ? 'không bắt buộc' : 'optional'})`
+                  : labels.industries
+              }
+              required={kind === 'skills'}
               disabled={busy}
               value={form.industryId ?? ''}
               placeholder={vi ? 'Chọn lĩnh vực' : 'Choose industry'}

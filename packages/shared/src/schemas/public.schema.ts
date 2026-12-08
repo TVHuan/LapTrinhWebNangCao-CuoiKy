@@ -37,6 +37,7 @@ export const publicJobsQuerySchema = z.preprocess(
     skills: idListQuery,
     locationId: z.uuid().optional(),
     industryId: z.uuid().optional(),
+    positionId: z.uuid().optional(),
     workMode: workModeCodeSchema.optional(),
     isPaid: booleanQuery,
     sort: z.enum(JOB_SORTS).optional(),

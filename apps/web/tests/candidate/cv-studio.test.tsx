@@ -4,6 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CvDocumentMode, type CvDocument } from '@ltwnc/shared/client';
 import { createCvDocumentSchema } from '@ltwnc/shared';
 import {
+  createCanvaBackgroundBlock,
+  parseCanvasTemplateJson,
+} from '@/features/cv-studio/canvas-io';
+import {
   contentToCanvasBlocks,
   createSampleCvContent,
   CV_TEMPLATES,
@@ -24,6 +28,12 @@ vi.mock('@/features/cv-studio/actions', () => ({
   saveCvDocumentAction: (...args: unknown[]) => saveMock(...args),
   publishCvPdfAction: vi.fn(),
   fetchProfileForCvSyncAction: vi.fn(),
+}));
+
+vi.mock('@/features/ai/actions', () => ({
+  evaluateCvAction: vi.fn(),
+  evaluateJobMatchAction: vi.fn(),
+  evaluateJobMatchUploadAction: vi.fn(),
 }));
 
 const sampleDoc: CvDocument = {
@@ -123,5 +133,56 @@ describe('CV Studio', () => {
     // Bấm Ctrl+Y để Redo lại chế độ Canvas
     await user.keyboard('{Control>}y{/Control}');
     expect(screen.getByText('Thêm khối vào Canvas')).toBeInTheDocument();
+  });
+
+  it('tạo khối nền Canva và parse file mẫu Canvas JSON hợp lệ', async () => {
+    const bg = createCanvaBackgroundBlock('data:image/jpeg;base64,/9j/4AAQSkZJRg==');
+    expect(bg.zIndex).toBe(0);
+    expect(bg.w).toBe(794);
+    expect(bg.h).toBe(1123);
+
+    const parsedSchema = createCvDocumentSchema.safeParse({
+      title: 'CV Canva Import',
+      mode: CvDocumentMode.CANVAS,
+      templateKey: 'canvas-freeform',
+      locale: 'vi',
+      theme: sampleDoc.theme,
+      content: sampleDoc.content,
+      canvasBlocks: [bg],
+    });
+    expect(parsedSchema.success).toBe(true);
+
+    const jsonText = JSON.stringify({
+      version: 1,
+      name: 'My Template',
+      canvasBlocks: [bg],
+    });
+    const fakeFile = {
+      size: jsonText.length,
+      text: async () => jsonText,
+    } as unknown as File;
+    const imported = await parseCanvasTemplateJson(fakeFile);
+    expect(imported.canvasBlocks).toHaveLength(1);
+    expect(imported.canvasBlocks[0]?.imageUrl).toBe('data:image/jpeg;base64,/9j/4AAQSkZJRg==');
+  });
+
+  it('hỗ trợ tab Lớp (Layers) và phím tắt Ctrl+C / Ctrl+V nhân bản khối trên Canvas', async () => {
+    const user = userEvent.setup();
+    render(<CvBuilderClient locale="vi" initialDoc={sampleDoc} />);
+
+    await user.click(screen.getByRole('button', { name: 'Canvas tự do' }));
+    const initialCount = contentToCanvasBlocks(sampleDoc.content, sampleDoc.theme, 'vi').length;
+    expect(screen.getByRole('button', { name: `Lớp (${initialCount})` })).toBeInTheDocument();
+
+    // Chọn 1 khối ở tab Lớp rồi Ctrl+C, Ctrl+V
+    await user.click(screen.getByRole('button', { name: `Lớp (${initialCount})` }));
+    await user.click(
+      screen.getAllByText(sampleDoc.content.personal.fullName, { selector: 'div.truncate' })[0]!,
+    );
+
+    await user.keyboard('{Control>}c{/Control}');
+    await user.keyboard('{Control>}v{/Control}');
+
+    expect(screen.getByRole('button', { name: `Lớp (${initialCount + 1})` })).toBeInTheDocument();
   });
 });

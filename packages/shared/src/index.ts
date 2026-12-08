@@ -35,3 +35,5 @@ export * from './domain/cv-file';
 export * from './domain/application-status';
 export * from './domain/job-posting-jsonld';
 export * from './domain/match-score';
+export * from './ai/ai-evaluation.schema';
+export * from './ai/ai-settings.schema';

@@ -1,18 +1,32 @@
 import Link from 'next/link';
 import { HeaderAccount } from './header-account';
 import { CvNavMenu } from './cv-nav-menu';
+import { JobsNavMenu } from './jobs-nav-menu';
+import { CompaniesNavMenu } from './companies-nav-menu';
 import { getHeaderUser, type HeaderUser } from '@/features/auth/header-user';
+import { getMeta } from '@/lib/api/meta';
 import { MobileMenu } from './mobile-menu';
 import { BriefcaseBusiness } from 'lucide-react';
-import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
 export async function SiteHeader({ locale, user }: { locale: Locale; user?: HeaderUser | null }) {
-  const t = dictionary(locale);
-  const headerUser = user === undefined ? await getHeaderUser() : user;
+  const [headerUser, meta] = await Promise.all([
+    user === undefined ? getHeaderUser() : Promise.resolve(user),
+    getMeta(locale, ['industries', 'locations', 'skills', 'positions']).catch(() => null),
+  ]);
+  const industries = meta?.industries ?? [];
+  const locations = meta?.locations ?? [];
+  const skills = meta?.skills ?? [];
+  const positions = meta?.positions ?? [];
+  const brandHref =
+    headerUser?.role === 'ADMIN'
+      ? `/${locale}/admin`
+      : headerUser?.role === 'RECRUITER'
+        ? `/${locale}/recruiter`
+        : `/${locale}`;
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href={`/${locale}`} className="brand" aria-label="InternPath">
+        <Link href={brandHref} className="brand" aria-label="InternPath">
           <span className="brand-mark">
             <BriefcaseBusiness size={21} />
           </span>
@@ -23,10 +37,19 @@ export async function SiteHeader({ locale, user }: { locale: Locale; user?: Head
           className="desktop-nav"
           aria-label={locale === 'vi' ? 'Điều hướng chính' : 'Main navigation'}
         >
-          <Link href={`/${locale}/jobs`}>{t.jobs}</Link>
-          <Link href={`/${locale}/companies`}>{t.companies}</Link>
+          <JobsNavMenu
+            locale={locale}
+            industries={industries}
+            locations={locations}
+            skills={skills}
+            positions={positions}
+          />
+          <CompaniesNavMenu locale={locale} industries={industries} locations={locations} />
           <CvNavMenu locale={locale} />
-          <Link href={`/${locale}/candidate`}>
+          <Link
+            href={`/${locale}/candidate`}
+            className="inline-flex items-center rounded-lg px-2.5 py-2 text-[15px] font-semibold text-[#212529] transition-colors hover:bg-emerald-50/60 hover:text-emerald-700"
+          >
             {locale === 'vi' ? 'Dành cho ứng viên' : 'For candidates'}
           </Link>
         </nav>

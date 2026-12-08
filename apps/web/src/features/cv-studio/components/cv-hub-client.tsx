@@ -5,8 +5,11 @@ import { useState, useTransition } from 'react';
 import { CheckCircle2, Copy, Edit3, FilePlus2, Layers, PenTool, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CvDocumentMode, type CvDocument, type Locale } from '@ltwnc/shared/client';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { buttonVariants } from '@/components/ui/button';
 import { deleteCvDocumentAction, duplicateCvDocumentAction } from '../actions';
 import { CvPaper } from './cv-paper';
+import { CvAiReviewButton } from '@/features/ai/components/cv-ai-review-modal';
 
 export function CvDocumentsGrid({
   locale,
@@ -16,6 +19,7 @@ export function CvDocumentsGrid({
   documents: CvDocument[];
 }) {
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const vi = locale === 'vi';
 
@@ -32,14 +36,11 @@ export function CvDocumentsGrid({
     });
   };
 
-  const handleDelete = (id: string, title: string) => {
-    const ok = window.confirm(
-      vi
-        ? `Xóa bản thiết kế "${title}"? Nếu CV này đã nộp đơn, bản PDF trong đơn vẫn được giữ nguyên.`
-        : `Delete "${title}"? Any PDF already attached to submitted applications will be preserved.`,
-    );
-    if (!ok) return;
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const { id } = deleteTarget;
     setBusyId(id);
+    setDeleteTarget(null);
     startTransition(async () => {
       const res = await deleteCvDocumentAction(locale, id);
       setBusyId(null);
@@ -153,11 +154,16 @@ export function CvDocumentsGrid({
               <div className="flex flex-wrap items-center gap-2 border-t border-[#f1f5f9] pt-3">
                 <Link
                   href={`/${locale}/cv/builder/${doc.id}`}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+                  className={buttonVariants({
+                    variant: 'primary',
+                    size: 'sm',
+                    className: 'flex-1 py-2',
+                  })}
                 >
                   <Edit3 size={14} />
                   {vi ? 'Chỉnh sửa' : 'Edit'}
                 </Link>
+                <CvAiReviewButton locale={locale} cvDocumentId={doc.id} compact />
                 <button
                   type="button"
                   disabled={isBusy}
@@ -170,7 +176,7 @@ export function CvDocumentsGrid({
                 <button
                   type="button"
                   disabled={isBusy}
-                  onClick={() => handleDelete(doc.id, doc.title)}
+                  onClick={() => setDeleteTarget({ id: doc.id, title: doc.title })}
                   title={vi ? 'Xóa CV' : 'Delete CV'}
                   className="inline-flex items-center justify-center rounded-lg border border-[#f1d4ce] bg-[#fff3f1] p-2 text-[#a22e22] transition-colors hover:bg-[#fee2e2] disabled:opacity-50"
                 >
@@ -181,6 +187,23 @@ export function CvDocumentsGrid({
           </article>
         );
       })}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={vi ? 'Xóa bản thiết kế CV?' : 'Delete CV design?'}
+        description={
+          deleteTarget
+            ? vi
+              ? `Bạn có chắc muốn xóa "${deleteTarget.title}"? Nếu CV này đã nộp đơn, bản PDF trong đơn vẫn được giữ nguyên.`
+              : `Are you sure you want to delete "${deleteTarget.title}"? Any PDF already attached to submitted applications will be preserved.`
+            : undefined
+        }
+        confirmLabel={vi ? 'Xóa CV' : 'Delete'}
+        cancelLabel={vi ? 'Hủy' : 'Cancel'}
+        destructive
+        loading={pending}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

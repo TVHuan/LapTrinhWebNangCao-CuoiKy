@@ -10,7 +10,7 @@ export default async function CatalogsPage({ params }: { params: Promise<{ local
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const { token } = await requireBackofficeUser(locale, [Role.ADMIN]);
-  const kinds: CatalogKind[] = ['industries', 'skills', 'locations', 'work-modes'];
+  const kinds: CatalogKind[] = ['industries', 'positions', 'skills', 'locations', 'work-modes'];
   const rows = await Promise.all(
     kinds.map((kind) => apiData<AdminCatalogItem[]>(`/admin/catalogs/${kind}`, { locale, token })),
   );

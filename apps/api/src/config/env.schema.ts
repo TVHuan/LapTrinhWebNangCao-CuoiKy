@@ -51,6 +51,9 @@ export const envSchema = z
     SMTP_USER: emptyAsUndefined(z.string().optional()),
     SMTP_PASS: emptyAsUndefined(z.string().optional()),
     MAIL_FROM: z.string().min(3).default('Cổng thực tập <no-reply@ltwnc.local>'),
+    /** Optional Gemini API key for Layer-2 semantic CV/JD evaluation (falls back to Deterministic ATS Engine when omitted). */
+    GEMINI_API_KEY: emptyAsUndefined(z.string().min(10).optional()),
+    GEMINI_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
   })
   .refine((env) => !env.SMTP_USER === !env.SMTP_PASS, {
     path: ['SMTP_PASS'],

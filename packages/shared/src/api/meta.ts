@@ -27,7 +27,14 @@ export interface WorkModeItem {
   name: string;
 }
 
-export type CatalogKind = 'industries' | 'skills' | 'locations' | 'work-modes';
+export interface PositionItem {
+  id: string;
+  slug: string;
+  name: string;
+  industryId?: string | null;
+}
+
+export type CatalogKind = 'industries' | 'skills' | 'positions' | 'locations' | 'work-modes';
 export interface AdminCatalogItem {
   id: string;
   key: string;

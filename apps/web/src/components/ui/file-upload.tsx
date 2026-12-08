@@ -1,10 +1,10 @@
 'use client';
 
-import { useId, useState } from 'react';
-
+import { useId, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-
 import type { ChangeEvent } from 'react';
+import type { Locale } from '@/lib/routes';
 
 export interface FileUploadProps {
   label: string;
@@ -15,6 +15,7 @@ export interface FileUploadProps {
   onSelect: (file: File) => void;
   error?: string;
   disabled?: boolean;
+  locale?: Locale;
   className?: string;
 }
 
@@ -27,10 +28,17 @@ export function FileUpload({
   onSelect,
   error,
   disabled,
+  locale,
   className,
 }: FileUploadProps) {
   const id = useId();
+  const pathname = usePathname();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [selectedName, setSelectedName] = useState<string | null>(null);
+
+  const resolvedLocale: Locale = locale ?? (pathname?.startsWith('/en') ? 'en' : 'vi');
+  const vi = resolvedLocale === 'vi';
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -50,6 +58,7 @@ export function FileUpload({
     }
 
     setLocalError(null);
+    setSelectedName(file.name);
     onSelect(file);
   }
 
@@ -57,18 +66,38 @@ export function FileUpload({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-medium text-[#172c29]">
         {label}
       </label>
       <input
+        ref={inputRef}
         id={id}
         type="file"
         accept={accept}
         disabled={disabled}
         onChange={handleChange}
         aria-invalid={Boolean(shownError)}
-        className="block w-full text-sm text-[#172c29] file:mr-3 file:rounded-lg file:border-0 file:bg-[#edf7f3] file:px-3 file:py-2 file:font-medium file:text-[#087f6b]"
+        className="sr-only"
       />
+      <div
+        className={cn(
+          'flex min-h-11 w-full items-center gap-3 rounded-lg border border-[#cfdcd3] bg-white px-2 py-1.5 text-sm shadow-sm transition',
+          disabled && 'cursor-not-allowed opacity-50',
+          shownError && 'border-red-500',
+        )}
+      >
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+          className="shrink-0 rounded-md bg-[#edf7f3] px-3 py-1.5 text-xs font-semibold text-[#087f6b] transition hover:bg-[#dff1ea] disabled:cursor-not-allowed"
+        >
+          {vi ? 'Chọn tệp' : 'Choose file'}
+        </button>
+        <span className="min-w-0 flex-1 truncate text-xs text-[#4b5f58]">
+          {selectedName ?? (vi ? 'Chưa chọn tệp nào' : 'No file chosen')}
+        </span>
+      </div>
       {shownError && (
         <p role="alert" className="text-xs text-red-600">
           {shownError}

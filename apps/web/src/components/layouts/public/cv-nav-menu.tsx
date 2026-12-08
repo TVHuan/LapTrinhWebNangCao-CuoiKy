@@ -124,8 +124,10 @@ export function CvNavMenu({ locale }: { locale: Locale }) {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center gap-1.5 font-semibold text-sm transition-colors ${
-          active || open ? 'text-emerald-700' : 'text-[#212529] hover:text-emerald-700'
+        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[15px] font-semibold transition-colors ${
+          active || open
+            ? 'bg-emerald-50/80 text-emerald-700'
+            : 'text-[#212529] hover:bg-emerald-50/60 hover:text-emerald-700'
         }`}
       >
         <span>{vi ? 'Quản lý CV' : 'CV Studio'}</span>
@@ -136,9 +138,9 @@ export function CvNavMenu({ locale }: { locale: Locale }) {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 pt-3">
-          <div className="grid w-[560px] grid-cols-[1.05fr_1fr] gap-5 rounded-2xl border border-[#e3e9e6] bg-white p-5 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-            <div className="space-y-4 border-r border-[#eef2f0] pr-4">
+        <div className="absolute left-0 top-full z-50 pt-2.5">
+          <div className="grid w-[700px] max-w-[calc(100vw-32px)] grid-cols-[1.05fr_1fr] gap-6 rounded-2xl border border-[#e3e9e6] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+            <div className="space-y-4 border-r border-[#eef2f0] pr-5">
               <div>
                 <Link
                   href={`/${locale}/cv/templates`}
