@@ -132,6 +132,15 @@ export interface PublicCompanyDetail extends PublicCompanyListItem {
   address: string | null;
 }
 
+export interface JobViewerCvDocument {
+  id: string;
+  title: string;
+  mode: string;
+  templateKey: string;
+  updatedAt: string;
+  publishedCvFileId: string | null;
+}
+
 /** Browser-safe personalization; public job text is deliberately excluded. */
 export interface JobViewerContext {
   role?: UserRole;
@@ -143,5 +152,6 @@ export interface JobViewerContext {
   matchedSkillIds?: string[];
   missingStep?: string;
   cvs?: CvFile[];
+  cvDocuments?: JobViewerCvDocument[];
   error?: string;
 }
