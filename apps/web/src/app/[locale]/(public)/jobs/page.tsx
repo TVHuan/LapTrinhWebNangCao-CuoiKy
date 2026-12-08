@@ -28,10 +28,17 @@ export default async function Jobs({
   searchParams: Promise<SearchQuery>;
 }) {
   const { locale } = await params;
-  const q = cleanQuery(await searchParams),
+  const rawQuery = cleanQuery(await searchParams),
     t = dictionary(locale),
     vi = locale === 'vi';
-  const parsed = publicJobsQuerySchema.safeParse(q);
+  const parsed = publicJobsQuerySchema.safeParse(rawQuery);
+  const q: SearchQuery = parsed.success
+    ? Object.fromEntries(
+        Object.entries(parsed.data)
+          .filter(([key, value]) => key !== 'limit' && value !== undefined)
+          .map(([key, value]) => [key, Array.isArray(value) ? value : String(value)]),
+      )
+    : rawQuery;
   const [jobs, meta] = await Promise.allSettled([
     parsed.success
       ? apiPage<PublicJobListItem>(
