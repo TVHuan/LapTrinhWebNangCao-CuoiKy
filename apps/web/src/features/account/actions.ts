@@ -1,6 +1,12 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { changePasswordSchema, updateMeSchema, type AuthResponse } from '@ltwnc/shared';
+import {
+  changePasswordSchema,
+  updateMeSchema,
+  type AuthResponse,
+  type AuthUser,
+  type AvatarResult,
+} from '@ltwnc/shared';
 import { requireUser } from '@/lib/auth/require-user';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { errorMessage, ApiRequestError } from '@/lib/api/errors';
@@ -32,7 +38,15 @@ export async function updateAccount(
             ]),
           ),
         };
-      await apiData('/auth/me', { method: 'PATCH', body: result.data, token, locale });
+      const updated = await apiData<AuthUser>('/auth/me', {
+        method: 'PATCH',
+        body: result.data,
+        token,
+        locale,
+      });
+      await updateSession({
+        user: { name: updated.name, preferredLocale: updated.preferredLocale },
+      });
     }
     if (kind === 'avatar') {
       const file = form.get('file');
@@ -50,7 +64,13 @@ export async function updateAccount(
         };
       const body = new FormData();
       body.set('file', file);
-      await apiData('/auth/me/avatar', { method: 'POST', body, token, locale });
+      const updated = await apiData<AvatarResult>('/auth/me/avatar', {
+        method: 'POST',
+        body,
+        token,
+        locale,
+      });
+      await updateSession({ user: { avatarUrl: updated.avatarUrl } });
     }
     if (kind === 'password') {
       const result = changePasswordSchema.safeParse({

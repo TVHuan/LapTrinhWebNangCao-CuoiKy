@@ -16,6 +16,11 @@ beforeEach(() => {
 });
 describe('account security and preferences', () => {
   it('saves a validated name and notification locale', async () => {
+    vi.mocked(apiData).mockResolvedValue({
+      ...authResponse.user,
+      name: 'New Name',
+      preferredLocale: 'en',
+    });
     const form = new FormData();
     form.set('name', 'New Name');
     form.set('preferredLocale', 'en');
@@ -24,6 +29,10 @@ describe('account security and preferences', () => {
       '/auth/me',
       expect.objectContaining({ body: { name: 'New Name', preferredLocale: 'en' } }),
     );
+    expect(updateSession).toHaveBeenCalledWith({
+      user: { name: 'New Name', preferredLocale: 'en' },
+    });
+    expect(apiData).toHaveBeenCalledTimes(1);
   });
   it('does not mutate an invalid account name', async () => {
     const form = new FormData();
@@ -56,6 +65,7 @@ describe('account security and preferences', () => {
     expect(updateSession).not.toHaveBeenCalled();
   });
   it('uploads an allowed avatar and rejects other files', async () => {
+    vi.mocked(apiData).mockResolvedValue({ avatarUrl: 'https://example.test/avatar.png' });
     const form = new FormData();
     expect((await updateAccount('en', 'avatar', {}, form)).error).toBeTruthy();
     form.set('file', new File(['png'], 'avatar.png', { type: 'image/png' }));
@@ -64,6 +74,18 @@ describe('account security and preferences', () => {
       '/auth/me/avatar',
       expect.objectContaining({ body: expect.any(FormData) }),
     );
+    expect(updateSession).toHaveBeenCalledWith({
+      user: { avatarUrl: 'https://example.test/avatar.png' },
+    });
+    expect(apiData).toHaveBeenCalledTimes(1);
+  });
+  it('does not change the session when the backend rejects a profile update', async () => {
+    vi.mocked(apiData).mockRejectedValue(new Error('Unavailable'));
+    const form = new FormData();
+    form.set('name', 'New Name');
+    form.set('preferredLocale', 'en');
+    expect((await updateAccount('en', 'profile', {}, form)).error).toBe('Unavailable');
+    expect(updateSession).not.toHaveBeenCalled();
   });
   it('revokes all devices before clearing the current session', async () => {
     await updateAccount('en', 'logout-all', {}, new FormData());

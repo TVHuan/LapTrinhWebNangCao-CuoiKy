@@ -1,7 +1,7 @@
 import NextAuth, { CredentialsSignin } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
-import { loginSchema, type AuthResponse } from '@ltwnc/shared';
+import { loginSchema, type AuthResponse, type AuthUser } from '@ltwnc/shared';
 import { apiData, apiVoid } from '@/lib/api/server';
 import { ApiRequestError } from '@/lib/api/errors';
 
@@ -74,12 +74,31 @@ export const {
       // updateSession is server-only; do not accept replacement tokens from /api/auth/session POST.
       if (trigger === 'update' && session?.backend) token.backend = session.backend as AuthResponse;
       if (!token.backend) return token;
-      if (Date.parse(token.backend.accessTokenExpiresAt) > Date.now() + 60000) return token;
-      try {
-        token.backend = await refresh(token.backend.refreshToken);
-        delete token.error;
-      } catch {
-        token.error = 'SessionExpired';
+      if (!(Date.parse(token.backend.accessTokenExpiresAt) > Date.now() + 60000)) {
+        try {
+          token.backend = await refresh(token.backend.refreshToken);
+          delete token.error;
+        } catch {
+          token.error = 'SessionExpired';
+        }
+      }
+      // Only server actions can update the session. Merge display fields after refresh
+      // so an in-flight token refresh cannot restore the previous name/avatar.
+      if (trigger === 'update' && session?.user && !token.error) {
+        const profile = session.user as Partial<
+          Pick<AuthUser, 'name' | 'preferredLocale' | 'avatarUrl'>
+        >;
+        token.backend = {
+          ...token.backend,
+          user: {
+            ...token.backend.user,
+            ...(profile.name !== undefined && { name: profile.name }),
+            ...(profile.preferredLocale !== undefined && {
+              preferredLocale: profile.preferredLocale,
+            }),
+            ...(profile.avatarUrl !== undefined && { avatarUrl: profile.avatarUrl }),
+          },
+        };
       }
       return token;
     },

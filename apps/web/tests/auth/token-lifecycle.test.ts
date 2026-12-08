@@ -30,6 +30,52 @@ describe('Auth.js backend token lifecycle', () => {
     expect(token.backend).toEqual(authResponse);
     expect(apiData).not.toHaveBeenCalled();
   });
+  it('merges display updates without replacing credentials or authorization fields', async () => {
+    const token = await jwt({
+      token: { backend: authResponse },
+      trigger: 'update',
+      session: {
+        user: {
+          name: 'New name',
+          avatarUrl: null,
+          preferredLocale: 'en',
+          role: 'ADMIN',
+          id: 'another-user',
+          accessToken: 'fake',
+        },
+      },
+    });
+    expect(token.backend).toEqual({
+      ...authResponse,
+      user: { ...authResponse.user, name: 'New name', avatarUrl: null, preferredLocale: 'en' },
+    });
+    expect(apiData).not.toHaveBeenCalled();
+  });
+  it('applies profile changes after refresh so the old response cannot undo them', async () => {
+    const token = await jwt({
+      token: {
+        backend: {
+          ...authResponse,
+          refreshToken: 'profile-refresh',
+          accessTokenExpiresAt: '2000-01-01',
+        },
+      },
+      trigger: 'update',
+      session: { user: { name: 'New name' } },
+    });
+    expect(token.backend?.user.name).toBe('New name');
+    expect(token.backend?.accessToken).toBe(authResponse.accessToken);
+    expect(apiData).toHaveBeenCalledTimes(1);
+  });
+  it('does not revive a failed session through a display update', async () => {
+    const token = await jwt({
+      token: { backend: authResponse, error: 'SessionExpired' },
+      trigger: 'update',
+      session: { user: { name: 'New name' } },
+    });
+    expect(token.error).toBe('SessionExpired');
+    expect(token.backend?.user.name).toBe(authResponse.user.name);
+  });
   it('refreshes within sixty seconds, with a body containing the refresh token', async () => {
     const expiring = {
       ...authResponse,

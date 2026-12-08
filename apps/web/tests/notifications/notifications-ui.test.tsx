@@ -228,7 +228,7 @@ describe('NotificationsPageClient', () => {
     fireEvent.click(markAll);
     await waitFor(() => expect(markAll).toBeDisabled());
     expect(refreshMock).not.toHaveBeenCalled();
-    expect(fetchNotificationsMock).toHaveBeenCalled();
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/unread notifications/)).toBeNull();
   });
 
@@ -271,6 +271,182 @@ describe('NotificationsPageClient', () => {
     );
     expect(screen.queryByText('Old page')).toBeNull();
     expect(screen.getByText('New page')).toBeInTheDocument();
+  });
+
+  it('queues newer stream events behind an in-flight list request without overlap', async () => {
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={page([item()])}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+    let complete!: (value: unknown) => void;
+    fetchNotificationsMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
+    fetchNotificationsMock.mockResolvedValue({
+      ok: true,
+      data: page([item({ title: 'Newest notification' })]),
+    });
+    act(() =>
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 3 }) }),
+      ),
+    );
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
+    act(() => {
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 4 }) }),
+      );
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 5 }) }),
+      );
+    });
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
+    await act(async () => complete({ ok: true, data: page([item({ title: 'Older response' })]) }));
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('Newest notification')).toBeInTheDocument();
+  });
+
+  it('falls back to reloading after mark-all when count reconciliation fails', async () => {
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly
+        initialData={page([item()])}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+    markAllMock.mockResolvedValueOnce({ ok: true, data: { updated: 2 } });
+    fetchUnreadCountMock.mockResolvedValue({ ok: false });
+    fetchNotificationsMock.mockResolvedValue({ ok: true, data: page([]) });
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+    expect(await screen.findByText('No notifications yet')).toBeInTheDocument();
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
+    expect(fetchNotificationsMock).toHaveBeenCalledWith('en', { page: 1, limit: 20, unread: true });
+  });
+
+  it('coalesces SSE echoes received before the mark-all response into one post-commit read', async () => {
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly
+        initialData={page([item()])}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+    let complete!: (value: unknown) => void;
+    markAllMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+    act(() => {
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 1 }) }),
+      );
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 0 }) }),
+      );
+    });
+    expect(fetchNotificationsMock).not.toHaveBeenCalled();
+    fetchUnreadCountMock.mockResolvedValue({ ok: true, data: { count: 0 } });
+    await act(async () => complete({ ok: true, data: { updated: 2 } }));
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('No notifications yet')).toBeInTheDocument();
+  });
+
+  it('does not discard stream changes while a mark-all action fails', async () => {
+    render(
+      <NotificationsPageClient
+        locale="en"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={page([item()])}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+    let complete!: (value: unknown) => void;
+    markAllMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+    act(() =>
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 3 }) }),
+      ),
+    );
+    expect(fetchNotificationsMock).not.toHaveBeenCalled();
+    fetchNotificationsMock.mockResolvedValue({
+      ok: true,
+      data: page([item({ title: 'Unrelated new notification' })]),
+    });
+    await act(async () => complete({ ok: false }));
+    expect(fetchNotificationsMock).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Unrelated new notification')).toBeInTheDocument();
+  });
+
+  it('does not reuse or apply a pending list from a previous account', async () => {
+    const view = render(
+      <NotificationsPageClient
+        locale="en"
+        userId="account-a"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={page([item()])}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+    let complete!: (value: unknown) => void;
+    fetchNotificationsMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
+    act(() =>
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 3 }) }),
+      ),
+    );
+    view.rerender(
+      <NotificationsPageClient
+        locale="en"
+        userId="account-b"
+        role={Role.CANDIDATE}
+        unreadOnly={false}
+        initialData={page([item({ title: 'Account B' })])}
+      />,
+    );
+    await screen.findByText('2 unread notifications');
+    fetchNotificationsMock.mockResolvedValue({
+      ok: true,
+      data: page([item({ title: 'Account B updated' })]),
+    });
+    act(() =>
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ count: 4 }) }),
+      ),
+    );
+    expect(await screen.findByText('Account B updated')).toBeInTheDocument();
+    await act(async () =>
+      complete({ ok: true, data: page([item({ title: 'Private account A' })]) }),
+    );
+    expect(screen.queryByText('Private account A')).toBeNull();
+    expect(screen.getByText('Account B updated')).toBeInTheDocument();
   });
 });
 

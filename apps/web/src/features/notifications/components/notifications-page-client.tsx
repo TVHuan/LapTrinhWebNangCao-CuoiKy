@@ -45,6 +45,8 @@ export function NotificationsPageClient({
   const [serverData, setServerData] = useState(initialData);
   const [data, setData] = useState(initialData);
   const requestSequence = useRef(0);
+  const pendingReload = useRef<{ promise: Promise<void>; dirty: boolean } | null>(null);
+  const pendingMutation = useRef<{ dirty: boolean } | null>(null);
   if (serverData !== initialData) {
     setServerData(initialData);
     setData(initialData);
@@ -52,21 +54,44 @@ export function NotificationsPageClient({
   }
   useEffect(() => {
     requestSequence.current += 1;
+    pendingReload.current = null;
+    pendingMutation.current = null;
     return () => {
       requestSequence.current += 1;
+      pendingReload.current = null;
+      pendingMutation.current = null;
     };
-  }, [initialData]);
-  async function reloadList() {
-    const sequence = ++requestSequence.current;
-    const res = await fetchNotifications(locale, {
-      page: data.meta.page,
-      limit: data.meta.limit,
-      unread: unreadOnly,
-    });
-    if (sequence === requestSequence.current && res.ok && res.data) {
-      setData(res.data);
-      setItems(res.data.data);
+  }, [initialData, locale, userId, unreadOnly]);
+  async function reloadList(invalidate = false): Promise<void> {
+    if (pendingReload.current) {
+      // A newer stream event may describe a commit after this request started.
+      // Queue one follow-up read instead of issuing overlapping requests.
+      if (invalidate) pendingReload.current.dirty = true;
+      return pendingReload.current.promise;
     }
+    const sequence = ++requestSequence.current;
+    const pending = { promise: Promise.resolve(), dirty: false };
+    pendingReload.current = pending;
+    pending.promise = (async () => {
+      try {
+        do {
+          pending.dirty = false;
+          const res = await fetchNotifications(locale, {
+            page: data.meta.page,
+            limit: data.meta.limit,
+            unread: unreadOnly,
+          });
+          if (sequence !== requestSequence.current) return;
+          if (res.ok && res.data) {
+            setData(res.data);
+            setItems(res.data.data);
+          }
+        } while (pending.dirty && !pendingMutation.current);
+      } finally {
+        if (pendingReload.current === pending) pendingReload.current = null;
+      }
+    })();
+    return pending.promise;
   }
   const [busyAll, setBusyAll] = useState(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
@@ -76,7 +101,11 @@ export function NotificationsPageClient({
     locale,
     userId,
     onNewNotification: () => {
-      void reloadList();
+      if (pendingMutation.current) {
+        pendingMutation.current.dirty = true;
+        return;
+      }
+      void reloadList(true);
     },
   });
 
@@ -122,13 +151,27 @@ export function NotificationsPageClient({
 
   async function handleMarkAllRead() {
     setBusyAll(true);
-    const res = await markAllNotificationsReadAction(locale);
-    setBusyAll(false);
-    if (res.ok) {
-      const now = new Date().toISOString();
-      void refreshUnreadCount();
-      setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
-      void reloadList();
+    const mutation = { dirty: false };
+    pendingMutation.current = mutation;
+    try {
+      const res = await markAllNotificationsReadAction(locale);
+      if (pendingMutation.current !== mutation) return;
+      if (res.ok) {
+        const now = new Date().toISOString();
+        setItems((prev) => prev.map((entry) => ({ ...entry, readAt: entry.readAt ?? now })));
+        await refreshUnreadCount();
+        if (pendingMutation.current !== mutation) return;
+        // Reconcile once after the write commits, covering its SSE echo and lost
+        // events alike. An older in-flight read needs a follow-up, never overlap.
+        pendingMutation.current = null;
+        await reloadList(true);
+      }
+    } finally {
+      if (pendingMutation.current === mutation) {
+        pendingMutation.current = null;
+        if (mutation.dirty) void reloadList(true);
+      }
+      setBusyAll(false);
     }
   }
 
