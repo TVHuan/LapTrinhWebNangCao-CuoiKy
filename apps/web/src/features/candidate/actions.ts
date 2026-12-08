@@ -5,6 +5,7 @@ import {
   applySchema,
   type CandidateApplication,
   type CvDownload,
+  type CvFile,
   type CandidateProfile,
   basicProfileSchema,
   educationStepSchema,
@@ -69,16 +70,32 @@ export async function candidateAction(
       await apiData('/me/cvs', { method: 'POST', body: data, token, locale });
     }
     if (operation === 'apply') {
+      const uploadFile = form.get('file');
+      let cvFileId = String(form.get('cvFileId') ?? '');
+      if (uploadFile instanceof File && uploadFile.size > 0) {
+        const fileError = validateCv(uploadFile, locale);
+        if (fileError) return { error: fileError };
+        const uploadData = new FormData();
+        uploadData.set('file', uploadFile);
+        const uploaded = await apiData<CvFile>('/me/cvs', {
+          method: 'POST',
+          body: uploadData,
+          token,
+          locale,
+        });
+        cvFileId = uploaded.id;
+        revalidatePath(`/${locale}/cv`);
+      }
       const result = applySchema.safeParse({
-        cvFileId: form.get('cvFileId'),
+        cvFileId,
         coverLetter: form.get('coverLetter'),
       });
       if (!result.success)
         return {
           error:
             locale === 'vi'
-              ? 'Chọn CV và kiểm tra thư giới thiệu (tối đa 3.000 ký tự).'
-              : 'Choose a CV and check your cover letter (up to 3,000 characters).',
+              ? 'Vui lòng chọn hoặc tải lên CV PDF hợp lệ và kiểm tra thư giới thiệu (tối đa 3.000 ký tự).'
+              : 'Choose a CV or upload a valid PDF and check your cover letter (up to 3,000 characters).',
         };
       const application = await apiData<CandidateApplication>(`/jobs/${id}/applications`, {
         method: 'POST',
@@ -92,8 +109,10 @@ export async function candidateAction(
         success: locale === 'vi' ? 'Đã gửi đơn ứng tuyển.' : 'Application submitted.',
       };
     }
-    if (operation.startsWith('cv-')) revalidatePath(`/${locale}/candidate/cvs`);
-    else if (operation === 'withdraw') {
+    if (operation.startsWith('cv-')) {
+      revalidatePath(`/${locale}/cv`);
+      revalidatePath(`/${locale}/candidate/cvs`);
+    } else if (operation === 'withdraw') {
       revalidatePath(`/${locale}/candidate/applications`);
       revalidatePath(`/${locale}/candidate/applications/${id}`);
     } else revalidatePath(`/${locale}/candidate/saved-jobs`);

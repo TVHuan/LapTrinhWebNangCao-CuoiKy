@@ -125,6 +125,7 @@ export default async function JobDetail({ params }: Props) {
                 job={{
                   id: j.id,
                   slug: j.slug,
+                  title: j.title,
                   skills: j.skills,
                   isAcceptingApplications: j.isAcceptingApplications,
                 }}
