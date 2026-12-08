@@ -1239,7 +1239,7 @@ p {
   .desktop-nav {
     gap: 16px;
   }
-  .desktop-nav a:last-child {
+  .desktop-nav > a:last-child {
     display: none;
   }
   .header-inner {
