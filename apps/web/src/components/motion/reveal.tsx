@@ -1,63 +1,31 @@
-'use client';
-
-import { motion, type Variants } from 'motion/react';
-
 import type { ReactNode } from 'react';
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { cn } from '@/lib/utils';
 
-const group: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-};
+/*
+ * Hiệu ứng trượt lên bằng CSS cuộn (animation-timeline: view(), xem globals.css), không dùng JS.
+ * Bản cũ dùng thư viện motion: nội dung được render ở trạng thái opacity 0 và chỉ hiện sau khi
+ * JS tải xong, làm chậm LCP và Speed Index. Trình duyệt không hỗ trợ thì nội dung hiện ngay.
+ */
 
-const item: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
-};
-
-/** Khối hiện dần (mờ → rõ, trượt nhẹ lên) khi cuộn tới; chỉ chạy một lần. */
+/** Khối trượt nhẹ lên khi cuộn tới. */
 export function Reveal({
   children,
   className,
-  delay = 0,
 }: {
   children: ReactNode;
   className?: string;
+  /** Giữ để tương thích chữ ký cũ; hiệu ứng CSS chạy theo vị trí cuộn nên không cần trễ. */
   delay?: number;
 }) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -60px 0px' }}
-      transition={{ duration: 0.5, ease: EASE, delay }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn('reveal', className)}>{children}</div>;
 }
 
-/** Lưới thẻ: các thẻ con (`RevealItem`) hiện lần lượt khi lưới vào màn hình. */
+/** Lưới thẻ: mỗi thẻ con (`RevealItem`) tự trượt lên khi cuộn tới. */
 export function RevealGroup({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      className={className}
-      variants={group}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '0px 0px -40px 0px' }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function RevealItem({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div className={className} variants={item}>
-      {children}
-    </motion.div>
-  );
+  return <div className={cn('reveal', className)}>{children}</div>;
 }

@@ -1,5 +1,4 @@
 import 'server-only';
-import { headers } from 'next/headers';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type {
@@ -11,26 +10,18 @@ import type {
 import { apiData, apiPage } from '@/lib/api/server';
 import { ApiRequestError } from '@/lib/api/errors';
 import type { Locale } from '@/lib/routes';
-async function identity(
+// Không đọc headers() ở đây: đọc request header ép trang chi tiết render động, mất cache ISR.
+// Proxy đã chặn slug sai/không tồn tại trước khi tới trang; tra cứu nhẹ này được cache cùng trang.
+function identity(
   kind: 'jobs' | 'companies',
   slug: string,
   locale: Locale,
 ): Promise<PublicPageIdentity> {
-  const provided = (await headers()).get('x-public-page-identity');
-  if (provided) {
-    try {
-      const value = JSON.parse(provided) as PublicPageIdentity & {
-        kind: string;
-        slug: string;
-        locale: string;
-      };
-      if (value.kind === kind && value.slug === slug && value.locale === locale && value.id)
-        return value;
-    } catch {
-      /* Direct rendering without a proxy identity uses the same lightweight lookup. */
-    }
-  }
-  return apiData<PublicPageIdentity>(`/${kind}/${encodeURIComponent(slug)}/identity`, { locale });
+  return apiData<PublicPageIdentity>(`/${kind}/${encodeURIComponent(slug)}/identity`, {
+    locale,
+    revalidate: 300,
+    tags: ['catalogs', `${kind}:identity:${slug}`],
+  });
 }
 export const getJob = cache(async (slug: string, locale: Locale) => {
   try {

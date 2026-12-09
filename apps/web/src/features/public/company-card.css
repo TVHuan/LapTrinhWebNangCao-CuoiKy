@@ -30,7 +30,7 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .company-card-arrow {
@@ -53,7 +53,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: auto;
-  font-size: 11px;
+  font-size: 12px;
 }
 .company-card-location {
   display: flex;
