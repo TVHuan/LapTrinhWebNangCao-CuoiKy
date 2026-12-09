@@ -1,5 +1,6 @@
 'use client';
 
+import { LayoutDashboard, Trophy } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
@@ -7,6 +8,7 @@ import { useTransition } from 'react';
 import { ApplicationStatus, JobStatus } from '@ltwnc/shared/client';
 
 import { StatCard } from '@/components/backoffice/stat-card';
+import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -70,21 +72,33 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
     {
       key: 'name',
       header: msg.table.company,
-      render: (row) => <span className="font-medium">{row.name}</span>,
+      render: (row) => <span className="font-semibold text-[#172c29]">{row.name}</span>,
     },
     {
       key: 'count',
       header: msg.table.applications,
-      render: (row) => <span className="font-semibold tabular-nums">{row.applicationCount}</span>,
+      className: 'text-right',
+      render: (row) => (
+        <Badge tone="info" className="font-semibold tabular-nums">
+          {row.applicationCount}
+        </Badge>
+      ),
     },
   ];
 
   return (
     <div className="space-y-6" aria-busy={isNavigating || undefined}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{msg.dashboard.title}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{msg.dashboard.subtitle}</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+            <LayoutDashboard className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">
+              {msg.dashboard.title}
+            </h1>
+            <p className="mt-1 text-sm text-[#546b61]">{msg.dashboard.subtitle}</p>
+          </div>
         </div>
         <div className="w-48">
           <Select
@@ -146,10 +160,17 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
           subtitle={rangeSubtitle}
           items={dailyItems}
         />
-        <section className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-base font-semibold">{msg.dashboard.topCompanies}</h2>
-            <span className="text-xs text-slate-500">{rangeSubtitle}</span>
+        <section className="space-y-3 rounded-2xl border border-[#e1e9e5] bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-[#087f6b]" />
+              <h2 className="text-base font-semibold text-[#172c29]">
+                {msg.dashboard.topCompanies}
+              </h2>
+            </div>
+            <span className="rounded-full bg-[#f3f6f4] px-2.5 py-0.5 text-xs font-medium text-[#546b61]">
+              {rangeSubtitle}
+            </span>
           </div>
           <DataTable
             columns={topColumns}

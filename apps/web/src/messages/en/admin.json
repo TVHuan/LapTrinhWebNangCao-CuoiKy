@@ -45,6 +45,8 @@
   },
   "users": {
     "title": "Manage Users",
+    "subtitle": "Monitor, filter, and manage active status for candidates, recruiters, and admins.",
+    "totalCount": "{count} accounts",
     "lock": "Lock Account",
     "unlock": "Unlock",
     "lockConfirmTitle": "Confirm locking account",

@@ -16,7 +16,12 @@ export default function Image() {
         color: '#163d31',
       }}
     >
-      <div style={{ fontSize: 38, fontWeight: 700 }}>internpath.</div>
+      <div
+        style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 38, fontWeight: 800 }}
+      >
+        <span style={{ color: '#0f242c' }}>Intern</span>
+        <span style={{ color: '#009975', marginLeft: -14 }}>path</span>
+      </div>
       <div
         style={{
           display: 'flex',

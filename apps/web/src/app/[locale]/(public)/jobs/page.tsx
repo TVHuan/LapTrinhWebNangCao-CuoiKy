@@ -141,22 +141,26 @@ export default async function Jobs({
                   { value: 'deadline', label: t.closeDeadline },
                 ]}
               />
-              <Checkbox
-                name="isPaid"
-                value="true"
-                defaultChecked={q.isPaid === 'true'}
-                label={t.paid}
-              />
-              <FormSubmitButton
-                className="btn btn-primary"
-                pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
-              >
-                <Search size={16} />
-                {t.filter}
-              </FormSubmitButton>
-              <Link className="text-link mt-4 justify-center w-full" href={`/${locale}/jobs`}>
-                {t.reset}
-              </Link>
+              <div className="pt-1">
+                <Checkbox
+                  name="isPaid"
+                  value="true"
+                  defaultChecked={q.isPaid === 'true'}
+                  label={t.paid}
+                />
+              </div>
+              <div className="mt-4 flex flex-col gap-3">
+                <FormSubmitButton
+                  className="btn btn-primary"
+                  pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
+                >
+                  <Search size={16} />
+                  {t.filter}
+                </FormSubmitButton>
+                <Link className="text-link w-full justify-center" href={`/${locale}/jobs`}>
+                  {t.reset}
+                </Link>
+              </div>
             </form>
           </FilterPanel>
           <div className="listing-main">

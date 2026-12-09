@@ -1,5 +1,6 @@
 'use client';
 
+import { Briefcase, Calendar, Pencil, Plus, RotateCcw, Trash2, Users, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -9,11 +10,12 @@ import { JobStatus } from '@ltwnc/shared/client';
 
 import { FilterBar } from '@/components/backoffice/filter-bar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { cn } from '@/lib/utils';
 import enRecruiter from '@/messages/en/recruiter.json';
 import enUi from '@/messages/en/ui.json';
 import viRecruiter from '@/messages/vi/recruiter.json';
@@ -122,11 +124,11 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
         <div className="space-y-1">
           <Link
             href={`/${locale}/recruiter/jobs/${row.id}/edit`}
-            className="font-medium text-[#087f6b] hover:underline"
+            className="font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
           >
             {row.title}
           </Link>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {row.hasEnglish && <Badge tone="info">EN</Badge>}
             {row.isHidden && <Badge tone="danger">{msg.jobs.hiddenBadge}</Badge>}
           </div>
@@ -136,6 +138,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     {
       key: 'status',
       header: msg.table.status,
+      className: 'whitespace-nowrap',
       render: (row) => (
         <StatusBadge
           status={row.status}
@@ -146,21 +149,36 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     {
       key: 'expiresAt',
       header: msg.jobs.expiresAt,
+      className: 'whitespace-nowrap',
       render: (row) =>
-        row.expiresAt
-          ? new Date(row.expiresAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN')
-          : '—',
+        row.expiresAt ? (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#546b61]">
+            <Calendar className="h-3.5 w-3.5 text-[#62736f]" />
+            {new Date(row.expiresAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN')}
+          </span>
+        ) : (
+          <span className="text-xs text-[#62736f]">—</span>
+        ),
     },
     {
       key: 'actions',
       header: ui.actions,
+      className: 'text-right whitespace-nowrap',
       render: (row) => (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-1.5">
           <Link
             href={`/${locale}/recruiter/jobs/${row.id}/applications`}
-            className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
+            <Users className="h-3.5 w-3.5" />
             {msg.jobs.actions.applications}
+          </Link>
+          <Link
+            href={`/${locale}/recruiter/jobs/${row.id}/edit`}
+            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {locale === 'en' ? 'Edit' : 'Sửa'}
           </Link>
           {row.status === JobStatus.PUBLISHED && (
             <Button
@@ -170,6 +188,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
               disabled={busy}
               onClick={() => handleCloseJob(row)}
             >
+              <XCircle className="h-3.5 w-3.5" />
               {msg.jobs.actions.close}
             </Button>
           )}
@@ -180,11 +199,19 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
               disabled={busy}
               onClick={() => setReopenTarget(row)}
             >
+              <RotateCcw className="h-3.5 w-3.5" />
               {msg.jobs.actions.reopen}
             </Button>
           )}
           {row.status === JobStatus.DRAFT && (
-            <Button size="sm" variant="danger" disabled={busy} onClick={() => setDeleteTarget(row)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              className="border-red-200 !text-red-700 hover:border-red-300 hover:bg-red-50 hover:!text-red-800"
+              onClick={() => setDeleteTarget(row)}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
               {msg.jobs.actions.delete}
             </Button>
           )}
@@ -194,31 +221,59 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{msg.jobs.title}</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+            <Briefcase className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">{msg.jobs.title}</h1>
+              <Badge tone="info">
+                {data.meta.total} {locale === 'en' ? 'jobs' : 'tin'}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-[#546b61]">
+              {locale === 'en'
+                ? 'Create, edit, publish, and track applications across your internship postings.'
+                : 'Tạo mới, chỉnh sửa, đóng/mở lại và theo dõi ứng viên theo từng tin tuyển dụng.'}
+            </p>
+          </div>
+        </div>
         <Link
           href={`/${locale}/recruiter/jobs/new`}
-          className="inline-flex items-center rounded-lg bg-[#087f6b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066956]"
+          className={buttonVariants({ variant: 'primary' })}
         >
+          <Plus className="h-4 w-4" />
           {msg.jobs.create}
         </Link>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={msg.jobs.title}>
+      <div
+        role="tablist"
+        aria-label={msg.jobs.title}
+        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[#e1e9e5] bg-[#f7faf8] p-1.5"
+      >
         {tabs.map((tab) => {
           const isActive = (tab.status ?? undefined) === activeStatus;
           return (
-            <Button
+            <button
               key={tab.key}
+              type="button"
               role="tab"
               aria-selected={isActive}
-              size="sm"
-              variant={isActive ? 'primary' : 'outline'}
               onClick={() => selectTab(tab.status)}
+              className={cn(
+                'rounded-lg px-3.5 py-2 text-sm font-semibold transition',
+                'focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none',
+                isActive
+                  ? 'bg-[#087f6b] text-white shadow-xs'
+                  : 'text-[#52675c] hover:bg-white hover:text-[#172c29]',
+              )}
             >
               {tab.label}
-            </Button>
+            </button>
           );
         })}
       </div>

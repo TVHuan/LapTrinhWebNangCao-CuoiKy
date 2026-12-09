@@ -42,12 +42,12 @@ describe('Admin catalogs', () => {
         }}
       />,
     );
-    await user.click(screen.getByRole('button', { name: 'Kỹ năng (0)' }));
+    await user.click(screen.getByRole('tab', { name: /Kỹ năng\s*0/ }));
     expect(screen.getByRole('button', { name: 'Lưu danh mục' })).toBeDisabled();
     await user.type(screen.getByLabelText('Mã danh mục'), 'react');
     await user.type(screen.getByLabelText('Tên tiếng Việt'), 'React');
     await user.type(screen.getByLabelText('Tên tiếng Anh'), 'React');
-    await user.click(screen.getAllByRole('combobox', { name: 'Lĩnh vực' })[1]);
+    await user.click(screen.getByRole('combobox', { name: 'Lĩnh vực' }));
     await user.click(screen.getByRole('option', { name: 'Công nghệ' }));
     await user.click(screen.getByRole('button', { name: 'Lưu danh mục' }));
     expect(saveCatalogAction).toHaveBeenCalledWith(
@@ -57,7 +57,7 @@ describe('Admin catalogs', () => {
       undefined,
     );
     expect(screen.getByRole('cell', { name: 'React react' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Kỹ năng (1)' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: /Kỹ năng\s*1/ })).toBeVisible();
   });
 
   it('keeps in-use items and shows a useful deletion error', async () => {
