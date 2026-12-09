@@ -2,6 +2,19 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AuthForm } from '@/features/auth/components/auth-form';
 import type { Locale } from '@/lib/routes';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: Locale; kind: string }>;
+}) {
+  const { locale, kind } = await params;
+  const vi = locale === 'vi';
+  if (kind === 'recruiter') return { title: vi ? 'Đăng ký nhà tuyển dụng' : 'Employer sign up' };
+  if (kind === 'candidate') return { title: vi ? 'Đăng ký ứng viên' : 'Candidate sign up' };
+  return {};
+}
+
 export default async function Register({
   params,
 }: {

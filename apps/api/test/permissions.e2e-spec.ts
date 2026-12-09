@@ -41,6 +41,8 @@ const PUBLIC_ROUTES = new Set([
   'POST /auth/register/candidate',
   'POST /auth/register/recruiter',
   'POST /auth/oauth/google',
+  'POST /auth/forgot-password',
+  'POST /auth/reset-password',
   'GET /jobs',
   'GET /jobs/:slug',
   'GET /jobs/:slug/identity',
@@ -52,6 +54,7 @@ const PUBLIC_ROUTES = new Set([
   'GET /meta/industries',
   'GET /meta/locations',
   'GET /meta/work-modes',
+  'GET /meta/positions',
   'GET /seo/sitemap',
   'GET /seo/static-params',
   'GET /health',
@@ -70,6 +73,8 @@ function expectedAccess(route: RouteInfo): 'PUBLIC' | UserRole[] {
   if (route.path.startsWith('/auth/')) return [];
   // Tải CV: ứng viên (CV của mình) hoặc nhà tuyển dụng (CV nộp vào tin công ty mình); service lọc.
   if (route.path.startsWith('/files/')) return [];
+  // AI chấm CV và độ khớp với tin: chỉ ứng viên.
+  if (route.path.startsWith('/ai/')) return [Role.CANDIDATE];
   if (route.path.startsWith('/me/') || key === 'POST /jobs/:jobId/applications') {
     return [Role.CANDIDATE];
   }

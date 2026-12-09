@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/format-date';
 /** "vừa xong", "5 phút trước", "2 giờ trước", "3 ngày trước"; quá 7 ngày thì dd/mm/yyyy. */
 export function formatRelativeTime(iso: string, locale: 'vi' | 'en', now = Date.now()): string {
   const time = new Date(iso).getTime();
@@ -9,5 +10,5 @@ export function formatRelativeTime(iso: string, locale: 'vi' | 'en', now = Date.
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
   if (abs < 86_400) return rtf.format(Math.round(seconds / 3600), 'hour');
   if (abs < 7 * 86_400) return rtf.format(Math.round(seconds / 86_400), 'day');
-  return new Date(iso).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB');
+  return formatDate(iso, locale);
 }

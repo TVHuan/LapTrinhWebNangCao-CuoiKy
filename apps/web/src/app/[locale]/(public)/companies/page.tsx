@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ListFilter, MapPin, RotateCcw, Search } from 'lucide-react';
 import { RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { buttonVariants } from '@/components/ui/button';
+import { FilterForm } from '@/components/ui/filter-form';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { publicCompaniesQuerySchema, type PublicCompanyListItem } from '@ltwnc/shared';
@@ -61,7 +62,7 @@ export default async function Companies({
       </section>
       <section className="section">
         <div className="container">
-          <form className="mb-8 space-y-2.5" action={`/${locale}/companies`}>
+          <FilterForm className="mb-8 space-y-2.5" action={`/${locale}/companies`}>
             <div className="flex flex-col gap-2 rounded-2xl border border-[#d8e4dd] bg-white p-2 shadow-[0_8px_28px_rgba(15,36,44,0.06)] transition-colors focus-within:border-[#087f6b] md:flex-row md:items-center md:rounded-full md:p-1.5">
               <div className="relative shrink-0 md:w-[220px]">
                 <ListFilter
@@ -130,7 +131,6 @@ export default async function Companies({
                   }
                 />
               </div>
-
               <FormSubmitButton
                 className={buttonVariants({
                   variant: 'primary',
@@ -143,7 +143,6 @@ export default async function Companies({
                 {vi ? 'Tìm kiếm' : 'Search'}
               </FormSubmitButton>
             </div>
-
             {(first(q.q) || first(q.locationId) || first(q.industryId)) && (
               <div className="flex justify-end px-2">
                 <Link
@@ -155,7 +154,7 @@ export default async function Companies({
                 </Link>
               </div>
             )}
-          </form>
+          </FilterForm>
           <RevealGroup className="company-grid">
             {companies.status === 'rejected' ? (
               <DataError locale={locale} />

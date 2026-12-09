@@ -10,6 +10,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { deleteCvDocumentAction, duplicateCvDocumentAction } from '../actions';
 import { CvPaper } from './cv-paper';
 import { CvAiReviewButton } from '@/features/ai/components/cv-ai-review-modal';
+import { formatDateTime } from '@/lib/format-date';
 
 export function CvDocumentsGrid({
   locale,
@@ -141,13 +142,7 @@ export function CvDocumentsGrid({
                 </h3>
                 <p className="mt-0.5 text-xs text-[#64748b]">
                   {vi ? 'Cập nhật: ' : 'Updated: '}
-                  {new Date(doc.updatedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatDateTime(doc.updatedAt, vi ? 'vi' : 'en')}
                 </p>
               </div>
 

@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/api/server', () => ({ apiPage: vi.fn() }));
 vi.mock('@/lib/api/meta', () => ({ getMeta: vi.fn() }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+}));
 import Jobs from '@/app/[locale]/(public)/jobs/page';
 import { apiPage } from '@/lib/api/server';
 import { getMeta } from '@/lib/api/meta';

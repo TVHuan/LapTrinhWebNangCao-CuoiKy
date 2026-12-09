@@ -7,6 +7,7 @@ import { forwardRef, useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/providers/locale-provider';
+import { useFilterForm } from './filter-form';
 
 const CLEAR_VALUE = '__ltwnc_select_clear__';
 
@@ -90,6 +91,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   }
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const filterForm = useFilterForm();
   const selectedValue = value === undefined ? uncontrolledValue : value;
   const selectedOption = options.find((option) => option.value === selectedValue);
 
@@ -100,6 +102,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     onChange?.({ target: { name, value: normalizedValue } });
     setSearch('');
     setOpen(false);
+    if (name && normalizedValue !== selectedValue) filterForm?.apply();
   }
 
   return (

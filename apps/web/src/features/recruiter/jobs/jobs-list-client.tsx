@@ -29,6 +29,7 @@ import {
 
 import type { DataTableColumn } from '@/components/ui/data-table';
 import type { Locale, Paginated, RecruiterJobListItem } from '@ltwnc/shared';
+import { formatDate } from '@/lib/format-date';
 
 export interface JobsListClientProps {
   locale: Locale;
@@ -143,7 +144,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
   const columns: DataTableColumn<RecruiterJobListItem>[] = [
     {
       key: 'title',
-      header: msg.jobs.title,
+      header: msg.jobs.columnTitle,
       render: (row) => (
         <div className="space-y-1">
           <Link
@@ -178,7 +179,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
         row.expiresAt ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#546b61]">
             <Calendar className="h-3.5 w-3.5 text-[#62736f]" />
-            {new Date(row.expiresAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'vi-VN')}
+            {formatDate(row.expiresAt, locale)}
           </span>
         ) : (
           <span className="text-xs text-[#62736f]">—</span>

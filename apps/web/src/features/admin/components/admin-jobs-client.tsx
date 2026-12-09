@@ -173,7 +173,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">{msg.jobs.title}</h1>
             <Badge tone="info">
-              {data.meta.total} {locale === 'en' ? 'jobs' : 'tin tuyển'}
+              {data.meta.total} {locale === 'en' ? 'jobs' : 'tin tuyển dụng'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-[#546b61]">

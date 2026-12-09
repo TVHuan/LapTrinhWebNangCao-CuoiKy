@@ -1,5 +1,11 @@
 # Thay đổi API đã bàn giao
 
+## 09/12/2026 (đợt 8, nhánh `mhoan_12`)
+
+Không đổi hành vi, chỉ sửa tài liệu cho khớp code:
+
+- `POST /jobs/:jobId/applications`: mô tả Swagger bỏ bước kiểm hồ sơ (400 `PROFILE_INCOMPLETE`). Từ commit `de1f1da`, nộp đơn chỉ cần CV hợp lệ, không bắt buộc hồ sơ đủ 3 bước; mã `PROFILE_INCOMPLETE` vẫn giữ trong bảng mã lỗi.
+
 ## 09/12/2026 (đợt 7, nhánh `mhoan_12`)
 
 Không đổi đường dẫn hay schema. Thay đổi hành vi:

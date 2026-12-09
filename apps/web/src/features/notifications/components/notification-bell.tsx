@@ -20,6 +20,7 @@ import { getNotificationHref } from '../notification-link';
 import { useNotificationStream } from '../use-notification-stream';
 
 import type { Locale, NotificationItem, UserRole } from '@ltwnc/shared';
+import { formatDateTime } from '@/lib/format-date';
 
 export interface NotificationBellProps {
   locale: Locale;
@@ -264,9 +265,7 @@ export function NotificationBell({
                       <p className="mt-0.5 line-clamp-2 text-xs text-[#62736f]">{item.body}</p>
                       <time
                         dateTime={item.createdAt}
-                        title={new Date(item.createdAt).toLocaleString(
-                          locale === 'vi' ? 'vi-VN' : 'en-GB',
-                        )}
+                        title={formatDateTime(item.createdAt, locale)}
                         className="mt-1 block text-[11px] text-[#7a8a85]"
                       >
                         {formatRelativeTime(item.createdAt, locale)}

@@ -8,9 +8,11 @@ import { cleanQuery, first, queryString, type SearchQuery } from '@/features/pub
 import { dictionary, statusLabel } from '@/i18n/config';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Select } from '@/components/ui/select';
+import { FilterForm } from '@/components/ui/filter-form';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import type { Locale } from '@/lib/routes';
 import { companyInitials } from '@/lib/company-initials';
+import { formatDate } from '@/lib/format-date';
 
 function CompanyLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   const initials = companyInitials(name);
@@ -51,7 +53,7 @@ export default async function Applications({
           ? 'Theo dõi từng bước trong hành trình ứng tuyển.'
           : 'Follow every step of your application journey.'}
       </p>
-      <form
+      <FilterForm
         action={`/${locale}/candidate/applications`}
         className="mt-5 mb-6 flex flex-wrap items-end gap-3"
       >
@@ -72,7 +74,7 @@ export default async function Applications({
         >
           {t.filter}
         </FormSubmitButton>
-      </form>
+      </FilterForm>
       {data.data.length ? (
         <div className="space-y-3">
           {data.data.map((a) => (
@@ -86,10 +88,7 @@ export default async function Applications({
                 <div className="min-w-0">
                   <h3 className="truncate">{a.job.title}</h3>
                   <p>
-                    {a.job.company.name} ·{' '}
-                    {new Date(a.submittedAt).toLocaleDateString(
-                      locale === 'vi' ? 'vi-VN' : 'en-GB',
-                    )}
+                    {a.job.company.name} · {formatDate(a.submittedAt, locale)}
                   </p>
                 </div>
               </div>

@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import { cn } from '@/lib/utils';
 
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useIsClient } from '@/hooks/use-is-client';
 
 interface ModalContextType {
   open: boolean;
@@ -59,6 +61,7 @@ function Trigger({ children }: { children: ReactNode }) {
 
 function Content({ children, className }: { children: ReactNode; className?: string }) {
   const { open, setOpen, titleId } = useModal();
+  const isClient = useIsClient();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -88,9 +91,10 @@ function Content({ children, className }: { children: ReactNode; className?: str
     };
   }, [open, setOpen]);
 
-  if (!open) return null;
+  if (!open || !isClient) return null;
 
-  return (
+  // Portal ra body để không bị kẹt trong stacking context của khối cha (sticky, transform...).
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c251e]/50 p-4"
       onMouseDown={(event) => {
@@ -112,7 +116,8 @@ function Content({ children, className }: { children: ReactNode; className?: str
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

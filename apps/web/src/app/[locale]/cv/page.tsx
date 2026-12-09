@@ -24,6 +24,7 @@ import { CvDocumentsGrid } from '@/features/cv-studio/components/cv-hub-client';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
 import { formatFileSize } from '@/lib/format-size';
+import { formatDate } from '@/lib/format-date';
 
 export default async function CvHubPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -131,7 +132,7 @@ export default async function CvHubPage({ params }: { params: Promise<{ locale: 
                         </h3>
                         <p className="text-xs text-[#64748b]">
                           {formatFileSize(cv.size, locale)} ·{' '}
-                          {new Date(cv.createdAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
+                          {formatDate(cv.createdAt, vi ? 'vi' : 'en')}
                           {cv.isDefault && (
                             <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                               <CheckCircle2 size={11} />
