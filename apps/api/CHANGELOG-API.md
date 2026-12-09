@@ -1,5 +1,15 @@
 # Thay đổi API đã bàn giao
 
+## 09/12/2026 (đợt 2, nhánh `mhoan_12`)
+
+Thêm mới, không phá vỡ API cũ:
+
+- `PATCH /recruiter/applications/:id/status`: thêm trường tuỳ chọn `interview { at, mode: ONSITE|ONLINE, location }`, chỉ dùng khi `to = INTERVIEW`. Lịch sử đơn (`history[].interview`) trả lịch phỏng vấn hoặc `null`; email mời phỏng vấn ghi giờ, hình thức, địa điểm.
+- `GET /recruiter/applications?page&limit&status&jobId&keyword&lang`: mọi đơn của công ty, mỗi dòng có thêm `job { id, title }`.
+- `POST /auth/forgot-password { email }` (luôn 204) và `POST /auth/reset-password { token, newPassword }` (204; token sai/hết hạn trả `400 AUTH_RESET_TOKEN_INVALID`). Link có hiệu lực 30 phút, đặt lại xong thu hồi mọi phiên.
+- Email kèm thông báo: NEW_APPLICATION, COMPANY_APPROVED, COMPANY_REJECTED, JOB_HIDDEN gửi thêm email sau khi giao dịch commit.
+- Migration: `AddInterviewSchedule1796810000000`, `CreatePasswordResetTokens1796820000000`.
+
 ## 09/12/2026 (nhánh `fix/mvp-phase1-flows`)
 
 Không đổi đường dẫn hay schema request/response. Thay đổi hành vi:
