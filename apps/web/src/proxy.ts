@@ -65,15 +65,6 @@ export const proxy = auth(async (request) => {
           new URL(`/${detail[1]}/${detail[2]}/${item.canonicalSlug}${search}`, request.url),
           308,
         );
-      headers.set(
-        'x-public-page-identity',
-        JSON.stringify({
-          kind: detail[2],
-          slug: decodeURIComponent(detail[3]),
-          locale: detail[1],
-          ...item,
-        }),
-      );
     } catch (error) {
       if (error instanceof ApiRequestError && error.statusCode === 404) {
         // Rewrite về đúng route (slug không thể có thật) để trang 404 chạy với đúng ngôn ngữ.
@@ -102,6 +93,7 @@ export const config = {
     '/api/saved-jobs/:path*',
     '/api/application-notes/:path*',
     '/api/job-context/:path*',
+    '/api/header-user',
     '/api/jobs/:path*',
   ],
 };

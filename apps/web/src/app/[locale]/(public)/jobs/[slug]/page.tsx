@@ -10,6 +10,11 @@ import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
 import { formatDate } from '@/lib/format-date';
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
+// Mảng rỗng: không dựng sẵn lúc build, mỗi tin được render lần đầu khi có người mở rồi cache (ISR,
+// làm mới theo revalidate 300s của dữ liệu và revalidateTag khi tin thay đổi).
+export function generateStaticParams() {
+  return [];
+}
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
   const j = await getJob(slug, locale);

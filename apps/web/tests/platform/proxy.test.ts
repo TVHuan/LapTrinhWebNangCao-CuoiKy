@@ -70,7 +70,7 @@ describe('early routing and public status codes', () => {
     expect((await run(request('/vi/admin', authResponse.user))).headers.get('location')).toBe(
       'http://localhost:3000/unauthorized',
     ));
-  it('only requests lightweight identity and replaces a spoofed browser identity', async () => {
+  it('only requests lightweight identity and drops a spoofed browser identity header', async () => {
     vi.mocked(apiData).mockResolvedValue({
       id: 'job-id',
       companyId: 'company-id',
@@ -82,9 +82,7 @@ describe('early routing and public status codes', () => {
     expect(apiData).toHaveBeenCalledExactlyOnceWith('/jobs/current-qa1234/identity', {
       locale: 'vi',
     });
-    expect(response.headers.get('x-middleware-request-x-public-page-identity')).toContain('job-id');
-    expect(response.headers.get('x-middleware-request-x-public-page-identity')).not.toContain(
-      'spoofed',
-    );
+    // Trang chi tiết tự tra danh tính (có cache ISR), không tin header do request mang tới.
+    expect(response.headers.get('x-middleware-request-x-public-page-identity')).toBeNull();
   });
 });

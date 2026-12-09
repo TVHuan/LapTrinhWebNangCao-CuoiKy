@@ -8,21 +8,15 @@ import { UserAvatar } from '@/features/account/user-avatar';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { Spinner } from '@/components/ui/spinner';
 import { buttonVariants } from '@/components/ui/button';
-import type { HeaderUser } from '@/features/auth/header-user';
+import { useHeaderUser } from './header-user-context';
 import { roleHome, type Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
 
-export function HeaderAccount({
-  locale,
-  initialUser,
-}: {
-  locale: Locale;
-  initialUser: HeaderUser | null;
-}) {
+export function HeaderAccount({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const t = dictionary(locale);
   const vi = locale === 'vi';
-  const current = initialUser;
+  const { user: current, loading } = useHeaderUser();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -45,8 +39,12 @@ export function HeaderAccount({
   }, []);
 
   if (!current) {
+    // Đang lấy user: giữ chỗ bằng đúng các nút khách nhưng ẩn, tránh nháy và xê dịch bố cục.
     return (
-      <>
+      <div
+        className={loading ? 'invisible contents' : 'contents'}
+        aria-hidden={loading || undefined}
+      >
         <Link className="login-link" href={`/${locale}/login`}>
           {t.login}
         </Link>
@@ -57,7 +55,7 @@ export function HeaderAccount({
           {t.register}
           <ArrowUpRight size={16} />
         </Link>
-      </>
+      </div>
     );
   }
 
