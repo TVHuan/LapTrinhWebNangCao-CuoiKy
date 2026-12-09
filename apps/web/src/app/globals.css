@@ -217,29 +217,32 @@ input[type='checkbox']:focus-visible {
   outline: 1px solid #0f5d4e;
   outline-offset: 2px;
 }
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-h1,
-h2,
-h3 {
-  line-height: 1.25;
-  letter-spacing: -0.035em;
-}
-h1 {
-  font-size: clamp(32px, 4vw, 52px);
-}
-h2 {
-  font-size: 30px;
-}
-h3 {
-  font-size: 18px;
-}
-p {
-  color: var(--muted);
+/* Kiểu mặc định của thẻ nằm trong layer base để class Tailwind (text-sm, text-2xl...) đè được. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+  h1 {
+    font-size: clamp(32px, 4vw, 52px);
+  }
+  h2 {
+    font-size: 30px;
+  }
+  h3 {
+    font-size: 18px;
+  }
+  p {
+    color: var(--muted);
+  }
 }
 .container {
   width: calc(100% - 200px);
