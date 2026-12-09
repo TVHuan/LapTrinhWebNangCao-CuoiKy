@@ -1,10 +1,11 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FileText, UploadCloud, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { InputHTMLAttributes } from 'react';
 import type { Locale } from '@/lib/routes';
+import { formatFileSize } from '@/lib/format-size';
 
 export interface FileInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label?: string;
@@ -40,6 +41,19 @@ export function FileInput({
   const [dragOver, setDragOver] = useState(false);
 
   const vi = locale === 'vi';
+
+  // Form được reset (React tự reset sau server action thành công) thì bỏ tên file đang hiện.
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form) return;
+    // Form có thể chặn reset (giữ dữ liệu khi lỗi): chỉ bỏ tên file khi ô thật sự đã trống.
+    const onReset = () =>
+      window.setTimeout(() => {
+        if (!inputRef.current?.value) setSelectedFile(null);
+      }, 0);
+    form.addEventListener('reset', onReset);
+    return () => form.removeEventListener('reset', onReset);
+  }, []);
 
   const handleNativeChange: React.ChangeEventHandler<HTMLInputElement> = (event) => {
     const file = event.target.files?.[0];
@@ -117,7 +131,7 @@ export function FileInput({
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-[#172c29] shadow-2xs ring-1 ring-[#d6e4dc]">
                 <FileText size={15} className="text-[#0f5d4e]" />
-                {selectedFile.name} ({Math.max(1, Math.round(selectedFile.size / 1024))} KB)
+                {selectedFile.name} ({formatFileSize(selectedFile.size, locale)})
               </span>
               <button
                 type="button"
@@ -163,7 +177,7 @@ export function FileInput({
           </button>
           <span className="min-w-0 flex-1 truncate text-xs text-[#4b5f58]">
             {selectedFile
-              ? `${selectedFile.name} (${Math.max(1, Math.round(selectedFile.size / 1024))} KB)`
+              ? `${selectedFile.name} (${formatFileSize(selectedFile.size, locale)})`
               : vi
                 ? 'Chưa chọn tệp nào'
                 : 'No file chosen'}
