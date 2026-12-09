@@ -179,7 +179,15 @@ describe('Performance regressions against PostgreSQL', () => {
   it('/auth/me reads the verified user once, including the guard', async () => {
     const queries = sql();
     await request(app.getHttpServer()).get('/api/v1/auth/me').set(bearer(candidate)).expect(200);
-    expect(queries.mock.calls.filter(([query]) => query.startsWith('SELECT'))).toHaveLength(1);
+    // Chỉ đếm truy vấn đọc user này: email thông báo gửi nền (từ bước nộp đơn ở beforeAll)
+    // cũng đọc bảng users nhưng cho nhà tuyển dụng, có thể rơi đúng lúc đo khi máy chậm.
+    const ownUserReads = queries.mock.calls.filter(
+      ([query, parameters]) =>
+        query.startsWith('SELECT') &&
+        Array.isArray(parameters) &&
+        parameters.includes(candidate.user.id),
+    );
+    expect(ownUserReads).toHaveLength(1);
   });
   it('identity lookup does not select descriptions or skill collections', async () => {
     const queries = sql();
