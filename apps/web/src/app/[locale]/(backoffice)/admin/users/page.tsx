@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import { Role, USER_ROLES, UserStatus } from '@ltwnc/shared/client';
 
 import {
@@ -8,6 +9,14 @@ import {
 import { AdminUsersClient } from '@/features/admin/components/admin-users-client';
 
 import type { AdminUser, UserRole } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Users' : 'Người dùng',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminUsersPage({
   params,

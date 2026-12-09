@@ -13,6 +13,14 @@ import { InterviewSummary } from '@/features/applications/interview-summary';
 import type { Locale } from '@/lib/routes';
 import { companyInitials } from '@/lib/company-initials';
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Application details' : 'Chi tiết đơn ứng tuyển',
+    robots: { index: false, follow: false },
+  };
+}
+
 export default async function Application({
   params,
 }: {

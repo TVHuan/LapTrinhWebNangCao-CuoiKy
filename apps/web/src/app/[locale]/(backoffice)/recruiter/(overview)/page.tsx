@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import { Role } from '@ltwnc/shared/client';
 
 import {
@@ -8,6 +9,14 @@ import {
 import { RecruiterDashboardClient } from '@/features/recruiter/dashboard/recruiter-dashboard-client';
 
 import type { RecruiterCompany, RecruiterStats } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Recruiter overview' : 'Tổng quan tuyển dụng',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function RecruiterDashboardPage({
   params,
