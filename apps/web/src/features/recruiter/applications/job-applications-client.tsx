@@ -19,6 +19,7 @@ import viUi from '@/messages/vi/ui.json';
 
 import type { DataTableColumn } from '@/components/ui/data-table';
 import type { Locale, Paginated, RecruiterApplicationListItem } from '@ltwnc/shared';
+import { formatDate } from '@/lib/format-date';
 
 type Row = RecruiterApplicationListItem & { job?: { id: string; title: string } };
 
@@ -161,7 +162,7 @@ export function JobApplicationsClient({
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#546b61]">
           <Calendar className="h-3.5 w-3.5 text-[#62736f]" />
-          {new Date(row.submittedAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'vi-VN')}
+          {formatDate(row.submittedAt, locale)}
         </span>
       ),
     },

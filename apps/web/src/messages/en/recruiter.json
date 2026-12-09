@@ -43,6 +43,7 @@
   },
   "jobs": {
     "title": "Manage Job Postings",
+    "columnTitle": "Job posting",
     "create": "Create Job",
     "edit": "Edit Job Posting",
     "tabs": {

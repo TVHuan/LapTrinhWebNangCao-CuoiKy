@@ -25,6 +25,7 @@ import {
   type CvTemplateDefinition,
 } from '../templates';
 import { CvPaper } from './cv-paper';
+import { createPortal } from 'react-dom';
 
 type FilterValue = 'ALL' | 'CANVAS' | CvTemplateStyle;
 
@@ -236,62 +237,70 @@ export function TemplateGalleryClient({
         })}
       </div>
 
-      {previewTpl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewTpl.name[locale]}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4 backdrop-blur-xs"
-          onClick={() => setPreviewTpl(null)}
-        >
+      {previewTpl &&
+        typeof document !== 'undefined' &&
+        // Portal ra body để modal không bị kẹt trong stacking context của khối cha.
+        createPortal(
           <div
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={previewTpl.name[locale]}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4 backdrop-blur-xs"
+            onClick={() => setPreviewTpl(null)}
           >
-            <div className="flex items-center justify-between border-b border-[#e2e8f0] px-5 py-3.5">
-              <div>
-                <h3 className="text-base font-bold text-[#0f172a]">{previewTpl.name[locale]}</h3>
-                <p className="text-xs text-[#64748b]">{previewTpl.description[locale]}</p>
+            <div
+              className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-[#e2e8f0] px-5 py-3.5">
+                <div>
+                  <h3 className="text-base font-bold text-[#0f172a]">{previewTpl.name[locale]}</h3>
+                  <p className="text-xs text-[#64748b]">{previewTpl.description[locale]}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => handleUseTemplate(previewTpl)}
+                    className="btn btn-primary !min-h-9 !px-4 !py-1.5 !text-xs"
+                  >
+                    {vi ? 'Dùng mẫu này' : 'Use this template'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTpl(null)}
+                    aria-label={vi ? 'Đóng' : 'Close'}
+                    className="rounded-lg p-2 text-[#64748b] hover:bg-slate-100"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => handleUseTemplate(previewTpl)}
-                  className="btn btn-primary !min-h-9 !px-4 !py-1.5 !text-xs"
-                >
-                  {vi ? 'Dùng mẫu này' : 'Use this template'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewTpl(null)}
-                  aria-label={vi ? 'Đóng' : 'Close'}
-                  className="rounded-lg p-2 text-[#64748b] hover:bg-slate-100"
-                >
-                  <X size={18} />
-                </button>
+              <div className="flex justify-center overflow-auto bg-[#e2e8f0] p-6">
+                <div className="shadow-xl">
+                  <CvPaper
+                    mode={previewTpl.mode}
+                    templateKey={previewTpl.key}
+                    locale={previewLocale}
+                    theme={previewTpl.defaultTheme}
+                    content={sampleContent}
+                    canvasBlocks={
+                      previewTpl.mode === CvDocumentMode.CANVAS
+                        ? contentToCanvasBlocks(
+                            sampleContent,
+                            previewTpl.defaultTheme,
+                            previewLocale,
+                          )
+                        : []
+                    }
+                    scale={0.78}
+                  />
+                </div>
               </div>
             </div>
-            <div className="flex justify-center overflow-auto bg-[#e2e8f0] p-6">
-              <div className="shadow-xl">
-                <CvPaper
-                  mode={previewTpl.mode}
-                  templateKey={previewTpl.key}
-                  locale={previewLocale}
-                  theme={previewTpl.defaultTheme}
-                  content={sampleContent}
-                  canvasBlocks={
-                    previewTpl.mode === CvDocumentMode.CANVAS
-                      ? contentToCanvasBlocks(sampleContent, previewTpl.defaultTheme, previewLocale)
-                      : []
-                  }
-                  scale={0.78}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { getNotificationHref } from '../notification-link';
 import { useNotificationStream } from '../use-notification-stream';
 
 import type { Locale, NotificationItem, Paginated, UserRole } from '@ltwnc/shared';
+import { formatDateTime } from '@/lib/format-date';
 
 export interface NotificationsPageClientProps {
   locale: Locale;
@@ -262,7 +263,7 @@ export function NotificationsPageClient({
                   <p className="text-sm text-[#62736f]">{item.body}</p>
                 </div>
                 <time className="shrink-0 text-xs text-[#62736f]">
-                  {new Date(item.createdAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
+                  {formatDateTime(item.createdAt, locale)}
                 </time>
               </button>
             </li>

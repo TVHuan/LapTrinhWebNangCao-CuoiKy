@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useCallback, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
+import { useIsClient } from '@/hooks/use-is-client';
 import {
   AlertCircle,
   CheckCircle2,
@@ -24,6 +26,7 @@ import { JobAiMatchPanel } from '@/features/ai/components/job-ai-match-panel';
 import type { Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
 import { formatFileSize } from '@/lib/format-size';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 
 type CvChoice =
   | { kind: 'file'; cvFileId: string }
@@ -40,6 +43,7 @@ export function JobActions({
   locale: Locale;
 }) {
   const router = useRouter();
+  const isClient = useIsClient();
   const [context, setContext] = useState<JobContext | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [choice, setChoice] = useState<CvChoice>({ kind: 'upload' });
@@ -302,337 +306,338 @@ export function JobActions({
       )}
 
       {/* TopCV-style Application Modal */}
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="apply-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-          onClick={() => !submitting && setModalOpen(false)}
-        >
+      {modalOpen &&
+        isClient &&
+        // Portal ra body: khối aside cha là position: sticky (tạo stacking context riêng),
+        // nếu render tại chỗ thì z-50 của modal vẫn nằm dưới header dính (z 30).
+        createPortal(
           <div
-            className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="apply-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+            onClick={() => !submitting && setModalOpen(false)}
           >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-[#e2e8f0] px-6 py-4">
-              <div className="min-w-0 pr-4">
-                <h2 id="apply-modal-title" className="text-xl font-extrabold text-[#0f172a]">
-                  {vi ? 'Ứng tuyển' : 'Apply for position'}
-                </h2>
-                {job.title && (
-                  <p className="mt-0.5 truncate text-sm font-medium text-[#475569]">{job.title}</p>
-                )}
+            <div
+              className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="flex items-start justify-between border-b border-[#e2e8f0] px-6 py-4">
+                <div className="min-w-0 pr-4">
+                  <h2 id="apply-modal-title" className="text-xl font-extrabold text-[#0f172a]">
+                    {vi ? 'Ứng tuyển' : 'Apply for position'}
+                  </h2>
+                  {job.title && (
+                    <p className="mt-0.5 truncate text-sm font-medium text-[#475569]">
+                      {job.title}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setModalOpen(false)}
+                  aria-label={vi ? 'Đóng' : 'Close'}
+                  className="rounded-lg p-1.5 text-[#64748b] hover:bg-slate-100 hover:text-[#0f172a]"
+                >
+                  <X size={20} />
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setModalOpen(false)}
-                aria-label={vi ? 'Đóng' : 'Close'}
-                className="rounded-lg p-1.5 text-[#64748b] hover:bg-slate-100 hover:text-[#0f172a]"
-              >
-                <X size={20} />
-              </button>
-            </div>
 
-            {/* Modal Scrollable Body */}
-            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-              <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-                {submitError && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-                  >
-                    <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                    <span>{submitError}</span>
-                  </div>
-                )}
-
-                {/* Section 1: Chọn CV để ứng tuyển */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#0f172a]">
-                      <FolderOpen size={17} className="text-emerald-700" />
-                      {vi ? 'Chọn CV để ứng tuyển' : 'Select a CV to apply'}
-                    </h3>
-                    <Link
-                      href={`/${locale}/cv/templates`}
-                      className="text-xs font-semibold text-emerald-700 hover:underline"
+              {/* Modal Scrollable Body */}
+              <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+                <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                     >
-                      {vi ? '+ Tạo CV mới' : '+ Create new CV'}
-                    </Link>
-                  </div>
+                      <AlertCircle size={17} className="mt-0.5 shrink-0" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
 
-                  {/* Uploaded / Published PDF CVs */}
-                  {cvs.map((cv) => {
-                    const selected = choice.kind === 'file' && choice.cvFileId === cv.id;
-                    return (
-                      <label
-                        key={cv.id}
-                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
-                          selected
-                            ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600'
-                            : 'border-[#e2e8f0] bg-white hover:border-emerald-300'
-                        }`}
+                  {/* Section 1: Chọn CV để ứng tuyển */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="flex items-center gap-2 text-sm font-bold text-[#0f172a]">
+                        <FolderOpen size={17} className="text-emerald-700" />
+                        {vi ? 'Chọn CV để ứng tuyển' : 'Select a CV to apply'}
+                      </h3>
+                      <Link
+                        href={`/${locale}/cv/templates`}
+                        className="text-xs font-semibold text-emerald-700 hover:underline"
                       >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <input
-                            type="radio"
-                            name="cvChoice"
-                            checked={selected}
-                            onChange={() => setChoice({ kind: 'file', cvFileId: cv.id })}
-                            className="h-4 w-4 accent-emerald-700"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="truncate text-sm font-semibold text-[#0f172a]">
-                                {cv.originalName}
-                              </span>
-                              {cv.isDefault && (
-                                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                                  {vi ? 'CV ứng tuyển mặc định' : 'Default CV'}
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-0.5 text-xs text-[#64748b]">
-                              PDF · {formatFileSize(cv.size, locale)} ·{' '}
-                              {new Date(cv.createdAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
-                            </p>
-                          </div>
-                        </div>
-                        <FileText size={18} className="shrink-0 text-emerald-700" />
-                      </label>
-                    );
-                  })}
+                        {vi ? '+ Tạo CV mới' : '+ Create new CV'}
+                      </Link>
+                    </div>
 
-                  {/* CV Studio Online Documents */}
-                  {cvDocuments.map((doc) => {
-                    const hasPdf = Boolean(doc.publishedCvFileId);
-                    const selected = choice.kind === 'doc' && choice.docId === doc.id;
-                    return (
-                      <div
-                        key={doc.id}
-                        className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
-                          selected
-                            ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600'
-                            : 'border-[#e2e8f0] bg-white hover:border-emerald-300'
-                        }`}
-                      >
+                    {/* Uploaded / Published PDF CVs */}
+                    {cvs.map((cv) => {
+                      const selected = choice.kind === 'file' && choice.cvFileId === cv.id;
+                      return (
                         <label
-                          className={`flex min-w-0 flex-1 items-center gap-3 ${hasPdf ? 'cursor-pointer' : 'opacity-70'}`}
+                          key={cv.id}
+                          className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
+                            selected
+                              ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600'
+                              : 'border-[#e2e8f0] bg-white hover:border-emerald-300'
+                          }`}
                         >
-                          <input
-                            type="radio"
-                            name="cvChoice"
-                            disabled={!hasPdf}
-                            checked={selected}
-                            onChange={() => {
-                              if (doc.publishedCvFileId) {
-                                setChoice({
-                                  kind: 'doc',
-                                  docId: doc.id,
-                                  cvFileId: doc.publishedCvFileId,
-                                });
-                              }
-                            }}
-                            className="h-4 w-4 accent-emerald-700"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="truncate text-sm font-semibold text-[#0f172a]">
-                                {doc.title}
-                              </span>
-                              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#334155]">
-                                {vi ? 'CV online' : 'Online CV'}
-                              </span>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <input
+                              type="radio"
+                              name="cvChoice"
+                              checked={selected}
+                              onChange={() => setChoice({ kind: 'file', cvFileId: cv.id })}
+                              className="h-4 w-4 accent-emerald-700"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="truncate text-sm font-semibold text-[#0f172a]">
+                                  {cv.originalName}
+                                </span>
+                                {cv.isDefault && (
+                                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                                    {vi ? 'CV ứng tuyển mặc định' : 'Default CV'}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-0.5 text-xs text-[#64748b]">
+                                PDF · {formatFileSize(cv.size, locale)} ·{' '}
+                                {formatDate(cv.createdAt, vi ? 'vi' : 'en')}
+                              </p>
                             </div>
-                            <p className="mt-0.5 text-xs italic text-[#64748b]">
-                              {vi ? 'Cập nhật: ' : 'Updated: '}
-                              {new Date(doc.updatedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB', {
-                                day: '2-digit',
-                                month: '2-digit',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </p>
                           </div>
+                          <FileText size={18} className="shrink-0 text-emerald-700" />
                         </label>
-                        {!hasPdf ? (
-                          <Link
-                            href={`/${locale}/cv/builder/${doc.id}`}
-                            className="shrink-0 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-                          >
-                            {vi ? 'Xuất PDF để dùng' : 'Export PDF'}
-                          </Link>
-                        ) : (
-                          <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
-                        )}
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
 
-                  {/* Direct Upload PDF Option (TopCV dashed dropzone) */}
-                  <div
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setDragOver(true);
-                    }}
-                    onDragLeave={() => setDragOver(false)}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      setDragOver(false);
-                      handleFilePick(e.dataTransfer.files?.[0] ?? null);
-                    }}
-                    onClick={() => setChoice({ kind: 'upload' })}
-                    className={`cursor-pointer rounded-xl border border-dashed p-5 transition-colors ${
-                      dragOver || choice.kind === 'upload'
-                        ? 'border-emerald-600 bg-emerald-50/40'
-                        : 'border-[#cbd5e1] bg-[#fafaf7] hover:border-emerald-400'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <input
-                        type="radio"
-                        name="cvChoice"
-                        checked={choice.kind === 'upload'}
-                        onChange={() => setChoice({ kind: 'upload' })}
-                        className="mt-1 h-4 w-4 accent-emerald-700"
-                      />
-                      <div className="flex-1 text-center">
-                        <div className="inline-flex items-center gap-2 text-sm font-bold text-[#0f172a]">
-                          <UploadCloud size={20} className="text-emerald-700" />
-                          <span>
-                            {vi
-                              ? 'Tải lên CV từ máy tính, chọn hoặc kéo thả'
-                              : 'Upload CV from your computer, pick or drag & drop'}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-[#64748b]">
-                          {vi
-                            ? 'Hỗ trợ định dạng .pdf có kích thước dưới 5 MB'
-                            : 'Supports .pdf format up to 5 MB'}
-                        </p>
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="application/pdf,.pdf"
-                          className="hidden"
-                          onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
-                        />
-                        <div className="mt-3 flex flex-col items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setChoice({ kind: 'upload' });
-                              fileInputRef.current?.click();
-                            }}
-                            className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-800"
+                    {/* CV Studio Online Documents */}
+                    {cvDocuments.map((doc) => {
+                      const hasPdf = Boolean(doc.publishedCvFileId);
+                      const selected = choice.kind === 'doc' && choice.docId === doc.id;
+                      return (
+                        <div
+                          key={doc.id}
+                          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
+                            selected
+                              ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600'
+                              : 'border-[#e2e8f0] bg-white hover:border-emerald-300'
+                          }`}
+                        >
+                          <label
+                            className={`flex min-w-0 flex-1 items-center gap-3 ${hasPdf ? 'cursor-pointer' : 'opacity-70'}`}
                           >
-                            {vi ? 'Chọn CV' : 'Choose CV'}
-                          </button>
-                          {uploadFile && (
-                            <span className="text-xs font-semibold text-emerald-800">
-                              ✓ {uploadFile.name} ({formatFileSize(uploadFile.size, locale)})
-                            </span>
+                            <input
+                              type="radio"
+                              name="cvChoice"
+                              disabled={!hasPdf}
+                              checked={selected}
+                              onChange={() => {
+                                if (doc.publishedCvFileId) {
+                                  setChoice({
+                                    kind: 'doc',
+                                    docId: doc.id,
+                                    cvFileId: doc.publishedCvFileId,
+                                  });
+                                }
+                              }}
+                              className="h-4 w-4 accent-emerald-700"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="truncate text-sm font-semibold text-[#0f172a]">
+                                  {doc.title}
+                                </span>
+                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#334155]">
+                                  {vi ? 'CV online' : 'Online CV'}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-xs italic text-[#64748b]">
+                                {vi ? 'Cập nhật: ' : 'Updated: '}
+                                {formatDateTime(doc.updatedAt, vi ? 'vi' : 'en')}
+                              </p>
+                            </div>
+                          </label>
+                          {!hasPdf ? (
+                            <Link
+                              href={`/${locale}/cv/builder/${doc.id}`}
+                              className="shrink-0 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                            >
+                              {vi ? 'Xuất PDF để dùng' : 'Export PDF'}
+                            </Link>
+                          ) : (
+                            <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
                           )}
+                        </div>
+                      );
+                    })}
+
+                    {/* Direct Upload PDF Option (TopCV dashed dropzone) */}
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDragOver(true);
+                      }}
+                      onDragLeave={() => setDragOver(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setDragOver(false);
+                        handleFilePick(e.dataTransfer.files?.[0] ?? null);
+                      }}
+                      onClick={() => setChoice({ kind: 'upload' })}
+                      className={`cursor-pointer rounded-xl border border-dashed p-5 transition-colors ${
+                        dragOver || choice.kind === 'upload'
+                          ? 'border-emerald-600 bg-emerald-50/40'
+                          : 'border-[#cbd5e1] bg-[#fafaf7] hover:border-emerald-400'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <input
+                          type="radio"
+                          name="cvChoice"
+                          checked={choice.kind === 'upload'}
+                          onChange={() => setChoice({ kind: 'upload' })}
+                          className="mt-1 h-4 w-4 accent-emerald-700"
+                        />
+                        <div className="flex-1 text-center">
+                          <div className="inline-flex items-center gap-2 text-sm font-bold text-[#0f172a]">
+                            <UploadCloud size={20} className="text-emerald-700" />
+                            <span>
+                              {vi
+                                ? 'Tải lên CV từ máy tính, chọn hoặc kéo thả'
+                                : 'Upload CV from your computer, pick or drag & drop'}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-[#64748b]">
+                            {vi
+                              ? 'Hỗ trợ định dạng .pdf có kích thước dưới 5 MB'
+                              : 'Supports .pdf format up to 5 MB'}
+                          </p>
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="application/pdf,.pdf"
+                            className="hidden"
+                            onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
+                          />
+                          <div className="mt-3 flex flex-col items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setChoice({ kind: 'upload' });
+                                fileInputRef.current?.click();
+                              }}
+                              className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-800"
+                            >
+                              {vi ? 'Chọn CV' : 'Choose CV'}
+                            </button>
+                            {uploadFile && (
+                              <span className="text-xs font-semibold text-emerald-800">
+                                ✓ {uploadFile.name} ({formatFileSize(uploadFile.size, locale)})
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
+
+                  {/* Section 1.5: AI Job Match Evaluation for the currently selected CV */}
+                  <JobAiMatchPanel
+                    locale={locale}
+                    jobId={job.id}
+                    cvDocumentId={choice.kind === 'doc' ? choice.docId : undefined}
+                    cvFileId={choice.kind === 'file' ? choice.cvFileId : undefined}
+                    uploadFile={choice.kind === 'upload' ? uploadFile : null}
+                  />
+
+                  {/* Section 2: Thư giới thiệu */}
+                  <div>
+                    <label
+                      htmlFor="apply-cover-letter"
+                      className="mb-2 flex items-center gap-2 text-sm font-bold text-[#0f172a]"
+                    >
+                      <PenLine size={16} className="text-emerald-700" />
+                      <span>{vi ? 'Thư giới thiệu' : 'Cover letter'}</span>
+                      <span className="text-xs font-normal text-[#64748b]">
+                        ({vi ? 'Không bắt buộc' : 'Optional'})
+                      </span>
+                    </label>
+                    <textarea
+                      id="apply-cover-letter"
+                      rows={4}
+                      maxLength={3000}
+                      value={coverLetter}
+                      onChange={(e) => setCoverLetter(e.target.value)}
+                      placeholder={
+                        vi
+                          ? 'Viết giới thiệu ngắn gọn về bản thân (điểm mạnh, dự án nổi bật) và lý do bạn muốn ứng tuyển vị trí này...'
+                          : 'Introduce yourself briefly and explain why you are excited about this internship...'
+                      }
+                      className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2.5 text-sm text-[#0f172a] focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                  </div>
+
+                  {/* Section 3: Lưu ý an toàn */}
+                  <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-xs leading-relaxed text-[#475569]">
+                    <div className="mb-1.5 flex items-center gap-1.5 font-bold text-red-600">
+                      <AlertCircle size={14} />
+                      <span>{vi ? 'Lưu ý:' : 'Important notice:'}</span>
+                    </div>
+                    <p>
+                      {vi
+                        ? '1. InternPath khuyên tất cả các bạn hãy luôn cẩn trọng trong quá trình tìm việc thực tập và chủ động nghiên cứu thông tin công ty, vị trí tuyển dụng trước khi ứng tuyển.'
+                        : '1. InternPath advises candidates to carefully review company details and job descriptions before applying.'}
+                    </p>
+                    <p className="mt-1">
+                      {vi
+                        ? '2. CV và hồ sơ của bạn tại thời điểm nộp sẽ được lưu làm bản chụp cố định gửi tới nhà tuyển dụng.'
+                        : '2. Your selected CV and profile at submission time are stored as a fixed snapshot for the employer.'}
+                    </p>
+                  </div>
                 </div>
 
-                {/* Section 1.5: AI Job Match Evaluation for the currently selected CV */}
-                <JobAiMatchPanel
-                  locale={locale}
-                  jobId={job.id}
-                  cvDocumentId={choice.kind === 'doc' ? choice.docId : undefined}
-                  cvFileId={choice.kind === 'file' ? choice.cvFileId : undefined}
-                  uploadFile={choice.kind === 'upload' ? uploadFile : null}
-                />
-
-                {/* Section 2: Thư giới thiệu */}
-                <div>
-                  <label
-                    htmlFor="apply-cover-letter"
-                    className="mb-2 flex items-center gap-2 text-sm font-bold text-[#0f172a]"
-                  >
-                    <PenLine size={16} className="text-emerald-700" />
-                    <span>{vi ? 'Thư giới thiệu' : 'Cover letter'}</span>
-                    <span className="text-xs font-normal text-[#64748b]">
-                      ({vi ? 'Không bắt buộc' : 'Optional'})
+                {/* Sticky Footer (NO AI checkbox, only data usage consent + Submit) */}
+                <div className="space-y-3 border-t border-[#e2e8f0] bg-white px-6 py-4">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#334155]">
+                    <input
+                      type="checkbox"
+                      checked={agreed}
+                      onChange={(e) => setAgreed(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-emerald-700"
+                    />
+                    <span>
+                      {vi
+                        ? 'Tôi đã đọc và đồng ý với "Thỏa thuận sử dụng dữ liệu cá nhân" của Nhà tuyển dụng.'
+                        : 'I have read and agree to the employer’s Personal Data Usage Agreement.'}
                     </span>
                   </label>
-                  <textarea
-                    id="apply-cover-letter"
-                    rows={4}
-                    maxLength={3000}
-                    value={coverLetter}
-                    onChange={(e) => setCoverLetter(e.target.value)}
-                    placeholder={
-                      vi
-                        ? 'Viết giới thiệu ngắn gọn về bản thân (điểm mạnh, dự án nổi bật) và lý do bạn muốn ứng tuyển vị trí này...'
-                        : 'Introduce yourself briefly and explain why you are excited about this internship...'
-                    }
-                    className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2.5 text-sm text-[#0f172a] focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                  />
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:opacity-60"
+                  >
+                    <Send size={16} />
+                    {submitting
+                      ? vi
+                        ? 'Đang gửi hồ sơ...'
+                        : 'Submitting...'
+                      : vi
+                        ? 'Nộp hồ sơ ứng tuyển'
+                        : 'Submit application'}
+                  </button>
                 </div>
-
-                {/* Section 3: Lưu ý an toàn */}
-                <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-xs leading-relaxed text-[#475569]">
-                  <div className="mb-1.5 flex items-center gap-1.5 font-bold text-red-600">
-                    <AlertCircle size={14} />
-                    <span>{vi ? 'Lưu ý:' : 'Important notice:'}</span>
-                  </div>
-                  <p>
-                    {vi
-                      ? '1. InternPath khuyên tất cả các bạn hãy luôn cẩn trọng trong quá trình tìm việc thực tập và chủ động nghiên cứu thông tin công ty, vị trí tuyển dụng trước khi ứng tuyển.'
-                      : '1. InternPath advises candidates to carefully review company details and job descriptions before applying.'}
-                  </p>
-                  <p className="mt-1">
-                    {vi
-                      ? '2. CV và hồ sơ của bạn tại thời điểm nộp sẽ được lưu làm bản chụp cố định gửi tới nhà tuyển dụng.'
-                      : '2. Your selected CV and profile at submission time are stored as a fixed snapshot for the employer.'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Sticky Footer (NO AI checkbox, only data usage consent + Submit) */}
-              <div className="space-y-3 border-t border-[#e2e8f0] bg-white px-6 py-4">
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#334155]">
-                  <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-emerald-700"
-                  />
-                  <span>
-                    {vi
-                      ? 'Tôi đã đọc và đồng ý với "Thỏa thuận sử dụng dữ liệu cá nhân" của Nhà tuyển dụng.'
-                      : 'I have read and agree to the employer’s Personal Data Usage Agreement.'}
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:opacity-60"
-                >
-                  <Send size={16} />
-                  {submitting
-                    ? vi
-                      ? 'Đang gửi hồ sơ...'
-                      : 'Submitting...'
-                    : vi
-                      ? 'Nộp hồ sơ ứng tuyển'
-                      : 'Submit application'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
