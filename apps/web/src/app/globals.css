@@ -1353,6 +1353,66 @@ p {
     gap: 22px;
   }
 }
+/* Header: dưới 1024px menu chính gom vào nút menu, tránh chữ menu bị xuống dòng. */
+.desktop-nav > *,
+.header-actions > * {
+  white-space: nowrap;
+}
+@media (max-width: 1024px) {
+  .desktop-nav,
+  .desktop-cta {
+    display: none;
+  }
+  .header-inner {
+    justify-content: space-between;
+  }
+  .mobile-menu {
+    display: block;
+  }
+  .mobile-menu summary {
+    list-style: none;
+    display: flex;
+    padding: 9px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .mobile-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-menu[open] summary {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .mobile-menu nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 12px 20px 18px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 24px -12px rgba(16, 40, 34, 0.18);
+    display: flex;
+    flex-direction: column;
+    animation: menu-drop 0.22s var(--ease-out);
+  }
+  .mobile-menu nav a {
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .mobile-menu nav a:hover,
+  .mobile-menu nav a[aria-current='page'] {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+}
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
 @media (max-width: 1100px) {
   .container {
     width: calc(100% - 64px);
@@ -1402,34 +1462,6 @@ p {
     height: 72px;
     justify-content: space-between;
     gap: 15px;
-  }
-  .desktop-nav,
-  .desktop-cta {
-    display: none;
-  }
-  .mobile-menu {
-    display: block;
-  }
-  .mobile-menu summary {
-    list-style: none;
-    display: flex;
-    padding: 9px;
-    cursor: pointer;
-  }
-  .mobile-menu nav {
-    position: absolute;
-    top: 71px;
-    left: 0;
-    right: 0;
-    background: white;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 12px 20px #18382810;
-    display: flex;
-    flex-direction: column;
-  }
-  .mobile-menu nav a {
-    padding: 12px;
   }
   .header-actions {
     gap: 13px;
@@ -1852,4 +1884,27 @@ p {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
+}
+.status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.status-page h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.status-page p {
+  max-width: 460px;
+}
+.status-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  margin-bottom: 4px;
 }

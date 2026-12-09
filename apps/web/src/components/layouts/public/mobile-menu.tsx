@@ -23,7 +23,7 @@ export function MobileMenu({ locale }: { locale: Locale }) {
         }
       }}
     >
-      <summary aria-label="Menu">
+      <summary aria-label={locale === 'vi' ? 'Mở menu' : 'Open menu'}>
         <Menu size={23} />
       </summary>
       <nav>
@@ -32,12 +32,13 @@ export function MobileMenu({ locale }: { locale: Locale }) {
           ['/companies', t.companies],
           ['/cv', t.cvs],
           ['/cv/templates', locale === 'vi' ? 'Mẫu CV' : 'CV Templates'],
-          ['/candidate', t.overview],
+          ['/candidate', locale === 'vi' ? 'Dành cho ứng viên' : 'For candidates'],
           ['/register', t.register],
         ].map(([url, label]) => (
           <Link
             key={url}
             href={`/${locale}${url}`}
+            aria-current={path === `/${locale}${url}` ? 'page' : undefined}
             onClick={() => {
               if (ref.current) ref.current.open = false;
             }}

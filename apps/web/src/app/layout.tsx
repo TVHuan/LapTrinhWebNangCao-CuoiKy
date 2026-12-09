@@ -33,12 +33,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={beVietnamPro.variable} suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <AppProvider>
-          <a href="#main-content" className="skip-link">
-            Bỏ qua điều hướng / Skip to content
-          </a>
-          {children}
-        </AppProvider>
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );

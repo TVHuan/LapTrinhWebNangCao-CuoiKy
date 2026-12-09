@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { LocaleSwitch } from './locale-switch';
 import { HeaderAccount } from './header-account';
 import { CvNavMenu } from './cv-nav-menu';
 import { JobsNavMenu } from './jobs-nav-menu';
@@ -50,13 +52,15 @@ export async function SiteHeader({ locale, user }: { locale: Locale; user?: Head
           </Link>
         </nav>
         <div className="header-actions">
-          <Link
-            className="locale-link"
-            href={`/${locale === 'vi' ? 'en' : 'vi'}`}
-            lang={locale === 'vi' ? 'en' : 'vi'}
+          <Suspense
+            fallback={
+              <Link className="locale-link" href={`/${locale === 'vi' ? 'en' : 'vi'}`}>
+                {locale === 'vi' ? 'EN' : 'VI'}
+              </Link>
+            }
           >
-            {locale === 'vi' ? 'EN' : 'VI'}
-          </Link>
+            <LocaleSwitch locale={locale} />
+          </Suspense>
           <HeaderAccount locale={locale} initialUser={headerUser} />
           <MobileMenu locale={locale} />
         </div>
