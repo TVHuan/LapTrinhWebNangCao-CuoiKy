@@ -11,6 +11,9 @@ const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['vietnamese', 'latin'],
   weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
+  // 5 độ đậm × 2 bộ ký tự = 10 file; preload cả 10 tranh băng thông với CSS và đẩy LCP chậm
+  // trên mạng di động. Không preload: chữ hiện ngay bằng font dự phòng đã chỉnh cỡ, rồi đổi sang.
+  preload: false,
   variable: '--font-be-vietnam',
 });
 
