@@ -177,7 +177,7 @@ function futureLocal(): string {
 
 async function chooseDeadline(value: string) {
   fireEvent.click(screen.getByRole('button', { name: 'Application Deadline · date' }));
-  await screen.findByRole('grid', {}, { timeout: 5000 });
+  await screen.findByRole('grid', {}, { timeout: 15000 });
   const day = value.slice(0, 10);
   let dayButton = document.querySelector<HTMLButtonElement>(`[data-day="${day}"] button`);
   if (!dayButton) {

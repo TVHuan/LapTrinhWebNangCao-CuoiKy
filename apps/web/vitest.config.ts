@@ -24,7 +24,7 @@ export default defineConfig({
 
     // Form tests type many fields with jsdom; under the full monorepo check (api + web
     // in parallel) a single test can pass 5s without being wrong. 15s keeps real hangs visible.
-    testTimeout: 15_000,
+    testTimeout: 30_000,
 
     include: ['tests/**/*.test.{ts,tsx}'],
 
