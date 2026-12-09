@@ -44,6 +44,7 @@ export class RecruiterJobDto extends createZodDto(
     salaryMax: z.number().int().nullable(),
     currency: z.enum(CURRENCIES),
     locationId: z.uuid().nullable(),
+    positionId: z.uuid().nullable(),
     address: z.string().nullable(),
     quantity: z.number().int(),
     expiresAt: datetime,

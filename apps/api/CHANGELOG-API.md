@@ -1,5 +1,12 @@
 # Thay đổi API đã bàn giao
 
+## 09/12/2026 (đợt 6, nhánh `mhoan_12`)
+
+Thêm mới, không phá vỡ API cũ:
+
+- `POST /recruiter/jobs`, `PATCH /recruiter/jobs/:id`: thêm trường tuỳ chọn `positionId` (uuid trong `/meta/positions`, hoặc `null`). Id không tồn tại trả `400 INVALID_REFERENCE`.
+- `GET /recruiter/jobs/:id` và kết quả tạo/sửa tin: thêm `positionId: string | null`.
+
 ## 09/12/2026 (đợt 2, nhánh `mhoan_12`)
 
 Thêm mới, không phá vỡ API cũ:

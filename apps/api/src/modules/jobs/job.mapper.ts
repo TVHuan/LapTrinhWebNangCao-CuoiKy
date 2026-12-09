@@ -43,6 +43,7 @@ export function toRecruiterJob(job: Job): RecruiterJob {
     salaryMax: job.salaryMax,
     currency: job.currency,
     locationId: job.locationId,
+    positionId: job.positionId,
     address: job.address,
     quantity: job.quantity,
     expiresAt: iso(job.expiresAt),
