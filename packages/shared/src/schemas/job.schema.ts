@@ -43,6 +43,8 @@ const jobFields = z.object({
   salaryMax: z.number().int().min(0).max(1_000_000_000).nullish(),
   currency: z.enum(CURRENCIES),
   locationId: z.uuid().nullish(),
+  /** Vị trí trong danh mục (Tester, Frontend...): dùng cho bộ lọc Vị trí ở trang tìm việc. */
+  positionId: z.uuid().nullish(),
   address: z
     .string()
     .trim()
