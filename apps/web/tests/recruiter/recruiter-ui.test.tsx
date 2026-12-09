@@ -495,6 +495,55 @@ describe('JobsListClient', () => {
 });
 
 describe('JobApplicationsClient + RecruiterDashboardClient', () => {
+  it('company-wide view: job column, job filter and keyword search', () => {
+    render(
+      <JobApplicationsClient
+        locale="en"
+        companyWide={{
+          jobs: [
+            { value: 'j1', label: 'FE Intern' },
+            { value: 'j2', label: 'QA Intern' },
+          ],
+          keyword: 'ali',
+        }}
+        data={{
+          data: [
+            {
+              id: 'a1',
+              status: ApplicationStatus.SUBMITTED,
+              submittedAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+              candidate: {
+                name: 'Alice',
+                email: 'alice@example.com',
+                avatarUrl: null,
+                headline: null,
+              },
+              cv: { id: 'cv1', originalName: 'alice.pdf' },
+              job: { id: 'j1', title: 'FE Intern' },
+            },
+          ],
+          meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+        }}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'All applications' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /job/i })).toBeInTheDocument();
+
+    const search = screen.getByLabelText('Find a candidate');
+    expect(search).toHaveValue('ali');
+    fireEvent.change(search, { target: { value: '  bob@x.vn ' } });
+    fireEvent.submit(search.closest('form')!);
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?keyword=bob%40x.vn', {
+      scroll: false,
+    });
+
+    const jobSelect = screen.getAllByRole('combobox').find((el) => el.textContent === 'All')!;
+    fireEvent.click(jobSelect);
+    fireEvent.click(screen.getByRole('option', { name: 'QA Intern' }));
+    expect(pushMock).toHaveBeenLastCalledWith('/en/recruiter/jobs?jobId=j2', { scroll: false });
+  });
+
   it('lists applicants, filters by status and paginates', () => {
     render(
       <JobApplicationsClient
@@ -724,9 +773,9 @@ describe('ApplicationDetailClient extras', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(changeStatusMock).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Interview' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Not selected' }));
     fireEvent.change(screen.getByLabelText('Message visible to candidate'), {
-      target: { value: '  See you Monday  ' },
+      target: { value: '  Thanks for applying  ' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Not yours'));
@@ -736,10 +785,29 @@ describe('ApplicationDetailClient extras', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(changeStatusMock).toHaveBeenLastCalledWith('en', 'app-1', {
-      to: ApplicationStatus.INTERVIEW,
-      note: 'See you Monday',
+      to: ApplicationStatus.FAILED,
+      note: 'Thanks for applying',
+      interview: null,
     });
+    expect(toastSuccess).toHaveBeenCalled();
     expect(refreshMock).not.toHaveBeenCalled();
+  });
+
+  it('requires an interview schedule before moving to interview', async () => {
+    render(<ApplicationDetailClient locale="en" application={makeApplication()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Interview' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    expect(await within(dialog).findByText(/interview date and time/i)).toBeInTheDocument();
+    expect(changeStatusMock).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: /online/i }));
+    fireEvent.change(within(dialog).getByPlaceholderText(/https/i), {
+      target: { value: 'meet.google.com/abc' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+    expect(await within(dialog).findByText(/must start with http/i)).toBeInTheDocument();
+    expect(changeStatusMock).not.toHaveBeenCalled();
   });
 
   it('shows internal notes read-only (no edit/delete) and ignores blank notes', async () => {

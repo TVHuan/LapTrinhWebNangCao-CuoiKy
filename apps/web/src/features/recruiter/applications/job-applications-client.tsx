@@ -1,13 +1,14 @@
 'use client';
 
-import { Calendar, FileText, Mail, Users } from 'lucide-react';
+import { Briefcase, Calendar, FileText, Mail, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { ApplicationStatus } from '@ltwnc/shared/client';
 
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { DataTable } from '@/components/ui/data-table';
 import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -19,11 +20,20 @@ import viUi from '@/messages/vi/ui.json';
 import type { DataTableColumn } from '@/components/ui/data-table';
 import type { Locale, Paginated, RecruiterApplicationListItem } from '@ltwnc/shared';
 
+type Row = RecruiterApplicationListItem & { job?: { id: string; title: string } };
+
 export interface JobApplicationsClientProps {
   locale: Locale;
-  jobTitle: string;
-  data: Paginated<RecruiterApplicationListItem>;
+  /** Trang đơn của một tin: tên tin hiện dưới tiêu đề. Bỏ trống ở trang mọi đơn của công ty. */
+  jobTitle?: string;
+  data: Paginated<Row>;
   activeStatus?: ApplicationStatus;
+  /** Trang mọi đơn: lọc theo tin, tìm theo tên/email, có cột tin. */
+  companyWide?: {
+    jobs: { value: string; label: string }[];
+    activeJobId?: string;
+    keyword?: string;
+  };
 }
 
 function getInitials(name: string) {
@@ -38,7 +48,9 @@ export function JobApplicationsClient({
   jobTitle,
   data,
   activeStatus,
+  companyWide,
 }: JobApplicationsClientProps) {
+  const [keyword, setKeyword] = useState(companyWide?.keyword ?? '');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -46,17 +58,18 @@ export function JobApplicationsClient({
   const ui = locale === 'en' ? enUi : viUi;
   const [isNavigating, startTransition] = useTransition();
 
-  function setStatusFilter(status: string) {
-    if (status === (activeStatus ?? '')) return;
+  function setParam(name: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
     params.delete('page');
-    if (status) {
-      params.set('status', status);
-    } else {
-      params.delete('status');
-    }
+    if (value) params.set(name, value);
+    else params.delete(name);
     const qs = params.toString();
     startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+  }
+
+  function setStatusFilter(status: string) {
+    if (status === (activeStatus ?? '')) return;
+    setParam('status', status);
   }
 
   function changePage(nextPage: number) {
@@ -66,7 +79,7 @@ export function JobApplicationsClient({
     startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
 
-  const columns: DataTableColumn<RecruiterApplicationListItem>[] = [
+  const columns: DataTableColumn<Row>[] = [
     {
       key: 'candidate',
       header: msg.table.candidate,
@@ -96,6 +109,20 @@ export function JobApplicationsClient({
         </div>
       ),
     },
+    ...(companyWide
+      ? [
+          {
+            key: 'job',
+            header: msg.table.job,
+            render: (row: Row) => (
+              <span className="inline-flex max-w-[260px] items-center gap-1.5 text-sm text-[#172c29]">
+                <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#087f6b]" />
+                <span className="truncate">{row.job?.title}</span>
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       key: 'cv',
       header: msg.table.cv,
@@ -140,27 +167,67 @@ export function JobApplicationsClient({
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">
-                {msg.applications.title}
+                {companyWide ? msg.applications.allTitle : msg.applications.title}
               </h1>
               <Badge tone="info">
                 {data.meta.total} {locale === 'en' ? 'applications' : 'đơn'}
               </Badge>
             </div>
-            <p className="mt-1 text-sm font-medium text-[#546b61]">{jobTitle}</p>
+            <p className="mt-1 text-sm font-medium text-[#546b61]">
+              {jobTitle ?? msg.applications.allSubtitle}
+            </p>
           </div>
         </div>
 
-        <div className="w-56">
-          <Select
-            label={msg.table.status}
-            placeholder={msg.jobs.tabs.all}
-            value={activeStatus ?? ''}
-            onValueChange={setStatusFilter}
-            options={Object.values(ApplicationStatus).map((status) => ({
-              value: status,
-              label: msg.statuses[status as keyof typeof msg.statuses],
-            }))}
-          />
+        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+          {companyWide && (
+            <>
+              <form
+                role="search"
+                className="w-full sm:w-64"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setParam('keyword', keyword.trim());
+                }}
+              >
+                <Input
+                  label={msg.applications.searchLabel}
+                  placeholder={msg.applications.searchPlaceholder}
+                  value={keyword}
+                  onChange={(event) => setKeyword(event.target.value)}
+                  type="search"
+                  enterKeyHint="search"
+                />
+                <button type="submit" className="sr-only">
+                  <Search aria-hidden />
+                  {msg.applications.searchLabel}
+                </button>
+              </form>
+              <div className="w-full sm:w-64">
+                <Select
+                  label={msg.table.job}
+                  placeholder={msg.table.all}
+                  value={companyWide.activeJobId ?? ''}
+                  onValueChange={(value) => {
+                    if (value !== (companyWide.activeJobId ?? '')) setParam('jobId', value);
+                  }}
+                  options={companyWide.jobs}
+                />
+              </div>
+            </>
+          )}
+          <div className="w-full sm:w-56">
+            <Select
+              label={msg.table.status}
+              placeholder={msg.jobs.tabs.all}
+              value={activeStatus ?? ''}
+              onValueChange={setStatusFilter}
+              options={Object.values(ApplicationStatus).map((status) => ({
+                value: status,
+                label: msg.statuses[status as keyof typeof msg.statuses],
+              }))}
+            />
+          </div>
         </div>
       </div>
 

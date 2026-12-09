@@ -9,6 +9,7 @@ import { ApiRequestError } from '@/lib/api/errors';
 import { ActionForm } from '@/features/candidate/action-form';
 import { dictionary, statusLabel } from '@/i18n/config';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { InterviewSummary } from '@/features/applications/interview-summary';
 import type { Locale } from '@/lib/routes';
 
 export default async function Application({
@@ -157,6 +158,7 @@ export default async function Application({
                 <time dateTime={h.changedAt}>
                   {new Date(h.changedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB')}
                 </time>
+                {h.interview && <InterviewSummary interview={h.interview} locale={locale} />}
                 {h.note && <p className="mt-1 whitespace-pre-wrap text-sm">{h.note}</p>}
               </li>
             ))}

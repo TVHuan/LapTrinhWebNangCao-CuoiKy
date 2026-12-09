@@ -127,7 +127,7 @@ export function RecruiterDashboardClient({
             </Link>
           )}
           <Link
-            href={`/${locale}/recruiter/jobs`}
+            href={`/${locale}/recruiter/applications`}
             className={buttonVariants({ variant: 'primary' })}
           >
             <Briefcase className="h-4 w-4" />

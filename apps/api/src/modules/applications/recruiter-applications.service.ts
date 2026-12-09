@@ -12,8 +12,10 @@ import {
   type Paginated,
   type PaginationQuery,
   type RecruiterApplication,
+  type CompanyApplicationsQuery,
   type RecruiterApplicationListItem,
   type RecruiterApplicationsQuery,
+  type RecruiterCompanyApplicationListItem,
 } from '@ltwnc/shared';
 import { Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -49,10 +51,36 @@ export class RecruiterApplicationsService {
   ): Promise<Paginated<RecruiterApplicationListItem>> {
     const owned = await this.jobs.existsBy({ id: jobId, companyId: requireCompany(companyId) });
     if (!owned) throw new AppException(ErrorCode.NOT_FOUND);
+    // Mỗi đơn có thêm `job` (cùng một tin); client cũ bỏ qua trường thừa.
+    return this.listRows({ jobId }, query, 'vi');
+  }
+
+  /**
+   * Mọi đơn vào các tin của công ty, mới nộp lên trước; lọc theo tin, trạng thái, từ khoá (tên
+   * hoặc email ứng viên). Mỗi đơn kèm tên tin theo `lang`.
+   */
+  async listForCompany(
+    companyId: string | null,
+    query: CompanyApplicationsQuery,
+    lang: Locale,
+  ): Promise<Paginated<RecruiterCompanyApplicationListItem>> {
+    return this.listRows(
+      { companyId: requireCompany(companyId), jobId: query.jobId, keyword: query.keyword },
+      query,
+      lang,
+    );
+  }
+
+  private async listRows(
+    filter: { jobId?: string; companyId?: string; keyword?: string },
+    query: RecruiterApplicationsQuery,
+    lang: Locale,
+  ): Promise<Paginated<RecruiterCompanyApplicationListItem>> {
     const { skip, take } = toSkipTake(query);
     const builder = this.applications
       .createQueryBuilder('application')
       .innerJoin('application.cvFile', 'cv')
+      .innerJoin('application.job', 'job')
       .select('application.id', 'id')
       .addSelect('application.status', 'status')
       .addSelect('application.submittedAt', 'submittedAt')
@@ -63,7 +91,26 @@ export class RecruiterApplicationsService {
       .addSelect("application.profileSnapshot #>> '{profile,basic,headline}'", 'headline')
       .addSelect('cv.id', 'cvId')
       .addSelect('cv.originalName', 'originalName')
-      .where('application.jobId = :jobId', { jobId });
+      .addSelect('job.id', 'jobId')
+      .addSelect(
+        `COALESCE(
+          (SELECT t.title FROM job_translations t WHERE t.job_id = job.id AND t.locale = :lang),
+          (SELECT t.title FROM job_translations t WHERE t.job_id = job.id ORDER BY t.locale DESC LIMIT 1)
+        )`,
+        'jobTitle',
+      )
+      .setParameter('lang', lang)
+      .where('1 = 1');
+    if (filter.jobId) builder.andWhere('application.jobId = :jobId', { jobId: filter.jobId });
+    if (filter.companyId)
+      builder.andWhere('job.companyId = :companyId', { companyId: filter.companyId });
+    if (filter.keyword) {
+      builder.andWhere(
+        `(application.profileSnapshot #>> '{candidate,name}' ILIKE :kw
+          OR application.profileSnapshot #>> '{candidate,email}' ILIKE :kw)`,
+        { kw: `%${filter.keyword.replace(/[%_\\]/g, (c) => `\\${c}`)}%` },
+      );
+    }
     if (query.status) builder.andWhere('application.status = :status', { status: query.status });
     type Row = {
       id: string;
@@ -76,6 +123,8 @@ export class RecruiterApplicationsService {
       headline: string | null;
       cvId: string;
       originalName: string;
+      jobId: string;
+      jobTitle: string | null;
     };
     const [total, rows] = await Promise.all([
       builder.clone().getCount(),
@@ -99,6 +148,7 @@ export class RecruiterApplicationsService {
           headline: row.headline,
         },
         cv: { id: row.cvId, originalName: row.originalName },
+        job: { id: row.jobId, title: row.jobTitle ?? '' },
       })),
       total,
       query,
@@ -129,6 +179,7 @@ export class RecruiterApplicationsService {
       actor: ApplicationActor.RECRUITER,
       changedById: recruiterId,
       note: input.note ?? null,
+      interview: input.interview ?? null,
       notify: {
         userId: application.candidateId,
         payload: {
@@ -146,7 +197,7 @@ export class RecruiterApplicationsService {
       },
     });
     // Sau khi đổi trạng thái đã commit (409 thì đã ném lỗi ở trên, không tới đây).
-    this.statusEmails.notify(application, input.to, input.note ?? null);
+    this.statusEmails.notify(application, input.to, input.note ?? null, input.interview ?? null);
     return this.get(companyId, id, lang);
   }
 

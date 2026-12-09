@@ -1754,3 +1754,22 @@ p {
   font-size: 11px;
   color: var(--primary);
 }
+.interview-card {
+  border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  background: color-mix(in oklab, var(--primary) 6%, var(--surface));
+  color: var(--foreground);
+}
+.auth-form-wrap .forgot-link {
+  margin-top: 0.75rem;
+  text-align: right;
+  font-size: 0.875rem;
+}
+.auth-form-wrap .forgot-link a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.feedback.reset-sent {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}

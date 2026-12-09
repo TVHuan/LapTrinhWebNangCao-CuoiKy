@@ -51,6 +51,25 @@ describe('renderApplicationStatusEmail', () => {
     expect(mail.html).toContain('<a href="http://localhost:3000/vi">Xem chi tiết</a>');
   });
 
+  it('có lịch phỏng vấn: ghi giờ Việt Nam, hình thức và địa điểm (HTML được escape)', () => {
+    const mail = renderApplicationStatusEmail(
+      {
+        ...input,
+        interview: {
+          at: '2026-12-14T02:00:00.000Z',
+          mode: 'ONLINE',
+          location: 'https://meet.example/a?b=1&c=2',
+        },
+      },
+      translator('vi'),
+    );
+    expect(mail.text).toContain('Thời gian: 09:00');
+    expect(mail.text).toContain('14/12/2026');
+    expect(mail.text).toContain('Hình thức: Trực tuyến');
+    expect(mail.text).toContain('Địa điểm / link: https://meet.example/a?b=1&c=2');
+    expect(mail.html).toContain('https://meet.example/a?b=1&amp;c=2');
+  });
+
   it('tiếng Anh, trúng tuyển, không có lời nhắn', () => {
     const mail = renderApplicationStatusEmail(
       { ...input, locale: 'en', status: 'PASSED', note: null, url: 'http://localhost:3000/en' },

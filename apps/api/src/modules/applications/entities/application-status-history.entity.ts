@@ -1,4 +1,4 @@
-import { ApplicationStatus } from '@ltwnc/shared';
+import { ApplicationStatus, INTERVIEW_MODES, type InterviewMode } from '@ltwnc/shared';
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { AppBaseEntity } from '../../../common/entities/app-base.entity';
 import { User } from '../../users/entities/user.entity';
@@ -37,4 +37,14 @@ export class ApplicationStatusHistory extends AppBaseEntity {
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   note: string | null;
+
+  /** Lịch phỏng vấn: chỉ có ở dòng chuyển sang INTERVIEW khi nhà tuyển dụng nhập. */
+  @Column({ type: 'timestamptz', nullable: true })
+  interviewAt: Date | null;
+
+  @Column({ type: 'enum', enum: [...INTERVIEW_MODES], enumName: 'interview_mode', nullable: true })
+  interviewMode: InterviewMode | null;
+
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  interviewLocation: string | null;
 }

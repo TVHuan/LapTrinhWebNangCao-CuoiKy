@@ -146,6 +146,9 @@ describe('changeStatus (ApplicationTransitionService + RecruiterApplicationsServ
       toStatus: 'REVIEWING',
       changedById: 'hr-1',
       note: 'Đã xem CV',
+      interviewAt: null,
+      interviewMode: null,
+      interviewLocation: null,
     });
     // Báo ứng viên trong cùng transaction, kèm ghi chú.
     expect(notifications.create).toHaveBeenCalledWith(manager, 'candidate-1', {
@@ -165,6 +168,43 @@ describe('changeStatus (ApplicationTransitionService + RecruiterApplicationsServ
       expect.objectContaining({ id: 'app-1' }),
       'REVIEWING',
       'Đã xem CV',
+      null,
+    );
+  });
+
+  it('chuyển sang INTERVIEW: lưu lịch phỏng vấn vào lịch sử và gửi kèm email', async () => {
+    applications.findOne.mockResolvedValue({
+      ...submitted,
+      status: ApplicationStatus.REVIEWING,
+      jobId: 'job-1',
+      candidateId: 'candidate-1',
+      job: { translations: [{ locale: 'vi', title: 'Thực tập' }] },
+    } as Application);
+    const interview = {
+      at: '2026-12-14T02:00:00.000Z',
+      mode: 'ONSITE' as const,
+      location: 'Tầng 5, 18 Lê Duẩn, Đà Nẵng',
+    };
+    await service.changeStatus(
+      'hr-1',
+      'company-a',
+      'app-1',
+      { to: ApplicationStatus.INTERVIEW, note: null, interview },
+      'vi',
+    );
+    expect(historyRepo.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        toStatus: 'INTERVIEW',
+        interviewAt: new Date(interview.at),
+        interviewMode: 'ONSITE',
+        interviewLocation: interview.location,
+      }),
+    );
+    expect(statusEmails.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'app-1' }),
+      'INTERVIEW',
+      null,
+      interview,
     );
   });
 

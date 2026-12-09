@@ -2,7 +2,9 @@ import {
   applySchema,
   ApplicationStatus,
   changeApplicationStatusSchema,
+  companyApplicationsQuerySchema,
   createApplicationNoteSchema,
+  INTERVIEW_MODES,
   LOCALES,
   paginationQuerySchema,
   myApplicationsQuerySchema,
@@ -17,6 +19,7 @@ export class MyApplicationsQueryDto extends createZodDto(myApplicationsQuerySche
 export class CreateApplicationNoteDto extends createZodDto(createApplicationNoteSchema) {}
 export class ChangeApplicationStatusDto extends createZodDto(changeApplicationStatusSchema) {}
 export class RecruiterApplicationsQueryDto extends createZodDto(recruiterApplicationsQuerySchema) {}
+export class CompanyApplicationsQueryDto extends createZodDto(companyApplicationsQuerySchema) {}
 
 /** Chỉ để mô tả trên Swagger; kiểu thật nằm trong @ltwnc/shared (api/application.ts). */
 const status = z.enum(Object.values(ApplicationStatus));
@@ -41,6 +44,13 @@ const history = z.array(
     changedBy: z.enum(['CANDIDATE', 'RECRUITER']),
     note: z.string().nullable(),
     changedAt: z.iso.datetime(),
+    interview: z
+      .object({
+        at: z.iso.datetime({ offset: true }),
+        mode: z.enum(INTERVIEW_MODES),
+        location: z.string(),
+      })
+      .nullable(),
   }),
 );
 const listItem = z.object({
@@ -85,6 +95,9 @@ const recruiterListItem = z.object({
 });
 
 export class RecruiterApplicationListItemDto extends createZodDto(recruiterListItem) {}
+export class RecruiterCompanyApplicationListItemDto extends createZodDto(
+  recruiterListItem.extend({ job: z.object({ id: z.uuid(), title: z.string() }) }),
+) {}
 
 export class RecruiterApplicationDto extends createZodDto(
   recruiterListItem.extend({

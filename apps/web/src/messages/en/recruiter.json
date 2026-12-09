@@ -5,7 +5,8 @@
     "jobs": "Job Postings",
     "notifications": "Notifications",
     "account": "Account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "applications": "Applications"
   },
   "dashboard": {
     "title": "Recruiter Dashboard",
@@ -121,7 +122,24 @@
     "snapshotTitle": "Profile snapshot",
     "education": "Education",
     "skills": "Skills",
-    "projects": "Projects"
+    "projects": "Projects",
+    "interviewAt": "Interview time",
+    "interviewMode": "Format",
+    "interviewOnsite": "In person",
+    "interviewOnline": "Online",
+    "interviewPlace": "Location",
+    "interviewPlacePlaceholder": "e.g. 5th floor, 18 Le Duan, Hai Chau, Da Nang",
+    "interviewLink": "Meeting link",
+    "interviewAtRequired": "Choose the interview date and time.",
+    "interviewAtFuture": "The interview time must be in the future.",
+    "interviewPlaceRequired": "Enter the interview location.",
+    "interviewLinkRequired": "Enter the meeting link.",
+    "interviewLinkInvalid": "The link must start with http:// or https://.",
+    "statusUpdated": "Status updated and the candidate has been notified.",
+    "allTitle": "All applications",
+    "allSubtitle": "Applications across all of your company's jobs",
+    "searchLabel": "Find a candidate",
+    "searchPlaceholder": "Name or email"
   },
   "statuses": {
     "DRAFT": "Draft",

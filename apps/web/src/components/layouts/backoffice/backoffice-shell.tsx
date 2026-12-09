@@ -3,11 +3,12 @@
 import {
   Briefcase,
   Building2,
-  Tags,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
   Sparkles,
+  Tags,
   User,
   Users,
   X,
@@ -116,6 +117,11 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             href: `/${locale}/recruiter/jobs`,
             label: recruiterNav.jobs,
             icon: <Briefcase className="h-4 w-4" />,
+          },
+          {
+            href: `/${locale}/recruiter/applications`,
+            label: recruiterNav.applications,
+            icon: <Inbox className="h-4 w-4" />,
           },
         ];
 
@@ -363,10 +369,7 @@ export function buildBreadcrumbs(
   const section = navItems
     .filter((item) => !item.exact && pathname.startsWith(item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
-  // Application detail lives under /recruiter/applications but belongs to the jobs section.
-  const jobsSection = navItems.find((item) => item.href.endsWith('/recruiter/jobs'));
-  const parent =
-    section ?? (/\/recruiter\/applications\//.test(pathname) ? jobsSection : undefined);
+  const parent = section;
   if (parent) crumbs.push({ label: parent.label, href: parent.href });
 
   let sub: string | undefined;
