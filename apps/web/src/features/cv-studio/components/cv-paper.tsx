@@ -345,7 +345,7 @@ function renderCanvasBlockStatic(block: CvCanvasBlock) {
           style={{
             width: '100%',
             height: 2,
-            backgroundColor: s.borderColor || s.backgroundColor || '#047857',
+            backgroundColor: s.borderColor || s.backgroundColor || '#0f5d4e',
           }}
         />
       </div>
@@ -416,8 +416,8 @@ function renderCanvasBlockStatic(block: CvCanvasBlock) {
               fontSize: 13,
               letterSpacing: '0.05em',
               textTransform: 'uppercase',
-              color: s.borderColor || '#047857',
-              borderBottom: `2px solid ${s.borderColor || '#047857'}`,
+              color: s.borderColor || '#0f5d4e',
+              borderBottom: `2px solid ${s.borderColor || '#0f5d4e'}`,
               paddingBottom: 4,
               marginBottom: 8,
             }}

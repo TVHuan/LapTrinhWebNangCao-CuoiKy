@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import { JobStatus, Role } from '@ltwnc/shared/client';
 
 import {
@@ -8,6 +9,14 @@ import {
 import { JobsListClient } from '@/features/recruiter/jobs/jobs-list-client';
 
 import type { RecruiterJobListItem } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Jobs' : 'Tin tuyển dụng',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function RecruiterJobsPage({
   params,

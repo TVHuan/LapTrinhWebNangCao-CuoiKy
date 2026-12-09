@@ -320,7 +320,7 @@ export function TemplateEditorPanel({
             </button>
 
             {/* Personal Info */}
-            <details open className="rounded-xl border border-[#e2e8f0] bg-[#fcfdfd] p-3">
+            <details open className="rounded-xl border border-[#e2e8f0] bg-[#fafaf7] p-3">
               <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-[#0f172a]">
                 {vi ? 'Thông tin cá nhân' : 'Personal Info'}
               </summary>
@@ -362,7 +362,7 @@ export function TemplateEditorPanel({
             </details>
 
             {/* Education */}
-            <details className="rounded-xl border border-[#e2e8f0] bg-[#fcfdfd] p-3">
+            <details className="rounded-xl border border-[#e2e8f0] bg-[#fafaf7] p-3">
               <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-[#0f172a]">
                 {vi ? 'Học vấn' : 'Education'} ({content.education.length})
               </summary>
@@ -477,7 +477,7 @@ export function TemplateEditorPanel({
             </details>
 
             {/* Experience */}
-            <details className="rounded-xl border border-[#e2e8f0] bg-[#fcfdfd] p-3">
+            <details className="rounded-xl border border-[#e2e8f0] bg-[#fafaf7] p-3">
               <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-[#0f172a]">
                 {vi ? 'Kinh nghiệm làm việc' : 'Experience'} ({content.experience.length})
               </summary>
@@ -579,7 +579,7 @@ export function TemplateEditorPanel({
             </details>
 
             {/* Projects */}
-            <details className="rounded-xl border border-[#e2e8f0] bg-[#fcfdfd] p-3">
+            <details className="rounded-xl border border-[#e2e8f0] bg-[#fafaf7] p-3">
               <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-[#0f172a]">
                 {vi ? 'Dự án nổi bật' : 'Projects'} ({content.projects.length})
               </summary>
@@ -702,7 +702,7 @@ export function TemplateEditorPanel({
             </details>
 
             {/* Skills */}
-            <details className="rounded-xl border border-[#e2e8f0] bg-[#fcfdfd] p-3">
+            <details className="rounded-xl border border-[#e2e8f0] bg-[#fafaf7] p-3">
               <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-[#0f172a]">
                 {vi ? 'Kỹ năng' : 'Skills'} ({content.skills.length})
               </summary>
@@ -773,7 +773,7 @@ export function TemplateEditorPanel({
 
             {/* Activities & Certificates */}
             {(['activities', 'certificates'] as const).map((field) => (
-              <details key={field} className="rounded-xl border border-[#e2e8f0] bg-[#fcfdfd] p-3">
+              <details key={field} className="rounded-xl border border-[#e2e8f0] bg-[#fafaf7] p-3">
                 <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-[#0f172a]">
                   {sectionNames[field]} ({content[field].length})
                 </summary>

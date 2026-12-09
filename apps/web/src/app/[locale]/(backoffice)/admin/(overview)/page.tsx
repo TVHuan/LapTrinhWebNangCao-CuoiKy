@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import { Role } from '@ltwnc/shared/client';
 
 import {
@@ -8,6 +9,14 @@ import {
 import { AdminDashboardClient } from '@/features/admin/components/admin-dashboard-client';
 
 import type { AdminStats } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Admin overview' : 'Tổng quan quản trị',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminDashboardPage({
   params,

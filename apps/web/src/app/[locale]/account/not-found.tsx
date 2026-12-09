@@ -1,14 +1,7 @@
-import Link from 'next/link';
+import { NotFoundView } from '@/components/feedback/not-found-view';
+
+export const metadata = { title: '404', robots: { index: false, follow: true } };
+
 export default function NotFound() {
-  return (
-    <div className="container section">
-      <div className="empty-state">
-        <h1>404</h1>
-        <p>Không tìm thấy trang / Page not found</p>
-        <Link className="btn btn-primary mt-6" href="/">
-          Trang chủ / Home
-        </Link>
-      </div>
-    </div>
-  );
+  return <NotFoundView />;
 }

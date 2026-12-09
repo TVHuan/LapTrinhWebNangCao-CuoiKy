@@ -300,6 +300,7 @@ describe('buildBreadcrumbs', () => {
     { href: '/en/recruiter', label: 'Dashboard', exact: true },
     { href: '/en/recruiter/company', label: 'Company' },
     { href: '/en/recruiter/jobs', label: 'Jobs' },
+    { href: '/en/recruiter/applications', label: 'Applications' },
   ];
   const labels = {
     newJob: 'New job',
@@ -310,11 +311,12 @@ describe('buildBreadcrumbs', () => {
 
   it.each([
     ['/en/recruiter', ['Dashboard']],
+    ['/en/recruiter/applications', ['Dashboard', 'Applications']],
     ['/en/recruiter/company', ['Dashboard', 'Company']],
     ['/en/recruiter/jobs/new', ['Dashboard', 'Jobs', 'New job']],
     ['/en/recruiter/jobs/abc/edit', ['Dashboard', 'Jobs', 'Edit job']],
     ['/en/recruiter/jobs/abc/applications', ['Dashboard', 'Jobs', 'Applicants']],
-    ['/en/recruiter/applications/app-1', ['Dashboard', 'Jobs', 'Application']],
+    ['/en/recruiter/applications/app-1', ['Dashboard', 'Applications', 'Application']],
     ['/en/recruiter/unknown', ['Dashboard']],
   ])('%s → %j', (path, expected) => {
     expect(buildBreadcrumbs(path, nav, labels).map((c) => c.label)).toEqual(expected);

@@ -144,7 +144,7 @@ describe('Recruiter flows (T03, T05)', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reviewing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'In review' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));

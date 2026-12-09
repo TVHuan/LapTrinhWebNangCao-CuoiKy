@@ -65,6 +65,7 @@ function toColumns(input: UpdateJobInput): Partial<Job> {
   if (input.salaryMax !== undefined) columns.salaryMax = input.salaryMax ?? null;
   if (input.currency !== undefined) columns.currency = input.currency;
   if (input.locationId !== undefined) columns.locationId = input.locationId ?? null;
+  if (input.positionId !== undefined) columns.positionId = input.positionId ?? null;
   if (input.address !== undefined) columns.address = input.address ?? null;
   if (input.quantity !== undefined) columns.quantity = input.quantity;
   if (input.expiresAt !== undefined) {

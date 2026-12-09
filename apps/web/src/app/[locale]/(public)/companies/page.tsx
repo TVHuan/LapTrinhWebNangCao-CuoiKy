@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { Input } from '@/components/ui/input';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
@@ -110,17 +111,19 @@ export default async function Companies({
               </Link>
             </div>
           </form>
-          <div className="company-grid">
+          <RevealGroup className="company-grid">
             {companies.status === 'rejected' ? (
               <DataError locale={locale} />
             ) : companies.value.data.length ? (
               companies.value.data.map((company) => (
-                <CompanyCard company={company} locale={locale} key={company.id} />
+                <RevealItem className="reveal-item" key={company.id}>
+                  <CompanyCard company={company} locale={locale} />
+                </RevealItem>
               ))
             ) : (
               <EmptyState locale={locale} />
             )}
-          </div>
+          </RevealGroup>
           {companies.status === 'fulfilled' && (
             <Pagination
               meta={companies.value.meta}

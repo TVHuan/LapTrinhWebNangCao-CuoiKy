@@ -29,6 +29,8 @@ vi.mock('@/features/notifications/client', () => ({
   fetchNotifications: (...args: unknown[]) => fetchNotificationsMock(...args),
   fetchUnreadCount: (...args: unknown[]) => fetchUnreadCountMock(...args),
 }));
+const toastMock = vi.fn();
+vi.mock('sonner', () => ({ toast: (...args: unknown[]) => toastMock(...args) }));
 vi.mock('@/features/notifications/actions', () => ({
   markNotificationReadAction: (...args: unknown[]) => markReadMock(...args),
   markAllNotificationsReadAction: (...args: unknown[]) => markAllMock(...args),
@@ -168,6 +170,39 @@ describe('NotificationBell', () => {
     });
     await waitFor(() => expect(fetchNotificationsMock).toHaveBeenCalledTimes(2));
     expect(await screen.findByLabelText('4 unread notifications')).toBeInTheDocument();
+  });
+
+  it('toasts only when the count grows after the first sync, not on page load', async () => {
+    render(<NotificationBell locale="en" initialUnreadCount={0} />);
+    expect(await screen.findByLabelText('2 unread notifications')).toBeInTheDocument();
+    expect(toastMock).not.toHaveBeenCalled();
+
+    act(() => {
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ unreadCount: 3 }) }),
+      );
+    });
+    await screen.findByLabelText('3 unread notifications');
+    expect(toastMock).toHaveBeenCalledTimes(1);
+    expect(toastMock.mock.calls[0]?.[0]).toBe('You have a new notification');
+
+    act(() => {
+      StubEventSource.last?.onmessage?.(
+        new MessageEvent('message', { data: JSON.stringify({ unreadCount: 1 }) }),
+      );
+    });
+    await screen.findByLabelText('1 unread notifications');
+    expect(toastMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a relative time for each item', async () => {
+    fetchNotificationsMock.mockResolvedValue({
+      ok: true,
+      data: page([item({ createdAt: new Date(Date.now() - 5 * 60_000).toISOString() })]),
+    });
+    render(<NotificationBell locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    expect(await screen.findByText('5 minutes ago')).toBeInTheDocument();
   });
 });
 

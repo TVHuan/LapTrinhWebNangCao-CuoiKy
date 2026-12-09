@@ -16,6 +16,7 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { paginate, toSkipTake } from '../../common/utils/paginate';
 import { Notification } from './entities/notification.entity';
 import { notificationState } from './notification-state';
+import { NotificationEmailService } from './notification-email.service';
 import { NotificationStreamService } from './notification-stream.service';
 import { renderNotification } from './notification-renderer';
 
@@ -25,6 +26,7 @@ export class NotificationsService {
     @InjectRepository(Notification) private readonly notifications: Repository<Notification>,
     private readonly i18n: I18nService,
     private readonly stream: NotificationStreamService,
+    private readonly emails: NotificationEmailService,
   ) {}
 
   /**
@@ -38,6 +40,7 @@ export class NotificationsService {
   ): Promise<void> {
     await manager.getRepository(Notification).insert({ userId, ...payload, readAt: null });
     this.stream.publishAfterCommit(manager.queryRunner, userId);
+    this.emails.sendAfterCommit(manager.queryRunner, userId, payload);
   }
 
   /** Mới nhất lên trước; `?unread=true` chỉ lấy chưa đọc. */

@@ -49,7 +49,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     },
     badge: { vi: 'Đề xuất', en: 'Recommended' },
     defaultTheme: {
-      primaryColor: '#047857',
+      primaryColor: '#0f5d4e',
       fontFamily: 'sans',
       fontSize: 'md',
       lineHeight: 1.45,
@@ -65,7 +65,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
       en: 'Clean single-column layout focused on clear readability and concise content.',
     },
     defaultTheme: {
-      primaryColor: '#0f766e',
+      primaryColor: '#0f5d4e',
       fontFamily: 'sans',
       fontSize: 'md',
       lineHeight: 1.5,
@@ -131,7 +131,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     },
     badge: { vi: 'Canvas', en: 'Canvas' },
     defaultTheme: {
-      primaryColor: '#047857',
+      primaryColor: '#0f5d4e',
       fontFamily: 'sans',
       fontSize: 'md',
       lineHeight: 1.45,
@@ -140,8 +140,8 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
 ];
 
 export const CV_COLOR_PRESETS = [
-  '#047857',
-  '#0f766e',
+  '#0f5d4e',
+  '#0f5d4e',
   '#475569',
   '#1d4ed8',
   '#7c3aed',
@@ -162,6 +162,31 @@ export const DEFAULT_SECTION_ORDER: CvSectionKey[] = [
 
 export function getTemplateByKey(key: string): CvTemplateDefinition {
   return CV_TEMPLATES.find((t) => t.key === key) ?? CV_TEMPLATES[0]!;
+}
+
+/** CV trống: giữ cấu trúc mục, không có dữ liệu mẫu (dữ liệu mẫu chỉ dùng để xem trước mẫu). */
+export function createEmptyCvContent(): CvStructuredContent {
+  return {
+    personal: {
+      fullName: '',
+      roleTitle: '',
+      email: '',
+      phone: '',
+      location: '',
+      website: '',
+      dob: '',
+      avatarUrl: '',
+      summary: '',
+    },
+    education: [],
+    experience: [],
+    projects: [],
+    skills: [],
+    activities: [],
+    certificates: [],
+    sectionOrder: [...DEFAULT_SECTION_ORDER],
+    hiddenSections: [],
+  };
 }
 
 export function createSampleCvContent(locale: Locale): CvStructuredContent {
@@ -316,61 +341,55 @@ export function createSampleCvContent(locale: Locale): CvStructuredContent {
   };
 }
 
+/**
+ * Điền CV từ Hồ sơ: các mục có trong hồ sơ (thông tin cá nhân, học vấn, dự án, kỹ năng) được
+ * ghi đè đúng theo hồ sơ, hồ sơ trống thì mục đó trống. Các mục hồ sơ không quản lý
+ * (kinh nghiệm, hoạt động, chứng chỉ, nơi ở) giữ nguyên nội dung người dùng đã nhập.
+ */
 export function profileToCvContent(
   profile: CandidateProfile,
   user: { name: string; email: string; avatarUrl?: string | null },
   locale: Locale,
   current?: CvStructuredContent,
 ): CvStructuredContent {
-  const base = current ?? createSampleCvContent(locale);
+  const base = current ?? createEmptyCvContent();
   const vi = locale === 'vi';
   const basic = profile.basic;
-  const firstLink = basic?.links?.[0]?.url ?? '';
   return {
     ...base,
     personal: {
-      fullName: user.name || base.personal.fullName,
-      roleTitle: basic?.headline || base.personal.roleTitle,
-      email: user.email || base.personal.email,
-      phone: basic?.phone || base.personal.phone,
-      location: base.personal.location,
-      website: firstLink || base.personal.website,
-      dob: basic?.dateOfBirth || base.personal.dob,
-      avatarUrl: user.avatarUrl || base.personal.avatarUrl,
-      summary: basic?.about || base.personal.summary,
+      ...base.personal,
+      fullName: user.name ?? '',
+      roleTitle: basic?.headline ?? '',
+      email: user.email ?? '',
+      phone: basic?.phone ?? '',
+      website: basic?.links?.[0]?.url ?? '',
+      dob: basic?.dateOfBirth ?? '',
+      avatarUrl: user.avatarUrl ?? '',
+      summary: basic?.about ?? '',
     },
-    education: profile.education.length
-      ? profile.education.map((e, idx) => ({
-          id: e.id || `edu-${idx + 1}`,
-          school: e.school,
-          major: e.major ?? '',
-          period: [e.startDate, e.endDate || (vi ? 'Hiện tại' : 'Present')]
-            .filter(Boolean)
-            .join(' – '),
-          gpa: e.gpa !== null && e.gpa !== undefined ? `${e.gpa}` : '',
-          details: e.degree ?? '',
-        }))
-      : base.education,
-    projects: profile.projects.length
-      ? profile.projects.map((p, idx) => ({
-          id: p.id || `proj-${idx + 1}`,
-          name: p.name,
-          role: p.role ?? '',
-          period: [p.startDate, p.endDate || (vi ? 'Hiện tại' : 'Present')]
-            .filter(Boolean)
-            .join(' – '),
-          techStack: (p.techStack ?? []).join(', '),
-          link: p.url ?? '',
-          description: p.description ?? '',
-        }))
-      : base.projects,
-    skills: profile.skills.length
-      ? profile.skills.map((s, idx) => ({
-          id: s.skillId || `sk-${idx + 1}`,
-          name: s.name,
-          level: s.level,
-        }))
-      : base.skills,
+    education: profile.education.map((e, idx) => ({
+      id: e.id || `edu-${idx + 1}`,
+      school: e.school,
+      major: e.major ?? '',
+      period: [e.startDate, e.endDate || (vi ? 'Hiện tại' : 'Present')].filter(Boolean).join(' – '),
+      gpa: e.gpa !== null && e.gpa !== undefined ? `${e.gpa}` : '',
+      details: e.degree ?? '',
+    })),
+    projects: profile.projects.map((p, idx) => ({
+      id: p.id || `proj-${idx + 1}`,
+      name: p.name,
+      role: p.role ?? '',
+      period: [p.startDate, p.endDate || (vi ? 'Hiện tại' : 'Present')].filter(Boolean).join(' – '),
+      techStack: (p.techStack ?? []).join(', '),
+      link: p.url ?? '',
+      description: p.description ?? '',
+    })),
+    skills: profile.skills.map((s, idx) => ({
+      id: s.skillId || `sk-${idx + 1}`,
+      name: s.name,
+      level: s.level,
+    })),
   };
 }
 

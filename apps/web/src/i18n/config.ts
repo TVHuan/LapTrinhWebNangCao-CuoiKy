@@ -32,7 +32,7 @@ export const statusLabel = (status: string, locale: Locale) =>
         SUBMITTED: 'Đã nộp',
         REVIEWING: 'Đang xem xét',
         INTERVIEW: 'Phỏng vấn',
-        PASSED: 'Đạt',
+        PASSED: 'Trúng tuyển',
         FAILED: 'Chưa phù hợp',
         WITHDRAWN: 'Đã rút',
       },

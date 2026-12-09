@@ -11,6 +11,7 @@ import { FileInput } from '@/components/ui/file-input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { UserAvatar } from './user-avatar';
 import type { MutationState } from '@/features/candidate/actions';
 export function AccountForm({
@@ -31,6 +32,8 @@ export function AccountForm({
     preferredLocale: user.preferredLocale,
   });
   const prefix = useId();
+  const searchParams = useSearchParams();
+  const passwordChanged = kind === 'password' && searchParams.get('passwordChanged') === '1';
   const [state, action, pending] = useActionState<MutationState, FormData>(
       async (previous, data) => {
         allowAvatarReset.current = false;
@@ -68,7 +71,12 @@ export function AccountForm({
       <form
         action={action}
         onReset={(event) => {
-          if (kind === 'profile' || (kind === 'avatar' && !allowAvatarReset.current))
+          // Mật khẩu: thành công thì đã chuyển trang; lỗi thì giữ nguyên để người dùng sửa, không phải gõ lại.
+          if (
+            kind === 'profile' ||
+            kind === 'password' ||
+            (kind === 'avatar' && !allowAvatarReset.current)
+          )
             event.preventDefault();
           else if (kind === 'avatar') setAvatarPreview(undefined);
         }}
@@ -105,9 +113,12 @@ export function AccountForm({
               {state.error}
             </div>
           )}
-          {state.success && (
+          {(state.success || (passwordChanged && !state.error)) && (
             <div className="feedback" role="status">
-              {state.success}
+              {state.success ??
+                (vi
+                  ? 'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.'
+                  : 'Password changed. Other devices have been signed out.')}
             </div>
           )}
           {kind === 'profile' && (

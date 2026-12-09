@@ -10,22 +10,18 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Select } from '@/components/ui/select';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import type { Locale } from '@/lib/routes';
+import { companyInitials } from '@/lib/company-initials';
 
 function CompanyLogo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
+  const initials = companyInitials(name);
 
   return (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e1e9e5] bg-[#f4f8f6] text-xs font-bold text-[#087f6b]">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e1e9e5] bg-[#f4f8f6] text-xs font-bold text-[#0f5d4e]">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt={name} className="h-full w-full object-cover" />
       ) : (
-        initials || 'CO'
+        initials
       )}
     </div>
   );

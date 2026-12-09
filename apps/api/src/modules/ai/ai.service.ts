@@ -18,6 +18,7 @@ import { CvFile } from '../cvs/entities/cv-file.entity';
 import { Job } from '../jobs/entities/job.entity';
 import { Position } from '../meta/entities/position.entity';
 import { Skill } from '../meta/entities/skill.entity';
+import { CandidateSkill } from '../profiles/entities/candidate-skill.entity';
 import { AiSettingsService } from './ai-settings.service';
 import {
   evaluateCvDeterministic,
@@ -51,6 +52,7 @@ export class AiService {
     @InjectRepository(Job) private readonly jobs: Repository<Job>,
     @InjectRepository(Position) private readonly positions: Repository<Position>,
     @InjectRepository(Skill) private readonly skills: Repository<Skill>,
+    @InjectRepository(CandidateSkill) private readonly candidateSkills: Repository<CandidateSkill>,
     private readonly cloudinary: CloudinaryService,
     private readonly aiSettings: AiSettingsService,
     private readonly multiLlm: MultiLlmProvider,
@@ -244,17 +246,42 @@ export class AiService {
     });
     if (!job) throw new AppException(ErrorCode.NOT_FOUND);
 
+    const display = (sk: Skill) => (locale === 'vi' ? sk.nameVi : sk.nameEn);
+    const jobSkills = (job.skills ?? []).flatMap((js) => (js.skill ? [js] : []));
+    const ownedSkillIds = new Set(
+      (
+        await this.candidateSkills.find({
+          select: { skillId: true },
+          where: { profile: { userId: candidateId } },
+        })
+      ).map((cs) => cs.skillId),
+    );
     const translation = job.translations?.find((t) => t.locale === locale) ?? job.translations?.[0];
     const jobContext: JobMatchContext = {
       jobId: job.id,
       jobTitle: translation?.title ?? 'Internship Position',
       description: translation?.description ?? '',
       requirements: translation?.requirements ?? '',
-      requiredSkills: (job.skills ?? []).flatMap((js) =>
-        js.isRequired && js.skill ? [locale === 'vi' ? js.skill.nameVi : js.skill.nameEn] : [],
+      requiredSkills: jobSkills.flatMap((js) =>
+        js.isRequired && js.skill ? [display(js.skill)] : [],
       ),
-      preferredSkills: (job.skills ?? []).flatMap((js) =>
-        !js.isRequired && js.skill ? [locale === 'vi' ? js.skill.nameVi : js.skill.nameEn] : [],
+      preferredSkills: jobSkills.flatMap((js) =>
+        !js.isRequired && js.skill ? [display(js.skill)] : [],
+      ),
+      skillAliases: Object.fromEntries(
+        jobSkills.flatMap((js) =>
+          js.skill
+            ? [
+                [
+                  display(js.skill),
+                  [js.skill.nameVi, js.skill.nameEn, js.skill.slug.replace(/-/g, ' ')],
+                ],
+              ]
+            : [],
+        ),
+      ),
+      profileSkills: jobSkills.flatMap((js) =>
+        js.skill && ownedSkillIds.has(js.skillId) ? [display(js.skill)] : [],
       ),
       positionSlug: job.position?.slug ?? null,
       positionName: job.position

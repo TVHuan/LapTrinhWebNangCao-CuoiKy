@@ -1,5 +1,6 @@
 import '@/features/public/home-hero.css';
 import Link from 'next/link';
+import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { ArrowRight, Search, ArrowUpRight, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
@@ -80,10 +81,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               )}
             </div>
           </div>
-          <div className="hero-art">
+          <Reveal className="hero-art" delay={0.1}>
             <div className="path-card" aria-hidden="true">
               <div className="art-head">
-                YOUR NEXT CHAPTER<span>START HERE ↗</span>
+                {vi ? 'CHƯƠNG MỚI CỦA BẠN' : 'YOUR NEXT CHAPTER'}
+                <span>{vi ? 'BẮT ĐẦU ↗' : 'START HERE ↗'}</span>
               </div>
               <div className="art-title">
                 {vi ? (
@@ -130,7 +132,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 <ArrowUpRight size={18} />
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
       <section className="section">
@@ -150,15 +152,19 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <ArrowRight size={17} />
             </Link>
           </div>
-          <div className="grid-jobs">
+          <RevealGroup className="grid-jobs">
             {jobs.status === 'rejected' ? (
               <DataError locale={locale} />
             ) : jobs.value.data.length ? (
-              jobs.value.data.map((job) => <JobCard job={job} locale={locale} key={job.id} />)
+              jobs.value.data.map((job) => (
+                <RevealItem className="reveal-item" key={job.id}>
+                  <JobCard job={job} locale={locale} />
+                </RevealItem>
+              ))
             ) : (
               <EmptyState locale={locale} />
             )}
-          </div>
+          </RevealGroup>
         </div>
       </section>
       <section className="section soft-section">
@@ -177,17 +183,19 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <ArrowRight size={17} />
             </Link>
           </div>
-          <div className="company-grid">
+          <RevealGroup className="company-grid">
             {companies.status === 'rejected' ? (
               <DataError locale={locale} />
             ) : companies.value.data.length ? (
               companies.value.data.map((company) => (
-                <CompanyCard company={company} locale={locale} key={company.id} />
+                <RevealItem className="reveal-item" key={company.id}>
+                  <CompanyCard company={company} locale={locale} />
+                </RevealItem>
               ))
             ) : (
               <EmptyState locale={locale} />
             )}
-          </div>
+          </RevealGroup>
         </div>
       </section>
     </>

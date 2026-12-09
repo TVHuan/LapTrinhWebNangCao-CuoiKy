@@ -34,6 +34,10 @@ export interface JobMatchContext {
   preferredSkills: string[];
   positionSlug?: string | null;
   positionName?: string | null;
+  /** Tên khác của từng kỹ năng (vi, en, slug), khoá theo tên hiển thị trong requiredSkills/preferredSkills. */
+  skillAliases?: Record<string, string[]>;
+  /** Kỹ năng (tên hiển thị) ứng viên đã khai trong hồ sơ. */
+  profileSkills?: string[];
 }
 
 /**
@@ -283,6 +287,25 @@ export function verdictFromJobScore(score: number): JobMatchVerdict {
   return 'LOW_FIT';
 }
 
+/** Bỏ phần chú thích trong ngoặc: "Playwright (kiểm thử tự động)" -> "Playwright". */
+function stripParenthetical(name: string): string {
+  return name.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').trim();
+}
+
+function skillVariants(name: string, aliases: readonly string[] = []): string[] {
+  return Array.from(
+    new Set([name, ...aliases].flatMap((n) => [n, stripParenthetical(n)]).filter(Boolean)),
+  );
+}
+
+function cvMentionsSkill(
+  normalizedText: string,
+  name: string,
+  aliases?: readonly string[],
+): boolean {
+  return skillVariants(name, aliases).some((v) => containsToken(normalizedText, v));
+}
+
 function containsToken(normalizedText: string, rawToken: string): boolean {
   const token = normalizeSearchText(rawToken);
   if (!token || token.length < 2) return false;
@@ -387,11 +410,7 @@ export function detectCatalogSkills(
 ): string[] {
   const found = new Set<string>(signals.explicitSkills.slice(0, 12));
   for (const s of catalogSkills) {
-    if (
-      containsToken(signals.normalizedText, s.nameVi) ||
-      containsToken(signals.normalizedText, s.nameEn) ||
-      containsToken(signals.normalizedText, s.slug.replace(/-/g, ' '))
-    ) {
+    if (cvMentionsSkill(signals.normalizedText, s.nameVi, [s.nameEn, s.slug.replace(/-/g, ' ')])) {
       found.add(locale === 'vi' ? s.nameVi : s.nameEn);
     }
   }
@@ -635,17 +654,16 @@ export function evaluateJobMatchDeterministic(
   const vi = locale === 'vi';
   const atsChecks = buildAtsChecks(signals, locale);
 
-  const matchedRequired = job.requiredSkills.filter((sk) =>
-    containsToken(signals.normalizedText, sk),
-  );
-  const missingRequired = job.requiredSkills.filter(
-    (sk) => !containsToken(signals.normalizedText, sk),
-  );
-  const matchedPreferred = job.preferredSkills.filter((sk) =>
-    containsToken(signals.normalizedText, sk),
-  );
-  const missingPreferred = job.preferredSkills.filter(
-    (sk) => !containsToken(signals.normalizedText, sk),
+  const inCv = (sk: string) => cvMentionsSkill(signals.normalizedText, sk, job.skillAliases?.[sk]);
+  const profileOwned = new Set(job.profileSkills ?? []);
+  const has = (sk: string) => inCv(sk) || profileOwned.has(sk);
+  const matchedRequired = job.requiredSkills.filter(has);
+  const missingRequired = job.requiredSkills.filter((sk) => !has(sk));
+  const matchedPreferred = job.preferredSkills.filter(has);
+  const missingPreferred = job.preferredSkills.filter((sk) => !has(sk));
+  // Có trong hồ sơ nhưng CV chưa ghi: vẫn tính là có, nhưng nhắc đưa vào CV.
+  const onlyInProfile = [...job.requiredSkills, ...job.preferredSkills].filter(
+    (sk) => profileOwned.has(sk) && !inCv(sk),
   );
 
   // Required skills score (0..100)
@@ -732,6 +750,13 @@ export function evaluateJobMatchDeterministic(
       vi
         ? `Nếu bạn đã từng học/làm với ${missingRequired.slice(0, 3).join(', ')}, hãy bổ sung rõ vào mục Kỹ năng và mô tả dự án trước khi nộp.`
         : `If you have exposure to ${missingRequired.slice(0, 3).join(', ')}, highlight them in your Skills and Projects before applying.`,
+    );
+  }
+  if (onlyInProfile.length > 0) {
+    recommendations.push(
+      vi
+        ? `Hồ sơ của bạn có ${onlyInProfile.slice(0, 3).join(', ')} nhưng CV chưa ghi; hãy thêm vào CV để nhà tuyển dụng thấy.`
+        : `Your profile lists ${onlyInProfile.slice(0, 3).join(', ')} but your CV does not; add them to the CV.`,
     );
   }
   if (missingPreferred.length > 0) {

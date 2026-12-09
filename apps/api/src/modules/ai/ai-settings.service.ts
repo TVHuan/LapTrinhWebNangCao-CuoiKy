@@ -20,7 +20,7 @@ import { MultiLlmProvider, type ActiveLlmCredential } from './providers/multi-ll
 const DEFAULTS: Record<AiProvider, { displayName: string; modelName: string; priority: number }> = {
   GEMINI: { displayName: 'Google Gemini', modelName: 'gemini-2.5-flash', priority: 1 },
   OPENAI: { displayName: 'OpenAI ChatGPT', modelName: 'gpt-4o-mini', priority: 2 },
-  CLAUDE: { displayName: 'Anthropic Claude', modelName: 'claude-3-5-sonnet-latest', priority: 3 },
+  CLAUDE: { displayName: 'Anthropic Claude', modelName: 'claude-opus-5-5', priority: 3 },
 };
 
 function toDto(row: AiProviderSetting): AiProviderSettingItem {

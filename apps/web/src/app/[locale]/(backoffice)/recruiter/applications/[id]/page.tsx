@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import { Role } from '@ltwnc/shared/client';
 
 import {
@@ -8,6 +9,14 @@ import {
 import { ApplicationDetailClient } from '@/features/recruiter/applications/application-detail-client';
 
 import type { RecruiterApplication } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Application details' : 'Chi tiết đơn ứng tuyển',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function RecruiterApplicationDetailPage({
   params,

@@ -6,6 +6,7 @@ import { CvFile } from '../cvs/entities/cv-file.entity';
 import { Job } from '../jobs/entities/job.entity';
 import { Position } from '../meta/entities/position.entity';
 import { Skill } from '../meta/entities/skill.entity';
+import { CandidateSkill } from '../profiles/entities/candidate-skill.entity';
 import { AiService } from './ai.service';
 import { AiSettingsService } from './ai-settings.service';
 import {
@@ -40,6 +41,7 @@ describe('AiService & Multi-Industry Benchmark Guardrails', () => {
         { provide: getRepositoryToken(Job), useValue: {} },
         { provide: getRepositoryToken(Position), useValue: {} },
         { provide: getRepositoryToken(Skill), useValue: {} },
+        { provide: getRepositoryToken(CandidateSkill), useValue: {} },
         { provide: CloudinaryService, useValue: {} },
         { provide: AiSettingsService, useValue: aiSettingsMock },
         { provide: MultiLlmProvider, useValue: multiLlmMock },

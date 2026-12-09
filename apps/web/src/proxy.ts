@@ -6,6 +6,10 @@ import { ApiRequestError } from '@/lib/api/errors';
 // Auth.js writes rotated JWT cookies here. Server layouts/actions independently verify backend identity.
 export const proxy = auth(async (request) => {
   const { pathname, search } = request.nextUrl;
+  // Route handler /api/* chỉ cần proxy chạy auth() để token xoay vòng được ghi vào cookie:
+  // auth() gọi trong route handler làm mới token nhưng không ghi được cookie, lần sau trình duyệt
+  // gửi lại refresh token cũ, API coi là dùng lại và thu hồi cả phiên (bị đăng xuất sau ~15 phút).
+  if (pathname.startsWith('/api/')) return NextResponse.next();
   const headers = new Headers(request.headers);
   // Never trust a browser-supplied identity header.
   headers.delete('x-public-page-identity');
@@ -25,7 +29,9 @@ export const proxy = auth(async (request) => {
   if (protectedArea && (!request.auth?.user || request.auth.error))
     return NextResponse.redirect(
       new URL(
-        `/${protectedArea.locale}/login?returnTo=${encodeURIComponent(pathname + search)}`,
+        `/${protectedArea.locale}/login?returnTo=${encodeURIComponent(pathname + search)}${
+          request.auth?.error ? '&expired=1' : ''
+        }`,
         request.url,
       ),
     );
@@ -39,7 +45,12 @@ export const proxy = auth(async (request) => {
             ? 'ADMIN'
             : undefined;
     if (required && request.auth.user.role !== required)
-      return NextResponse.redirect(new URL('/unauthorized', request.url));
+      return NextResponse.redirect(
+        new URL(
+          protectedArea.locale === 'en' ? '/unauthorized?lang=en' : '/unauthorized',
+          request.url,
+        ),
+      );
   }
   // Resolve canonical redirects before a loading boundary can flush a 200 streaming response.
   const detail = pathname.match(/^\/(vi|en)\/(jobs|companies)\/([^/]+)$/);
@@ -65,7 +76,12 @@ export const proxy = auth(async (request) => {
       );
     } catch (error) {
       if (error instanceof ApiRequestError && error.statusCode === 404) {
-        const response = NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
+        // Rewrite về đúng route (slug không thể có thật) để trang 404 chạy với đúng ngôn ngữ.
+        // Rewrite sang '/_not-found' từng khớp [locale] = "_not-found" và gọi API với lang sai.
+        const response = NextResponse.rewrite(
+          new URL(`/${detail[1]}/${detail[2]}/__khong-ton-tai__`, request.url),
+          { status: 404 },
+        );
         response.headers.set('X-Robots-Tag', 'noindex, follow');
         return response;
       }
@@ -75,5 +91,17 @@ export const proxy = auth(async (request) => {
   return NextResponse.next({ request: { headers } });
 });
 export const config = {
-  matcher: ['/login/:path*', '/register/:path*', '/dashboard/:path*', '/vi/:path*', '/en/:path*'],
+  matcher: [
+    '/login/:path*',
+    '/register/:path*',
+    '/dashboard/:path*',
+    '/vi/:path*',
+    '/en/:path*',
+    // Route handler dùng phiên đăng nhập (xem ghi chú đầu hàm proxy).
+    '/api/notifications/:path*',
+    '/api/saved-jobs/:path*',
+    '/api/application-notes/:path*',
+    '/api/job-context/:path*',
+    '/api/jobs/:path*',
+  ],
 };

@@ -5,6 +5,7 @@ import {
   ErrorCode,
   type ApplicationActor,
   type ApplicationStatus,
+  type InterviewSchedule,
   type NotificationPayload,
 } from '@ltwnc/shared';
 import { DataSource } from 'typeorm';
@@ -19,6 +20,7 @@ export interface TransitionRequest {
   actor: ApplicationActor;
   changedById: string;
   note: string | null;
+  interview?: InterviewSchedule | null;
   /** Thông báo cho bên còn lại, tạo trong cùng transaction với việc đổi trạng thái. */
   notify: { userId: string; payload: NotificationPayload };
 }
@@ -38,7 +40,7 @@ export class ApplicationTransitionService {
   ) {}
 
   async transition(request: TransitionRequest): Promise<void> {
-    const { application, to, actor, changedById, note, notify } = request;
+    const { application, to, actor, changedById, note, interview, notify } = request;
     if (!canTransition(application.status, to, actor)) {
       throw new AppException(ErrorCode.APPLICATION_INVALID_TRANSITION);
     }
@@ -53,6 +55,9 @@ export class ApplicationTransitionService {
         toStatus: to,
         changedById,
         note,
+        interviewAt: interview ? new Date(interview.at) : null,
+        interviewMode: interview?.mode ?? null,
+        interviewLocation: interview?.location ?? null,
       });
       await this.notifications.create(manager, notify.userId, notify.payload);
     });

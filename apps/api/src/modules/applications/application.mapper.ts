@@ -43,6 +43,14 @@ export function toHistory(
       changedBy: row.changedById === candidateId ? 'CANDIDATE' : 'RECRUITER',
       note: row.note,
       changedAt: row.createdAt.toISOString(),
+      interview:
+        row.interviewAt && row.interviewMode && row.interviewLocation
+          ? {
+              at: row.interviewAt.toISOString(),
+              mode: row.interviewMode,
+              location: row.interviewLocation,
+            }
+          : null,
     }));
 }
 

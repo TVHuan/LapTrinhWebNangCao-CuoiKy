@@ -190,6 +190,12 @@ function ReadyProfileEditor({
               JSON.stringify({ version: 1, userId, steps: saved }),
             );
           } catch {}
+          // Lưu xong thì sang bước kế tiếp (trừ bước cuối), giữ thông báo "đã lưu".
+          const next = steps[steps.indexOf(step) + 1];
+          if (next) {
+            setStep(next);
+            focus.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         }
       } catch {
         setResult({

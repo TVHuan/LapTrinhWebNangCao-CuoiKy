@@ -7,6 +7,26 @@
     "FAILED": "Cảm ơn bạn đã ứng tuyển vị trí \"{jobTitle}\" tại {companyName}. Rất tiếc lần này hồ sơ của bạn chưa phù hợp.",
     "note": "Lời nhắn từ nhà tuyển dụng: {note}",
     "cta": "Xem chi tiết",
+    "footer": "Email gửi tự động từ Cổng tuyển dụng thực tập, vui lòng không trả lời.",
+    "interviewTime": "Thời gian: {time} (giờ Việt Nam)",
+    "interviewMode": "Hình thức: {mode}",
+    "interviewLocation": "Địa điểm / link: {location}",
+    "mode": {
+      "ONSITE": "Trực tiếp tại văn phòng",
+      "ONLINE": "Trực tuyến"
+    }
+  },
+  "PASSWORD_RESET": {
+    "subject": "Đặt lại mật khẩu InternPath",
+    "greeting": "Chào {name},",
+    "body": "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Link dưới đây có hiệu lực trong {minutes} phút và chỉ dùng được một lần.",
+    "cta": "Đặt lại mật khẩu",
+    "ignore": "Nếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu của bạn vẫn giữ nguyên.",
+    "footer": "Email gửi tự động từ Cổng tuyển dụng thực tập, vui lòng không trả lời."
+  },
+  "NOTIFICATION": {
+    "greeting": "Chào {name},",
+    "cta": "Mở InternPath",
     "footer": "Email gửi tự động từ Cổng tuyển dụng thực tập, vui lòng không trả lời."
   }
 }

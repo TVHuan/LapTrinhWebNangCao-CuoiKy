@@ -184,7 +184,7 @@ const SHOWCASE_COMPANIES: ShowcaseCompanyDef[] = [
     website: 'https://techcombank.com',
     size: '500+',
     locationCode: 'ha-noi',
-    industrySlug: 'finance-banking',
+    industrySlug: 'banking-finance',
     address: 'Số 6 Quang Trung, Hoàn Kiếm, Hà Nội',
     descVi:
       'Ngân hàng TMCP Kỹ Thương Việt Nam dẫn đầu chuyển đổi số ngành ngân hàng với nền tảng dữ liệu lớn, cloud banking và chương trình thực tập sinh tài năng hàng năm.',
@@ -794,6 +794,12 @@ async function main(): Promise<void> {
           company.address = c.address;
           company = await compRepo.save(company);
           updatedCompanies += 1;
+        }
+
+        // Token của nhà tuyển dụng lấy companyId từ users.company_id; thiếu là mọi API /recruiter trả 403.
+        if (owner.companyId !== company.id) {
+          owner.companyId = company.id;
+          await userRepo.save(owner);
         }
 
         for (const [locale, name, rawSlug, desc] of [

@@ -23,6 +23,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { CvDocumentsGrid } from '@/features/cv-studio/components/cv-hub-client';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
+import { formatFileSize } from '@/lib/format-size';
 
 export default async function CvHubPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -129,7 +130,7 @@ export default async function CvHubPage({ params }: { params: Promise<{ locale: 
                           {cv.originalName}
                         </h3>
                         <p className="text-xs text-[#64748b]">
-                          {(cv.size / 1024).toFixed(0)} KB ·{' '}
+                          {formatFileSize(cv.size, locale)} ·{' '}
                           {new Date(cv.createdAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
                           {cv.isDefault && (
                             <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">

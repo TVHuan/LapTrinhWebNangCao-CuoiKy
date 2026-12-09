@@ -97,7 +97,7 @@ export function HeaderAccount({
           aria-expanded={open}
           aria-haspopup="menu"
           onClick={() => setOpen((v) => !v)}
-          className="login-link account-link inline-flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition hover:bg-[#edf7f3]"
+          className="login-link account-link inline-flex items-center gap-2 rounded-full py-1 pr-2 pl-1 transition hover:bg-[#ecf3ef]"
         >
           <UserAvatar url={current.avatarUrl} name={current.name} />
           <span className="max-w-[140px] truncate">{current.name}</span>
@@ -119,9 +119,9 @@ export function HeaderAccount({
                   href={roleHome(current.role, locale)}
                   prefetch={false}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#172c29] transition hover:bg-[#edf7f3] hover:text-[#087f6b]"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#172c29] transition hover:bg-[#ecf3ef] hover:text-[#0f5d4e]"
                 >
-                  <LayoutDashboard size={16} className="text-[#087f6b]" />
+                  <LayoutDashboard size={16} className="text-[#0f5d4e]" />
                   <span>{t.overview}</span>
                 </Link>
               )}
@@ -131,9 +131,9 @@ export function HeaderAccount({
                 href={accountHref}
                 prefetch={false}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#172c29] transition hover:bg-[#edf7f3] hover:text-[#087f6b]"
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#172c29] transition hover:bg-[#ecf3ef] hover:text-[#0f5d4e]"
               >
-                <UserRound size={16} className="text-[#087f6b]" />
+                <UserRound size={16} className="text-[#0f5d4e]" />
                 <span>{vi ? 'Tài khoản' : 'Account'}</span>
               </Link>
 

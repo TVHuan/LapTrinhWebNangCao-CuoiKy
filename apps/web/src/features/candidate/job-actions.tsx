@@ -23,6 +23,7 @@ import { validateCv } from './validation';
 import { JobAiMatchPanel } from '@/features/ai/components/job-ai-match-panel';
 import type { Locale } from '@/lib/routes';
 import { dictionary } from '@/i18n/config';
+import { formatFileSize } from '@/lib/format-size';
 
 type CvChoice =
   | { kind: 'file'; cvFileId: string }
@@ -44,7 +45,8 @@ export function JobActions({
   const [choice, setChoice] = useState<CvChoice>({ kind: 'upload' });
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [coverLetter, setCoverLetter] = useState('');
-  const [agreed, setAgreed] = useState(true);
+  // Đồng ý chia sẻ dữ liệu phải do ứng viên tự tick, không chọn sẵn.
+  const [agreed, setAgreed] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [submitting, startTransition] = useTransition();
@@ -393,7 +395,7 @@ export function JobActions({
                               )}
                             </div>
                             <p className="mt-0.5 text-xs text-[#64748b]">
-                              PDF · {(cv.size / 1024).toFixed(0)} KB ·{' '}
+                              PDF · {formatFileSize(cv.size, locale)} ·{' '}
                               {new Date(cv.createdAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
                             </p>
                           </div>
@@ -486,7 +488,7 @@ export function JobActions({
                     className={`cursor-pointer rounded-xl border border-dashed p-5 transition-colors ${
                       dragOver || choice.kind === 'upload'
                         ? 'border-emerald-600 bg-emerald-50/40'
-                        : 'border-[#cbd5e1] bg-[#fafcfb] hover:border-emerald-400'
+                        : 'border-[#cbd5e1] bg-[#fafaf7] hover:border-emerald-400'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -532,7 +534,7 @@ export function JobActions({
                           </button>
                           {uploadFile && (
                             <span className="text-xs font-semibold text-emerald-800">
-                              ✓ {uploadFile.name} ({(uploadFile.size / 1024).toFixed(0)} KB)
+                              ✓ {uploadFile.name} ({formatFileSize(uploadFile.size, locale)})
                             </span>
                           )}
                         </div>

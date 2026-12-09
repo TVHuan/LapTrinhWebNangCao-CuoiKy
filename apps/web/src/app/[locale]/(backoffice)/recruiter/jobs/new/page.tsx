@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import Link from 'next/link';
 
 import { CompanyStatus, Role } from '@ltwnc/shared/client';
@@ -13,6 +14,14 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { JobForm } from '@/features/recruiter/jobs/job-form';
 
 import type { RecruiterCompany } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'New job' : 'Tạo tin tuyển dụng',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function NewRecruiterJobPage({
   params,
@@ -35,7 +44,7 @@ export default async function NewRecruiterJobPage({
         action={
           <Link
             href={`/${locale}/recruiter/company`}
-            className="inline-flex rounded-lg bg-[#087f6b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066b5a]"
+            className="inline-flex rounded-lg bg-[#0f5d4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066b5a]"
           >
             {msg.jobs.goToCompany}
           </Link>
@@ -44,7 +53,13 @@ export default async function NewRecruiterJobPage({
     );
   }
 
-  const meta = await getMetaCatalog(locale, ['skills', 'industries', 'locations', 'workModes']);
+  const meta = await getMetaCatalog(locale, [
+    'skills',
+    'industries',
+    'locations',
+    'workModes',
+    'positions',
+  ]);
   return (
     <JobForm
       locale={locale}
@@ -52,6 +67,7 @@ export default async function NewRecruiterJobPage({
       locations={meta.locations}
       industries={meta.industries}
       workModes={meta.workModes}
+      positions={meta.positions}
     />
   );
 }

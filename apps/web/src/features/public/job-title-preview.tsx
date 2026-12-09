@@ -165,7 +165,7 @@ export function JobTitleWithPreview({
           >
             {/* Compact Header */}
             <div className="flex items-start gap-3 border-b border-[#edf1ef] p-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-white p-1 text-xs font-bold text-[#047857]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e2e8f0] bg-white p-1 text-xs font-bold text-[#0f5d4e]">
                 {job.company.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={job.company.logoUrl} alt="" className="h-full w-full object-contain" />
@@ -180,7 +180,7 @@ export function JobTitleWithPreview({
                 <p className="mt-0.5 truncate text-[11px] font-medium text-[#64748b]">
                   {job.company.name}
                 </p>
-                <p className="mt-1 text-xs font-bold text-[#009643]">{salaryText}</p>
+                <p className="mt-1 text-xs font-bold text-[#0f5d4e]">{salaryText}</p>
               </div>
             </div>
 
@@ -205,7 +205,7 @@ export function JobTitleWithPreview({
             {/* Scrollable Compact Description */}
             <div className="max-h-[148px] overflow-y-auto px-3.5 py-2.5 text-xs leading-relaxed text-[#334155]">
               <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[#0f172a]">
-                <span className="inline-block h-3.5 w-[3px] rounded-full bg-[#00b14f]" />
+                <span className="inline-block h-3.5 w-[3px] rounded-full bg-[#0f5d4e]" />
                 <span>{vi ? 'Mô tả công việc' : 'Job description'}</span>
               </div>
 
@@ -243,18 +243,18 @@ export function JobTitleWithPreview({
             </div>
 
             {/* Compact Footer Actions */}
-            <div className="flex items-center gap-2 border-t border-[#edf1ef] bg-[#fafcfb] px-3.5 py-2.5">
+            <div className="flex items-center gap-2 border-t border-[#edf1ef] bg-[#fafaf7] px-3.5 py-2.5">
               <Link
                 href={applyHref}
                 onClick={() => setOpen(false)}
-                className="inline-flex flex-[1.15] items-center justify-center rounded-lg bg-[#00b14f] px-3 py-1.5 text-xs font-bold !text-white transition-colors hover:bg-[#009643]"
+                className="inline-flex flex-[1.15] items-center justify-center rounded-lg bg-[#0f5d4e] px-3 py-1.5 text-xs font-bold !text-white transition-colors hover:bg-[#0f5d4e]"
               >
                 {vi ? 'Ứng tuyển' : 'Apply'}
               </Link>
               <Link
                 href={jobHref}
                 onClick={() => setOpen(false)}
-                className="inline-flex flex-[0.85] items-center justify-center rounded-lg border border-[#00b14f] bg-white px-3 py-1.5 text-xs font-bold !text-[#00b14f] transition-colors hover:bg-[#edf9f2]"
+                className="inline-flex flex-[0.85] items-center justify-center rounded-lg border border-[#0f5d4e] bg-white px-3 py-1.5 text-xs font-bold !text-[#0f5d4e] transition-colors hover:bg-[#ecf3ef]"
               >
                 {vi ? 'Xem chi tiết' : 'View details'}
               </Link>

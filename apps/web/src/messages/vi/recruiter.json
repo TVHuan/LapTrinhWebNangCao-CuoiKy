@@ -5,7 +5,8 @@
     "jobs": "Tin tuyển dụng",
     "notifications": "Thông báo",
     "account": "Tài khoản",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "applications": "Đơn ứng tuyển"
   },
   "dashboard": {
     "title": "Tổng quan nhà tuyển dụng",
@@ -65,7 +66,8 @@
       "delete": "Xóa nháp",
       "preview": "Xem trước",
       "applications": "Ứng viên",
-      "backToEdit": "Quay lại chỉnh sửa"
+      "backToEdit": "Quay lại chỉnh sửa",
+      "saveChanges": "Lưu thay đổi"
     },
     "reopenTitle": "Mở lại tin tuyển dụng",
     "reopenDesc": "Vui lòng chọn hạn nhận đơn mới ở tương lai để mở lại tin.",
@@ -102,8 +104,16 @@
     "toasts": {
       "saved": "Đã lưu tin tuyển dụng",
       "published": "Đã đăng tin",
-      "closed": "Đã đóng tin"
-    }
+      "closed": "Đã đóng tin",
+      "reopened": "Đã mở lại tin"
+    },
+    "position": "Vị trí tuyển",
+    "positionHint": "Giúp ứng viên tìm thấy tin khi lọc theo vị trí.",
+    "salaryOrder": "Lương tối thiểu không được lớn hơn lương tối đa.",
+    "salaryHint": "Ví dụ: 5.000.000",
+    "closeConfirmTitle": "Đóng tin tuyển dụng?",
+    "closeConfirmDesc": "Tin \"{title}\" sẽ ngừng nhận đơn và không còn hiện ở trang tìm việc. Bạn có thể mở lại sau.",
+    "reopenPrefillHint": "Đã gợi ý hạn mới sau 30 ngày; bạn có thể đổi."
   },
   "applications": {
     "title": "Danh sách ứng viên",
@@ -121,7 +131,24 @@
     "snapshotTitle": "Hồ sơ lúc nộp đơn",
     "education": "Học vấn",
     "skills": "Kỹ năng",
-    "projects": "Dự án"
+    "projects": "Dự án",
+    "interviewAt": "Thời gian phỏng vấn",
+    "interviewMode": "Hình thức",
+    "interviewOnsite": "Trực tiếp",
+    "interviewOnline": "Trực tuyến",
+    "interviewPlace": "Địa điểm",
+    "interviewPlacePlaceholder": "VD: Tầng 5, 18 Lê Duẩn, Hải Châu, Đà Nẵng",
+    "interviewLink": "Link phòng họp",
+    "interviewAtRequired": "Chọn ngày và giờ phỏng vấn.",
+    "interviewAtFuture": "Thời gian phỏng vấn phải sau thời điểm hiện tại.",
+    "interviewPlaceRequired": "Nhập địa điểm phỏng vấn.",
+    "interviewLinkRequired": "Nhập link phòng họp.",
+    "interviewLinkInvalid": "Link phải bắt đầu bằng http:// hoặc https://.",
+    "statusUpdated": "Đã cập nhật trạng thái và báo cho ứng viên.",
+    "allTitle": "Tất cả đơn ứng tuyển",
+    "allSubtitle": "Đơn nộp vào mọi tin của công ty",
+    "searchLabel": "Tìm ứng viên",
+    "searchPlaceholder": "Tên hoặc email"
   },
   "statuses": {
     "DRAFT": "Nháp",
@@ -132,9 +159,9 @@
     "REJECTED": "Từ chối",
     "SUBMITTED": "Đã nộp",
     "REVIEWING": "Đang xem xét",
-    "INTERVIEW": "Mời phỏng vấn",
-    "PASSED": "Đạt",
-    "FAILED": "Không đạt",
+    "INTERVIEW": "Phỏng vấn",
+    "PASSED": "Trúng tuyển",
+    "FAILED": "Chưa phù hợp",
     "WITHDRAWN": "Đã rút"
   },
   "table": {

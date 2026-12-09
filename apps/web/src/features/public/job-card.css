@@ -77,12 +77,12 @@
   flex-shrink: 0;
   width: 32px;
   height: 32px;
-  border: 1px solid #b4d8c8;
+  border: 1px solid #bcd3c9;
   border-radius: 50%;
   color: var(--primary);
 }
 .job-card-open:hover {
-  background: #edf7f3;
+  background: #ecf3ef;
 }
 .job-card-extra {
   border-top: 1px solid var(--line);

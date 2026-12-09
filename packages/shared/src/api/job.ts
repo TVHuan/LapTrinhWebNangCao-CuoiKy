@@ -29,6 +29,7 @@ export interface RecruiterJob {
   salaryMax: number | null;
   currency: Currency;
   locationId: string | null;
+  positionId: string | null;
   address: string | null;
   quantity: number;
   expiresAt: string | null;

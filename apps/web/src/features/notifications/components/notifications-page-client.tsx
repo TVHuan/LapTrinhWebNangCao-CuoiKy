@@ -1,5 +1,6 @@
 'use client';
 
+import { Bell, CheckCheck } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition, useEffect, useRef } from 'react';
 
@@ -177,38 +178,49 @@ export function NotificationsPageClient({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6" aria-busy={isNavigating || undefined}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">{labels.title}</h1>
-          <Badge tone={connectionState === 'live' ? 'success' : 'neutral'}>
-            {connectionState === 'polling'
-              ? labels.polling
-              : connectionState === 'reconnecting'
-                ? labels.reconnecting
-                : connectionState === 'connecting'
-                  ? labels.connecting
-                  : labels.live}
-          </Badge>
-          {unreadCount > 0 && (
-            <Badge tone="info">{labels.unreadCount.replace('{count}', String(unreadCount))}</Badge>
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
+            <Bell className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">{labels.title}</h1>
+              <Badge tone={connectionState === 'live' ? 'success' : 'neutral'}>
+                {connectionState === 'polling'
+                  ? labels.polling
+                  : connectionState === 'reconnecting'
+                    ? labels.reconnecting
+                    : connectionState === 'connecting'
+                      ? labels.connecting
+                      : labels.live}
+              </Badge>
+              {unreadCount > 0 && (
+                <Badge tone="info">
+                  {labels.unreadCount.replace('{count}', String(unreadCount))}
+                </Badge>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={unreadOnly ? 'outline' : 'primary'}
-            size="sm"
-            onClick={() => setFilter(false)}
-          >
-            {labels.filterAll}
-          </Button>
-          <Button
-            variant={unreadOnly ? 'primary' : 'outline'}
-            size="sm"
-            onClick={() => setFilter(true)}
-          >
-            {labels.filterUnread}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-[#e1e9e5] bg-[#f7faf8] p-1">
+            <Button
+              variant={unreadOnly ? 'ghost' : 'primary'}
+              size="sm"
+              onClick={() => setFilter(false)}
+            >
+              {labels.filterAll}
+            </Button>
+            <Button
+              variant={unreadOnly ? 'primary' : 'ghost'}
+              size="sm"
+              onClick={() => setFilter(true)}
+            >
+              {labels.filterUnread}
+            </Button>
+          </div>
           <Button
             variant="outline"
             size="sm"
@@ -216,6 +228,7 @@ export function NotificationsPageClient({
             disabled={unreadCount === 0}
             onClick={handleMarkAllRead}
           >
+            <CheckCheck className="h-4 w-4" />
             {labels.markAllRead}
           </Button>
         </div>
@@ -224,15 +237,15 @@ export function NotificationsPageClient({
       {items.length === 0 ? (
         <EmptyState title={labels.emptyTitle} description={labels.emptyDescription} />
       ) : (
-        <ul className="divide-y divide-[#e1e9e5] rounded-xl border border-[#e1e9e5] bg-white">
+        <ul className="divide-y divide-[#e1e9e5] overflow-hidden rounded-2xl border border-[#e1e9e5] bg-white shadow-xs">
           {items.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
                 onClick={() => handleOpenNotification(item)}
                 disabled={openingId !== null}
-                className={`flex w-full items-start justify-between gap-4 p-4 text-left transition hover:bg-[#fbfcfb] ${
-                  !item.readAt ? 'bg-[#edf7f3]' : ''
+                className={`flex w-full items-start justify-between gap-4 p-4 text-left transition hover:bg-[#fafaf7] ${
+                  !item.readAt ? 'bg-[#ecf3ef]' : ''
                 }`}
               >
                 <div className="space-y-1">
@@ -240,16 +253,16 @@ export function NotificationsPageClient({
                     <span className="text-sm font-semibold text-[#172c29]">{item.title}</span>
                     {openingId === item.id && (
                       <Spinner
-                        className="text-[#087f6b]"
+                        className="text-[#0f5d4e]"
                         label={locale === 'vi' ? 'Đang mở' : 'Opening'}
                       />
                     )}
-                    {!item.readAt && <span className="h-2 w-2 rounded-full bg-[#087f6b]" />}
+                    {!item.readAt && <span className="h-2 w-2 rounded-full bg-[#0f5d4e]" />}
                   </div>
                   <p className="text-sm text-[#62736f]">{item.body}</p>
                 </div>
                 <time className="shrink-0 text-xs text-[#62736f]">
-                  {new Date(item.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                  {new Date(item.createdAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
                 </time>
               </button>
             </li>

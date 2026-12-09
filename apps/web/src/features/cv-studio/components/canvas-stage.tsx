@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, Trash2 } from 'lucide-react';
 import { CvCanvasBlockType, type CvCanvasBlock, type CvTheme } from '@ltwnc/shared/client';
 import { A4_HEIGHT, A4_WIDTH } from './cv-paper';
+import { useLocale } from '@/providers/locale-provider';
 
 const SNAP_STEP = 8;
 const SMART_SNAP_THRESHOLD = 5;
@@ -49,6 +50,13 @@ export function CanvasStage({
   onDuplicateBlock: (id: string) => void;
   onDeleteBlock: (id: string) => void;
 }) {
+  const vi = useLocale().locale === 'vi';
+  const L = {
+    up: vi ? 'Đưa lên trên' : 'Bring forward',
+    down: vi ? 'Đưa xuống dưới' : 'Send backward',
+    copy: vi ? 'Nhân bản (Ctrl+D)' : 'Duplicate (Ctrl+D)',
+    remove: vi ? 'Xoá (Delete)' : 'Delete (Delete)',
+  };
   const [drag, setDrag] = useState<{
     kind: 'move' | ResizeHandle;
     id: string;
@@ -368,7 +376,7 @@ export function CanvasStage({
                 color: 'inherit',
                 fontSize: s.fontSize ?? 12,
                 lineHeight: 1.45,
-                border: '1px solid #047857',
+                border: '1px solid #0f5d4e',
                 borderRadius: 4,
                 padding: 4,
                 outline: 'none',
@@ -428,7 +436,7 @@ export function CanvasStage({
                 color: s.textColor || '#0f172a',
                 fontSize: s.fontSize ?? 13,
                 lineHeight: 1.45,
-                border: '1px solid #047857',
+                border: '1px solid #0f5d4e',
                 borderRadius: 4,
                 padding: 4,
                 outline: 'none',
@@ -472,7 +480,7 @@ export function CanvasStage({
               color: 'inherit',
               fontSize: s.fontSize ?? 13,
               lineHeight: 1.45,
-              border: '1px solid #047857',
+              border: '1px solid #0f5d4e',
               borderRadius: 4,
               padding: 4,
               outline: 'none',
@@ -576,7 +584,7 @@ export function CanvasStage({
               top: 0,
               bottom: 0,
               width: 1,
-              borderLeft: '1.5px dashed #047857',
+              borderLeft: '1.5px dashed #0f5d4e',
               zIndex: 98,
               pointerEvents: 'none',
             }}
@@ -590,7 +598,7 @@ export function CanvasStage({
               left: 0,
               right: 0,
               height: 1,
-              borderTop: '1.5px dashed #047857',
+              borderTop: '1.5px dashed #0f5d4e',
               zIndex: 98,
               pointerEvents: 'none',
             }}
@@ -625,7 +633,7 @@ export function CanvasStage({
               padding: s.padding ?? 0,
               boxSizing: 'border-box',
               cursor: editingId === block.id ? 'text' : 'move',
-              outline: isSelected ? '2px solid #047857' : '1px dashed transparent',
+              outline: isSelected ? '2px solid #0f5d4e' : '1px dashed transparent',
               outlineOffset: isSelected ? 1 : 0,
               border:
                 block.type === CvCanvasBlockType.SHAPE && s.borderColor
@@ -668,7 +676,8 @@ export function CanvasStage({
                   >
                     <button
                       type="button"
-                      title="Đưa lên trên"
+                      title={L.up}
+                      aria-label={L.up}
                       onClick={() => {
                         onCommitDragHistory(blocks);
                         onChangeBlocks(
@@ -683,7 +692,8 @@ export function CanvasStage({
                     </button>
                     <button
                       type="button"
-                      title="Đưa xuống dưới"
+                      title={L.down}
+                      aria-label={L.down}
                       onClick={() => {
                         onCommitDragHistory(blocks);
                         onChangeBlocks(
@@ -698,7 +708,8 @@ export function CanvasStage({
                     </button>
                     <button
                       type="button"
-                      title="Nhân bản (Ctrl+D)"
+                      title={L.copy}
+                      aria-label={L.copy}
                       onClick={() => onDuplicateBlock(block.id)}
                       style={{ padding: 4, color: '#e2e8f0', cursor: 'pointer' }}
                     >
@@ -706,7 +717,8 @@ export function CanvasStage({
                     </button>
                     <button
                       type="button"
-                      title="Xóa (Delete)"
+                      title={L.remove}
+                      aria-label={L.remove}
                       onClick={() => onDeleteBlock(block.id)}
                       style={{ padding: 4, color: '#fca5a5', cursor: 'pointer' }}
                     >
@@ -722,13 +734,13 @@ export function CanvasStage({
                     <div
                       key={handle}
                       role="presentation"
-                      title="Resize"
+                      title={vi ? 'Kéo để đổi kích thước' : 'Drag to resize'}
                       onPointerDown={(e) => startInteraction(e, block, handle)}
                       style={{
                         position: 'absolute',
                         ...pos,
                         background: '#ffffff',
-                        border: '2px solid #047857',
+                        border: '2px solid #0f5d4e',
                         cursor,
                         zIndex: 99,
                       }}

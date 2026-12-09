@@ -65,7 +65,12 @@ describe('profile wizard interactions', () => {
         },
       }),
     );
-    expect(screen.getByLabelText('Professional headline *')).toBeEnabled();
+    // Lưu xong tự sang bước kế tiếp.
+    expect(screen.getByRole('button', { name: '2. Education' })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    expect(screen.getByRole('button', { name: '2. Education' })).toBeEnabled();
     expect(screen.getByRole('progressbar', { name: 'Saved profile progress' })).toHaveAttribute(
       'aria-valuenow',
       '25',
@@ -198,6 +203,7 @@ describe('profile wizard interactions', () => {
     await user.type(screen.getByLabelText('Professional headline *'), 'Frontend intern');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('Saved to your account.')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: '1. Basic information' }));
     expect(screen.getByLabelText('Professional headline *')).toHaveValue('Frontend intern');
     expect(JSON.parse(localStorage.getItem(draftKey('candidate-a'))!).steps.basic).toBeUndefined();
   });

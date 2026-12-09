@@ -57,7 +57,7 @@ describe('renderNotification', () => {
       '"Thực tập Backend": Đang xem xét → Phỏng vấn. Ghi chú: Mời phỏng vấn 9h thứ Hai',
     );
     expect(render(payload, 'en').body).toBe(
-      '"Backend Intern": Under review → Interview. Note: Mời phỏng vấn 9h thứ Hai',
+      '"Backend Intern": In review → Interview. Note: Mời phỏng vấn 9h thứ Hai',
     );
     const withoutNote = {
       ...payload,

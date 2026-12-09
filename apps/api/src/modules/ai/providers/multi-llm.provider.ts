@@ -125,8 +125,10 @@ export class MultiLlmProvider {
         signal: controller.signal,
         body: JSON.stringify({
           model: cred.modelName,
-          max_tokens: 1800,
-          temperature: 0.1,
+          // Model Claude hiện hành luôn suy nghĩ và từ chối `temperature` (400): chấm điểm ATS
+          // không cần suy nghĩ sâu nên đặt effort thấp, chừa đủ token cho cả phần JSON trả về.
+          max_tokens: 8000,
+          output_config: { effort: 'low' },
           system:
             'You are a strict ATS and career evaluator. Return ONLY raw valid JSON without markdown.',
           messages: [{ role: 'user', content: prompt }],

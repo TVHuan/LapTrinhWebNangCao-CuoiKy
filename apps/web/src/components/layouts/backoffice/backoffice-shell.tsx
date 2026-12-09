@@ -2,13 +2,13 @@
 
 import {
   Briefcase,
-  BriefcaseBusiness,
   Building2,
-  Tags,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
   Sparkles,
+  Tags,
   User,
   Users,
   X,
@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 
 import { Role } from '@ltwnc/shared/client';
 
+import { BrandLogo } from '@/components/ui/brand-logo';
 import { logoutAction } from '@/features/auth/actions';
 import { Spinner } from '@/components/ui/spinner';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
@@ -117,6 +118,11 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             label: recruiterNav.jobs,
             icon: <Briefcase className="h-4 w-4" />,
           },
+          {
+            href: `/${locale}/recruiter/applications`,
+            label: recruiterNav.applications,
+            icon: <Inbox className="h-4 w-4" />,
+          },
         ];
 
   const breadcrumbs = buildBreadcrumbs(pathname, navItems, {
@@ -162,19 +168,16 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   const sidebarContent = (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain">
-        <div className="space-y-2 px-2">
+        <div className="space-y-2.5 px-2">
           <Link
             href={`/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`}
-            className="inline-flex items-center text-[22px] font-extrabold tracking-tight text-[#172c29]"
+            aria-label="Internpath"
+            className="inline-flex items-center"
           >
-            <span className="mr-2.5 grid h-8 w-8 place-items-center rounded-[10px] bg-[#087f6b] text-white">
-              <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
-            </span>
-            intern<span className="text-[#087f6b]">path</span>
-            <span className="ml-1 mt-3 h-1.5 w-1.5 rounded-full bg-[#b9d759]" aria-hidden="true" />
+            <BrandLogo size="sm" />
           </Link>
           <div>
-            <span className="inline-block rounded-md bg-[#edf5ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#28644b]">
+            <span className="inline-block rounded-md bg-[#ecf3ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#0f5d4e]">
               {roleLabels[user.role]}
             </span>
           </div>
@@ -193,8 +196,8 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
                 aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] transition ${
                   active
-                    ? 'bg-[#e9f4ed] font-semibold text-[#087f6b]'
-                    : 'text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]'
+                    ? 'bg-[#ecf3ef] font-semibold text-[#0f5d4e]'
+                    : 'text-[#52675c] hover:bg-[#ecf3ef] hover:text-[#0f5d4e]'
                 }`}
               >
                 {item.icon}
@@ -211,7 +214,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             `/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`,
           )}`}
           onClick={() => setDrawerOpen(false)}
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]"
+          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#52675c] hover:bg-[#ecf3ef] hover:text-[#0f5d4e]"
         >
           <User className="h-4 w-4" />
           <span>{user.role === Role.ADMIN ? adminNav.account : recruiterNav.account}</span>
@@ -246,7 +249,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   );
 
   return (
-    <div className="flex min-h-screen bg-[#fbfcfb] text-[#172c29]">
+    <div className="flex min-h-screen bg-[#fafaf7] text-[#172c29]">
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start border-r border-[#e1e9e5] bg-white lg:flex">
         {sidebarContent}
       </aside>
@@ -265,7 +268,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
                 type="button"
                 aria-label={ui.closeMenu}
                 onClick={() => setDrawerOpen(false)}
-                className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3]"
+                className="rounded-lg p-2 text-[#172c29] hover:bg-[#ecf3ef]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -282,7 +285,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
               type="button"
               aria-label={ui.openMenu}
               onClick={() => setDrawerOpen(true)}
-              className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3] lg:hidden"
+              className="rounded-lg p-2 text-[#172c29] hover:bg-[#ecf3ef] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -295,7 +298,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             <Link
               href={switchedPath || `/${otherLocale}`}
               lang={otherLocale}
-              className="border-r border-[#e1e9e5] pr-3 text-xs font-semibold text-[#172c29] hover:text-[#087f6b]"
+              className="border-r border-[#e1e9e5] pr-3 text-xs font-semibold text-[#172c29] hover:text-[#0f5d4e]"
             >
               {otherLocale.toUpperCase()}
             </Link>
@@ -319,7 +322,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
                           {crumb.label}
                         </span>
                       ) : (
-                        <Link href={crumb.href} className="hover:text-[#087f6b]">
+                        <Link href={crumb.href} className="hover:text-[#0f5d4e]">
                           {crumb.label}
                         </Link>
                       )}
@@ -366,10 +369,7 @@ export function buildBreadcrumbs(
   const section = navItems
     .filter((item) => !item.exact && pathname.startsWith(item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
-  // Application detail lives under /recruiter/applications but belongs to the jobs section.
-  const jobsSection = navItems.find((item) => item.href.endsWith('/recruiter/jobs'));
-  const parent =
-    section ?? (/\/recruiter\/applications\//.test(pathname) ? jobsSection : undefined);
+  const parent = section;
   if (parent) crumbs.push({ label: parent.label, href: parent.href });
 
   let sub: string | undefined;

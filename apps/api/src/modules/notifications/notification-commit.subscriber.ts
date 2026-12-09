@@ -6,6 +6,7 @@ import type {
   TransactionCommitEvent,
   TransactionRollbackEvent,
 } from 'typeorm';
+import { NotificationEmailService } from './notification-email.service';
 import { NotificationStreamService } from './notification-stream.service';
 
 /**
@@ -17,15 +18,18 @@ export class NotificationCommitSubscriber implements EntitySubscriberInterface {
   constructor(
     @InjectDataSource() dataSource: DataSource,
     private readonly stream: NotificationStreamService,
+    private readonly emails: NotificationEmailService,
   ) {
     dataSource.subscribers.push(this);
   }
 
   afterTransactionCommit(event: TransactionCommitEvent): void {
     for (const userId of this.stream.takePending(event.queryRunner)) this.stream.publish(userId);
+    this.emails.flush(event.queryRunner, true);
   }
 
   afterTransactionRollback(event: TransactionRollbackEvent): void {
     this.stream.takePending(event.queryRunner);
+    this.emails.flush(event.queryRunner, false);
   }
 }

@@ -29,7 +29,7 @@
     "REVIEWING": "Đang xem xét",
     "INTERVIEW": "Phỏng vấn",
     "PASSED": "Trúng tuyển",
-    "FAILED": "Không đạt",
-    "WITHDRAWN": "Đã rút đơn"
+    "FAILED": "Chưa phù hợp",
+    "WITHDRAWN": "Đã rút"
   }
 }

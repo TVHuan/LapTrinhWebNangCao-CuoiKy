@@ -6,12 +6,15 @@ import { Command } from 'cmdk';
 import { forwardRef, useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/providers/locale-provider';
 
 const CLEAR_VALUE = '__ltwnc_select_clear__';
 
 export interface SelectOption<V extends string = string> {
   value: V;
   label: string;
+  /** Nhãn gọn hiện trên ô khi đã chọn (ví dụ "T9" thay cho "Tháng 9"). */
+  shortLabel?: string;
   disabled?: boolean;
 }
 
@@ -55,8 +58,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     ariaLabel,
     ariaInvalid,
     placeholder,
-    searchPlaceholder = 'Search options...',
-    emptyLabel = 'No options found',
+    searchPlaceholder: searchPlaceholderProp,
+    emptyLabel: emptyLabelProp,
     className,
     containerClassName,
     id,
@@ -73,6 +76,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 ) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const vi = useLocale().locale === 'vi';
+  const searchPlaceholder = searchPlaceholderProp ?? (vi ? 'Tìm nhanh...' : 'Search...');
+  const emptyLabel = emptyLabelProp ?? (vi ? 'Không có lựa chọn phù hợp' : 'No matching options');
   const listId = `${fieldId}-listbox`;
   const errorId = `${fieldId}-error`;
   const hintId = `${fieldId}-hint`;
@@ -127,14 +133,16 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             disabled={disabled}
             onBlur={onBlur}
             className={cn(
-              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:border-[#087f6b] disabled:cursor-not-allowed disabled:opacity-50',
+              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:border-[#0f5d4e] disabled:cursor-not-allowed disabled:opacity-50',
               'focus-visible:outline-none focus-visible:ring-0',
               !selectedOption && 'text-[#62736f]',
               error && 'border-red-500 focus-visible:border-red-500',
               className,
             )}
           >
-            <span className="truncate">{selectedOption?.label ?? placeholder ?? ''}</span>
+            <span className="truncate">
+              {selectedOption?.shortLabel ?? selectedOption?.label ?? placeholder ?? ''}
+            </span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
           </button>
         </Popover.Trigger>
@@ -174,7 +182,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                       value={CLEAR_VALUE}
                       keywords={[placeholder]}
                       onSelect={selectValue}
-                      className="flex min-h-9 cursor-pointer items-center rounded-md px-3 py-1.5 text-sm text-[#62736f] aria-selected:bg-[#edf7f3] aria-selected:text-[#066956]"
+                      className="flex min-h-9 cursor-pointer items-center rounded-md px-3 py-1.5 text-sm text-[#62736f] aria-selected:bg-[#ecf3ef] aria-selected:text-[#0b4a3e]"
                     >
                       {placeholder}
                     </Command.Item>
@@ -186,11 +194,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                       keywords={[option.label]}
                       disabled={option.disabled}
                       onSelect={selectValue}
-                      className="flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm aria-selected:bg-[#edf7f3] aria-selected:text-[#066956] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40"
+                      className="flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm aria-selected:bg-[#ecf3ef] aria-selected:text-[#0b4a3e] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40"
                     >
                       <span className="min-w-0 truncate">{option.label}</span>
                       {selectedValue === option.value && (
-                        <Check className="h-4 w-4 shrink-0 text-[#087f6b]" aria-hidden="true" />
+                        <Check className="h-4 w-4 shrink-0 text-[#0f5d4e]" aria-hidden="true" />
                       )}
                     </Command.Item>
                   ))}

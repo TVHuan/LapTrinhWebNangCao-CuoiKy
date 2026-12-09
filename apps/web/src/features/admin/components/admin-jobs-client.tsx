@@ -1,5 +1,6 @@
 'use client';
 
+import { Briefcase, Building2, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -89,10 +90,29 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       key: 'title',
       header: msg.table.job,
       render: (row) => (
-        <div>
-          <p className="font-medium">{row.title}</p>
-          {row.titleEn && <p className="text-xs text-slate-500">{row.titleEn}</p>}
-          <p className="text-xs text-slate-600 dark:text-slate-400">{row.company.name}</p>
+        <div className="space-y-0.5">
+          {row.status === JobStatus.PUBLISHED && !row.isHidden ? (
+            // Xem trang công khai trước khi quyết định ẩn; slug nào cũng được, trang tự chuyển về slug chuẩn.
+            <a
+              href={`/${locale}/jobs/tin-${row.shortId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[#172c29] hover:text-[#0f5d4e] hover:underline"
+              title={
+                locale === 'en' ? 'Open public page in a new tab' : 'Mở trang công khai ở tab mới'
+              }
+            >
+              {row.title}
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          ) : (
+            <p className="font-semibold text-[#172c29]">{row.title}</p>
+          )}
+          {row.titleEn && <p className="text-xs text-[#546b61]">{row.titleEn}</p>}
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#52675c]">
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
+            <span>{row.company.name}</span>
+          </div>
         </div>
       ),
     },
@@ -100,7 +120,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       key: 'status',
       header: msg.table.statusVisibility,
       render: (row) => (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex flex-wrap gap-1.5">
             <StatusBadge
               status={row.status}
@@ -108,29 +128,61 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
             />
             {row.isHidden && <Badge tone="danger">{recruiterMsg.jobs.hiddenBadge}</Badge>}
           </div>
-          {row.hiddenReason && <p className="max-w-xs text-xs text-red-600">{row.hiddenReason}</p>}
+          {row.hiddenReason && (
+            <p className="max-w-xs rounded-md bg-red-50 px-2 py-1 text-xs text-red-700">
+              {row.hiddenReason}
+            </p>
+          )}
         </div>
       ),
     },
     {
       key: 'actions',
       header: ui.actions,
-      render: (row) =>
-        row.isHidden ? (
-          <Button size="sm" variant="outline" onClick={() => setUnhideTarget(row)}>
-            {msg.jobs.unhide}
-          </Button>
-        ) : (
-          <Button size="sm" variant="danger" onClick={() => setHideTarget(row)}>
-            {msg.jobs.hide}
-          </Button>
-        ),
+      className: 'text-right whitespace-nowrap',
+      render: (row) => (
+        <div className="flex justify-end">
+          {row.isHidden ? (
+            <Button size="sm" variant="outline" onClick={() => setUnhideTarget(row)}>
+              <Eye className="h-3.5 w-3.5" />
+              {msg.jobs.unhide}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-red-200 !text-red-700 hover:border-red-300 hover:bg-red-50 hover:!text-red-800"
+              onClick={() => setHideTarget(row)}
+            >
+              <EyeOff className="h-3.5 w-3.5" />
+              {msg.jobs.hide}
+            </Button>
+          )}
+        </div>
+      ),
     },
   ];
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">{msg.jobs.title}</h1>
+    <div className="space-y-6">
+      <div className="flex items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
+          <Briefcase className="h-5 w-5" />
+        </div>
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">{msg.jobs.title}</h1>
+            <Badge tone="info">
+              {data.meta.total} {locale === 'en' ? 'jobs' : 'tin tuyển'}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-[#546b61]">
+            {locale === 'en'
+              ? 'Monitor job postings across companies and hide or restore violating listings.'
+              : 'Kiểm soát tin tuyển dụng trên toàn hệ thống, ẩn hoặc khôi phục các tin vi phạm.'}
+          </p>
+        </div>
+      </div>
 
       <FilterBar
         searchPlaceholder={ui.search}
@@ -178,7 +230,12 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       <ConfirmDialog
         open={Boolean(hideTarget)}
         title={msg.jobs.hideTitle}
-        description={msg.jobs.hideDesc}
+        description={
+          <div className="space-y-1 text-[#546b61]">
+            {hideTarget && <p className="font-semibold text-[#172c29]">{hideTarget.title}</p>}
+            <p>{msg.jobs.hideDesc}</p>
+          </div>
+        }
         confirmLabel={msg.jobs.hide}
         cancelLabel={ui.cancel}
         destructive
@@ -205,7 +262,12 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       <ConfirmDialog
         open={Boolean(unhideTarget)}
         title={msg.jobs.unhideConfirmTitle}
-        description={msg.jobs.unhideConfirmDesc}
+        description={
+          <div className="space-y-1 text-[#546b61]">
+            {unhideTarget && <p className="font-semibold text-[#172c29]">{unhideTarget.title}</p>}
+            <p>{msg.jobs.unhideConfirmDesc}</p>
+          </div>
+        }
         confirmLabel={msg.jobs.unhide}
         cancelLabel={ui.cancel}
         loading={busy}

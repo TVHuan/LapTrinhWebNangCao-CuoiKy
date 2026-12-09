@@ -11,6 +11,7 @@ export interface UseNotificationStreamOptions {
   onNewNotification?: () => void;
 }
 type Snapshot = { unreadCount: number; connectionState: StreamConnectionState; revision?: string };
+const LIVE_RECONCILE_MS = 5 * 60_000;
 // A store exists only while at least one authenticated consumer is mounted. No
 // tokens or account data survive the last unsubscribe (logout/account switches).
 class NotificationChannel {
@@ -26,6 +27,7 @@ class NotificationChannel {
   generation = 0;
   events = 0;
   openedAt = 0;
+  lastRefreshAt = 0;
   constructor(readonly locale: Locale) {}
   update(patch: Partial<Snapshot>) {
     this.snapshot = { ...this.snapshot, ...patch };
@@ -45,6 +47,7 @@ class NotificationChannel {
     if (this.pending) return this.pending;
     const generation = this.generation;
     const events = this.events;
+    this.lastRefreshAt = Date.now();
     this.pending = fetchUnreadCount(this.locale)
       .then((res) => {
         if (
@@ -121,8 +124,12 @@ class NotificationChannel {
       this.connect();
       // Reconcile even with a live stream: catches missed events, same-count list
       // changes and events committed on another API instance. No overlap/hidden polling.
+      // Stream đang live thì chỉ đối soát 5 phút/lần; mất kết nối thì 30 giây/lần.
       this.reconcileTimer = setInterval(() => {
-        if (!document.hidden) void this.refresh();
+        if (document.hidden) return;
+        const live = this.snapshot.connectionState === 'live';
+        if (live && Date.now() - this.lastRefreshAt < LIVE_RECONCILE_MS) return;
+        void this.refresh();
       }, 30_000);
       document.addEventListener('visibilitychange', this.visibility);
     }
@@ -189,6 +196,8 @@ export function useNotificationStream({
   return {
     ...snapshot,
     unreadCount: channel.received ? snapshot.unreadCount : initialUnreadCount,
+    /** Đã nhận số thật từ server (stream hoặc API) ít nhất một lần. */
+    synced: enabled && channel.received,
     refreshUnreadCount: channel.refresh,
   };
 }

@@ -45,6 +45,8 @@
   },
   "users": {
     "title": "Quản lý tài khoản",
+    "subtitle": "Theo dõi, lọc và kiểm soát trạng thái hoạt động của ứng viên, nhà tuyển dụng và quản trị viên.",
+    "totalCount": "{count} tài khoản",
     "lock": "Khóa tài khoản",
     "unlock": "Mở khóa",
     "lockConfirmTitle": "Xác nhận khóa tài khoản",

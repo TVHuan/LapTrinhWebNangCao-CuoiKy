@@ -5,7 +5,8 @@
     "jobs": "Job Postings",
     "notifications": "Notifications",
     "account": "Account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "applications": "Applications"
   },
   "dashboard": {
     "title": "Recruiter Dashboard",
@@ -65,7 +66,8 @@
       "delete": "Delete Draft",
       "preview": "Preview",
       "applications": "Applications",
-      "backToEdit": "Back to editing"
+      "backToEdit": "Back to editing",
+      "saveChanges": "Save changes"
     },
     "reopenTitle": "Reopen Job Posting",
     "reopenDesc": "Please select a new future application deadline to reopen this job.",
@@ -102,8 +104,16 @@
     "toasts": {
       "saved": "Job saved",
       "published": "Job published",
-      "closed": "Job closed"
-    }
+      "closed": "Job closed",
+      "reopened": "Job reopened"
+    },
+    "position": "Position",
+    "positionHint": "Helps candidates find this job when filtering by position.",
+    "salaryOrder": "Minimum salary cannot be greater than maximum salary.",
+    "salaryHint": "Example: 5,000,000",
+    "closeConfirmTitle": "Close this job?",
+    "closeConfirmDesc": "\"{title}\" will stop accepting applications and disappear from job search. You can reopen it later.",
+    "reopenPrefillHint": "Suggested a new deadline 30 days from now; you can change it."
   },
   "applications": {
     "title": "Applicants",
@@ -121,7 +131,24 @@
     "snapshotTitle": "Profile snapshot",
     "education": "Education",
     "skills": "Skills",
-    "projects": "Projects"
+    "projects": "Projects",
+    "interviewAt": "Interview time",
+    "interviewMode": "Format",
+    "interviewOnsite": "In person",
+    "interviewOnline": "Online",
+    "interviewPlace": "Location",
+    "interviewPlacePlaceholder": "e.g. 5th floor, 18 Le Duan, Hai Chau, Da Nang",
+    "interviewLink": "Meeting link",
+    "interviewAtRequired": "Choose the interview date and time.",
+    "interviewAtFuture": "The interview time must be in the future.",
+    "interviewPlaceRequired": "Enter the interview location.",
+    "interviewLinkRequired": "Enter the meeting link.",
+    "interviewLinkInvalid": "The link must start with http:// or https://.",
+    "statusUpdated": "Status updated and the candidate has been notified.",
+    "allTitle": "All applications",
+    "allSubtitle": "Applications across all of your company's jobs",
+    "searchLabel": "Find a candidate",
+    "searchPlaceholder": "Name or email"
   },
   "statuses": {
     "DRAFT": "Draft",
@@ -131,10 +158,10 @@
     "APPROVED": "Approved",
     "REJECTED": "Rejected",
     "SUBMITTED": "Submitted",
-    "REVIEWING": "Reviewing",
+    "REVIEWING": "In review",
     "INTERVIEW": "Interview",
     "PASSED": "Passed",
-    "FAILED": "Failed",
+    "FAILED": "Not selected",
     "WITHDRAWN": "Withdrawn"
   },
   "table": {

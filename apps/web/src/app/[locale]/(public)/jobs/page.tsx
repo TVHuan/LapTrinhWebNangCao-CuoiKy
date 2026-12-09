@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { FilterPanel } from '@/features/public/filter-panel';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -141,22 +142,26 @@ export default async function Jobs({
                   { value: 'deadline', label: t.closeDeadline },
                 ]}
               />
-              <Checkbox
-                name="isPaid"
-                value="true"
-                defaultChecked={q.isPaid === 'true'}
-                label={t.paid}
-              />
-              <FormSubmitButton
-                className="btn btn-primary"
-                pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
-              >
-                <Search size={16} />
-                {t.filter}
-              </FormSubmitButton>
-              <Link className="text-link mt-4 justify-center w-full" href={`/${locale}/jobs`}>
-                {t.reset}
-              </Link>
+              <div className="pt-1">
+                <Checkbox
+                  name="isPaid"
+                  value="true"
+                  defaultChecked={q.isPaid === 'true'}
+                  label={t.paid}
+                />
+              </div>
+              <div className="mt-4 flex flex-col gap-3">
+                <FormSubmitButton
+                  className="btn btn-primary"
+                  pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
+                >
+                  <Search size={16} />
+                  {t.filter}
+                </FormSubmitButton>
+                <Link className="text-link w-full justify-center" href={`/${locale}/jobs`}>
+                  {t.reset}
+                </Link>
+              </div>
             </form>
           </FilterPanel>
           <div className="listing-main">
@@ -168,7 +173,7 @@ export default async function Jobs({
                   : ''}
               </span>
             </div>
-            <div className="grid-jobs">
+            <RevealGroup className="grid-jobs">
               {jobs.status === 'rejected' ? (
                 parsed.success ? (
                   <DataError locale={locale} />
@@ -183,11 +188,15 @@ export default async function Jobs({
                   />
                 )
               ) : jobs.value.data.length ? (
-                jobs.value.data.map((job) => <JobCard key={job.id} job={job} locale={locale} />)
+                jobs.value.data.map((job) => (
+                  <RevealItem className="reveal-item" key={job.id}>
+                    <JobCard job={job} locale={locale} />
+                  </RevealItem>
+                ))
               ) : (
                 <EmptyState locale={locale} />
               )}
-            </div>
+            </RevealGroup>
             {jobs.status === 'fulfilled' && (
               <Pagination
                 meta={jobs.value.meta}

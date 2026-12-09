@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { LocaleSwitch } from './locale-switch';
 import { HeaderAccount } from './header-account';
 import { CvNavMenu } from './cv-nav-menu';
 import { JobsNavMenu } from './jobs-nav-menu';
@@ -6,7 +8,7 @@ import { CompaniesNavMenu } from './companies-nav-menu';
 import { getHeaderUser, type HeaderUser } from '@/features/auth/header-user';
 import { getMeta } from '@/lib/api/meta';
 import { MobileMenu } from './mobile-menu';
-import { BriefcaseBusiness } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import type { Locale } from '@/lib/routes';
 export async function SiteHeader({ locale, user }: { locale: Locale; user?: HeaderUser | null }) {
   const [headerUser, meta] = await Promise.all([
@@ -26,12 +28,8 @@ export async function SiteHeader({ locale, user }: { locale: Locale; user?: Head
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href={brandHref} className="brand" aria-label="InternPath">
-          <span className="brand-mark">
-            <BriefcaseBusiness size={21} />
-          </span>
-          intern<span>path</span>
-          <i />
+        <Link href={brandHref} className="brand" aria-label="Internpath">
+          <BrandLogo size="md" />
         </Link>
         <nav
           className="desktop-nav"
@@ -54,13 +52,15 @@ export async function SiteHeader({ locale, user }: { locale: Locale; user?: Head
           </Link>
         </nav>
         <div className="header-actions">
-          <Link
-            className="locale-link"
-            href={`/${locale === 'vi' ? 'en' : 'vi'}`}
-            lang={locale === 'vi' ? 'en' : 'vi'}
+          <Suspense
+            fallback={
+              <Link className="locale-link" href={`/${locale === 'vi' ? 'en' : 'vi'}`}>
+                {locale === 'vi' ? 'EN' : 'VI'}
+              </Link>
+            }
           >
-            {locale === 'vi' ? 'EN' : 'VI'}
-          </Link>
+            <LocaleSwitch locale={locale} />
+          </Suspense>
           <HeaderAccount locale={locale} initialUser={headerUser} />
           <MobileMenu locale={locale} />
         </div>

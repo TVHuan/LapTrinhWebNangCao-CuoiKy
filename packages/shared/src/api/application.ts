@@ -3,6 +3,7 @@ import type { ApplicationStatus } from '../enums/enums';
 import type { Locale } from '../enums/locale';
 import type { CandidateProfile } from './profile';
 import type { PublicCompanySummary } from './public';
+import type { InterviewSchedule } from '../schemas/application.schema';
 
 /**
  * Ảnh chụp hồ sơ lúc nộp đơn (`profileSnapshot`): về sau ứng viên sửa hồ sơ thì đơn cũ không đổi.
@@ -31,6 +32,8 @@ export interface ApplicationHistoryItem {
   changedBy: 'CANDIDATE' | 'RECRUITER';
   note: string | null;
   changedAt: string;
+  /** Lịch phỏng vấn, chỉ có ở dòng chuyển sang INTERVIEW khi nhà tuyển dụng nhập. */
+  interview: InterviewSchedule | null;
 }
 
 /** Một đơn trong `GET /me/applications`. */
@@ -57,6 +60,11 @@ export interface RecruiterApplicationListItem {
   updatedAt: string;
   candidate: { name: string; email: string; avatarUrl: string | null; headline: string | null };
   cv: { id: string; originalName: string };
+}
+
+/** Một đơn trong `GET /recruiter/applications` (mọi tin của công ty): kèm tin được nộp vào. */
+export interface RecruiterCompanyApplicationListItem extends RecruiterApplicationListItem {
+  job: { id: string; title: string };
 }
 
 /** `GET /recruiter/applications/:id` và kết quả đổi trạng thái. */

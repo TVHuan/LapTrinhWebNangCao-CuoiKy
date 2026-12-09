@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { safeExternalUrl } from '@/lib/urls';
 import { permanentRedirect } from 'next/navigation';
 import { getCompany, getCompanyJobs } from '@/features/public/data';
-import { seoAlternates } from '@/lib/seo';
+import { buildOrganizationJsonLd, plainExcerpt, seoAlternates } from '@/lib/seo';
+import { serializeJsonLd } from '@ltwnc/shared/client';
 import { CompanyLogo, JobCard, Pagination, EmptyState } from '@/features/public/components';
 import { first, type SearchQuery } from '@/features/public/query';
 import { dictionary } from '@/i18n/config';
@@ -14,8 +15,11 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params,
     c = await getCompany(slug, locale);
+  const description = plainExcerpt(c.description);
   return {
     title: c.name,
+    description,
+    openGraph: { title: c.name, description },
     alternates: seoAlternates('companies', locale, c.canonicalSlug, c.alternates),
   };
 }
@@ -31,6 +35,10 @@ export default async function Company({ params, searchParams }: Props) {
   if (slug !== c.canonicalSlug) permanentRedirect(`/${locale}/companies/${c.canonicalSlug}`);
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildOrganizationJsonLd(c, locale)) }}
+      />
       <section className="page-heading">
         <div className="container">
           <div className="breadcrumb">

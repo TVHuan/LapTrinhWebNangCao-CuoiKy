@@ -9,14 +9,19 @@ export default function Image() {
         display: 'flex',
         width: '100%',
         height: '100%',
-        background: '#edf5ee',
+        background: '#ecf3ef',
         padding: 80,
         flexDirection: 'column',
         justifyContent: 'space-between',
         color: '#163d31',
       }}
     >
-      <div style={{ fontSize: 38, fontWeight: 700 }}>internpath.</div>
+      <div
+        style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 38, fontWeight: 800 }}
+      >
+        <span style={{ color: '#0f242c' }}>Intern</span>
+        <span style={{ color: '#0f5d4e', marginLeft: -14 }}>path</span>
+      </div>
       <div
         style={{
           display: 'flex',
@@ -27,7 +32,7 @@ export default function Image() {
         }}
       >
         <span>Your first opportunity.</span>
-        <span style={{ color: '#087f6b' }}>Your next chapter.</span>
+        <span style={{ color: '#0f5d4e' }}>Your next chapter.</span>
       </div>
       <div style={{ fontSize: 24 }}>Internships · Skills · Possibilities</div>
     </div>,

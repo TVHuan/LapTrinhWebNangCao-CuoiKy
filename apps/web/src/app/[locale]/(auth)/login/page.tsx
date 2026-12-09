@@ -20,14 +20,42 @@ export default async function Login({
       <span className="eyebrow">{vi ? 'CHÀO MỪNG TRỞ LẠI' : 'WELCOME BACK'}</span>
       <h1>{t.login}</h1>
       <p>{vi ? 'Tiếp tục hành trình sự nghiệp của bạn.' : 'Continue your career journey.'}</p>
-      {(q.error || q.expired) && (
-        <div role="alert" className="feedback error">
+      {q.reset && (
+        <div role="status" className="feedback">
           {vi
-            ? 'Phiên đăng nhập hết hạn hoặc chưa đăng nhập được. Vui lòng thử lại.'
-            : 'Your session expired or sign in failed. Please try again.'}
+            ? 'Đã đặt mật khẩu mới. Hãy đăng nhập bằng mật khẩu vừa tạo.'
+            : 'Your password has been reset. Sign in with your new password.'}
         </div>
       )}
-      <AuthForm locale={locale} kind="login" returnTo={first(q.returnTo)} />
+      <AuthForm
+        locale={locale}
+        kind="login"
+        returnTo={first(q.returnTo)}
+        notice={
+          q.reset
+            ? undefined
+            : q.error
+              ? {
+                  tone: 'error',
+                  text: vi
+                    ? 'Chưa đăng nhập được. Vui lòng thử lại.'
+                    : 'Sign in failed. Please try again.',
+                }
+              : q.expired
+                ? {
+                    tone: 'info',
+                    text: vi
+                      ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.'
+                      : 'Your session has expired. Please sign in again to continue.',
+                  }
+                : undefined
+        }
+      />
+      <p className="forgot-link">
+        <Link href={`/${locale}/forgot-password`}>
+          {vi ? 'Quên mật khẩu?' : 'Forgot password?'}
+        </Link>
+      </p>
       {process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET && (
         <>
           <div className="divider">{vi ? 'hoặc' : 'or'}</div>

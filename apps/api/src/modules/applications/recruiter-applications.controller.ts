@@ -18,6 +18,7 @@ import {
   type Paginated,
   type RecruiterApplication,
   type RecruiterApplicationListItem,
+  type RecruiterCompanyApplicationListItem,
 } from '@ltwnc/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Lang } from '../../common/decorators/lang.decorator';
@@ -32,9 +33,11 @@ import {
   ApplicationNoteDto,
   ApplicationNotesQueryDto,
   ChangeApplicationStatusDto,
+  CompanyApplicationsQueryDto,
   CreateApplicationNoteDto,
   RecruiterApplicationDto,
   RecruiterApplicationListItemDto,
+  RecruiterCompanyApplicationListItemDto,
   RecruiterApplicationsQueryDto,
 } from './dto/application.dto';
 import { RecruiterApplicationsService } from './recruiter-applications.service';
@@ -61,6 +64,23 @@ export class RecruiterApplicationsController {
     @Query() query: RecruiterApplicationsQueryDto,
   ): Promise<Paginated<RecruiterApplicationListItem>> {
     return this.service.listForJob(user.companyId, jobId, query);
+  }
+
+  @Get('applications')
+  @ApiQuery({ name: 'lang', enum: LOCALES, required: false })
+  @ApiOperation({
+    summary: 'Mọi đơn nộp vào các tin của công ty mình, mới nộp lên trước',
+    description:
+      'Lọc theo `jobId`, `status`, `keyword` (tên hoặc email ứng viên). Mỗi đơn kèm tên tin theo `lang`.',
+  })
+  @ApiPaginatedResponse(RecruiterCompanyApplicationListItemDto)
+  @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN)
+  listForCompany(
+    @CurrentUser() user: RequestUser,
+    @Query() query: CompanyApplicationsQueryDto,
+    @Lang() lang: Locale,
+  ): Promise<Paginated<RecruiterCompanyApplicationListItem>> {
+    return this.service.listForCompany(user.companyId, query, lang);
   }
 
   @Get('applications/:id')

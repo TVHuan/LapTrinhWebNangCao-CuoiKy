@@ -12,8 +12,10 @@ import { AccountsService } from './accounts.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { Account } from './entities/account.entity';
+import { PasswordResetToken } from './entities/password-reset-token.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { GoogleIdTokenVerifier } from './google/google-id-token.verifier';
+import { PasswordResetService } from './password-reset.service';
 import { PasswordService } from './password.service';
 import { RefreshTokenCleanupTask } from './refresh-token-cleanup.task';
 import { RefreshTokenService } from './refresh-token.service';
@@ -21,7 +23,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Account, RefreshToken]),
+    TypeOrmModule.forFeature([Account, RefreshToken, PasswordResetToken]),
     UsersModule,
     CompaniesModule,
     NotificationsModule,
@@ -41,6 +43,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     AccountLockService,
     GoogleIdTokenVerifier,
     PasswordService,
+    PasswordResetService,
     RefreshTokenService,
     RefreshTokenCleanupTask,
     JwtStrategy,

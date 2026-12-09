@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/routes';
 import { CompanyStatus, Role } from '@ltwnc/shared/client';
 
 import {
@@ -8,6 +9,14 @@ import {
 import { AdminCompaniesClient } from '@/features/admin/components/admin-companies-client';
 
 import type { AdminCompany } from '@ltwnc/shared';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  return {
+    title: locale === 'en' ? 'Company review' : 'Duyệt công ty',
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminCompaniesPage({
   params,

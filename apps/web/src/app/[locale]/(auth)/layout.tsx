@@ -1,4 +1,5 @@
 import { SiteHeader } from '@/components/layouts/public/site-header';
+import { BrandMark } from '@/components/ui/brand-logo';
 import type { Locale } from '@/lib/routes';
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Layout({
@@ -15,9 +16,11 @@ export default async function Layout({
       <SiteHeader locale={locale} />
       <main id="main-content" className="auth-section">
         <aside className="auth-story">
-          <span className="eyebrow">INTERNPATH · YOUR NEXT CHAPTER</span>
-          <div className="story-mark" aria-hidden="true">
-            ↗
+          <span className="eyebrow">
+            {locale === 'vi' ? 'INTERNPATH · CHƯƠNG MỚI CỦA BẠN' : 'INTERNPATH · YOUR NEXT CHAPTER'}
+          </span>
+          <div className="mb-5 inline-flex" aria-hidden="true">
+            <BrandMark size={48} />
           </div>
           <h2>
             {locale === 'vi' ? (

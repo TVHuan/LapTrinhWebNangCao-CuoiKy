@@ -20,23 +20,59 @@ import { AuthRateLimit, LoginRateLimit } from '../../common/rate-limit/rate-limi
 import { ApiDataResponse, ApiErrorResponses } from '../../common/swagger/api-response.decorators';
 import type { RequestUser } from '../../common/types/request-user';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import {
   AuthResponseDto,
   AuthUserDto,
   AvatarResultDto,
   ChangePasswordDto,
+  ForgotPasswordDto,
   GoogleLoginDto,
   LoginDto,
   RefreshTokenDto,
   RegisterCandidateDto,
   RegisterRecruiterDto,
+  ResetPasswordDto,
   UpdateMeDto,
 } from './dto/auth.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly passwordReset: PasswordResetService,
+  ) {}
+
+  @Public()
+  @LoginRateLimit()
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Gửi email đặt lại mật khẩu',
+    description:
+      'Luôn trả 204 dù email có tồn tại hay không. Link có hạn 30 phút, dùng một lần; yêu cầu mới làm link cũ hết hiệu lực. Giới hạn theo IP và theo email.',
+  })
+  @ApiNoContentResponse()
+  @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.TOO_MANY_REQUESTS)
+  forgotPassword(@Body() body: ForgotPasswordDto): Promise<void> {
+    return this.passwordReset.request(body);
+  }
+
+  @Public()
+  @AuthRateLimit()
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Đặt mật khẩu mới bằng token trong email',
+    description:
+      'Token sai, đã dùng hoặc hết hạn trả 400 AUTH_RESET_TOKEN_INVALID. Thành công thì mọi thiết bị bị đăng xuất; người dùng đăng nhập lại bằng mật khẩu mới.',
+  })
+  @ApiNoContentResponse()
+  @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.TOO_MANY_REQUESTS)
+  resetPassword(@Body() body: ResetPasswordDto): Promise<void> {
+    return this.passwordReset.reset(body);
+  }
 
   @Public()
   @AuthRateLimit()

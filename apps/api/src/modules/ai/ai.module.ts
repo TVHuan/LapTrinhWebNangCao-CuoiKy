@@ -6,6 +6,7 @@ import { CvFile } from '../cvs/entities/cv-file.entity';
 import { Job } from '../jobs/entities/job.entity';
 import { Position } from '../meta/entities/position.entity';
 import { Skill } from '../meta/entities/skill.entity';
+import { CandidateSkill } from '../profiles/entities/candidate-skill.entity';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { AiSettingsController } from './ai-settings.controller';
@@ -15,7 +16,15 @@ import { MultiLlmProvider } from './providers/multi-llm.provider';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([AiProviderSetting, CvDocument, CvFile, Job, Position, Skill]),
+    TypeOrmModule.forFeature([
+      AiProviderSetting,
+      CvDocument,
+      CvFile,
+      Job,
+      Position,
+      Skill,
+      CandidateSkill,
+    ]),
     CloudinaryModule,
   ],
   controllers: [AiController, AiSettingsController],

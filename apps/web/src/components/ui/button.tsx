@@ -17,12 +17,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-[#087f6b] !text-white hover:bg-[#066956]',
-  secondary: 'bg-[#edf7f3] !text-[#087f6b] hover:bg-[#dff1ea]',
+  primary: 'bg-[#0f5d4e] !text-white hover:bg-[#0b4a3e]',
+  secondary: 'bg-[#ecf3ef] !text-[#0f5d4e] hover:bg-[#e2ede7]',
   danger: 'bg-red-600 !text-white hover:bg-red-700',
   outline:
-    'border border-[#e1e9e5] bg-white !text-[#172c29] hover:border-[#087f6b] hover:!text-[#087f6b]',
-  ghost: '!text-[#172c29] hover:bg-[#edf7f3] hover:!text-[#087f6b]',
+    'border border-[#e1e9e5] bg-white !text-[#172c29] hover:border-[#0f5d4e] hover:!text-[#0f5d4e]',
+  ghost: '!text-[#172c29] hover:bg-[#ecf3ef] hover:!text-[#0f5d4e]',
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -43,7 +43,7 @@ export function buttonVariants({
 } = {}) {
   return cn(
     'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition',
-    'focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:ring-offset-2 focus-visible:outline-none',
+    'focus-visible:ring-2 focus-visible:ring-[#2f8a74] focus-visible:ring-offset-2 focus-visible:outline-none',
     'disabled:pointer-events-none disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],

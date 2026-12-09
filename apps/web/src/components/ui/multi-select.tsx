@@ -5,6 +5,7 @@ import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/providers/locale-provider';
 
 import type { SelectOption } from './select';
 
@@ -32,13 +33,17 @@ export function MultiSelect({
   label,
   hint,
   placeholder = 'Select options',
-  searchPlaceholder = 'Search options...',
-  emptyLabel = 'No options',
-  clearLabel = 'Clear',
+  searchPlaceholder: searchPlaceholderProp,
+  emptyLabel: emptyLabelProp,
+  clearLabel: clearLabelProp,
   className,
   disabled,
 }: MultiSelectProps) {
   const id = useId();
+  const vi = useLocale().locale === 'vi';
+  const searchPlaceholder = searchPlaceholderProp ?? (vi ? 'Tìm nhanh...' : 'Search...');
+  const emptyLabel = emptyLabelProp ?? (vi ? 'Không có lựa chọn phù hợp' : 'No matching options');
+  const clearLabel = clearLabelProp ?? (vi ? 'Xoá' : 'Clear');
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [internalValues, setInternalValues] = useState([...values]);
@@ -98,7 +103,7 @@ export function MultiSelect({
             disabled={disabled}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:outline-none focus-visible:border-[#087f6b] focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:outline-none focus-visible:border-[#0f5d4e] focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className={cn('truncate', selected.length === 0 && 'text-[#62736f]')}>
               {summary}
@@ -118,7 +123,7 @@ export function MultiSelect({
                 <span>{selected.length} selected</span>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 font-medium text-[#087f6b] hover:text-[#066956]"
+                  className="inline-flex items-center gap-1 font-medium text-[#0f5d4e] hover:text-[#0b4a3e]"
                   onClick={clear}
                 >
                   <X className="h-3.5 w-3.5" /> {clearLabel}
@@ -145,12 +150,12 @@ export function MultiSelect({
                   return (
                     <label
                       key={option.value}
-                      className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm hover:bg-[#edf7f3]"
+                      className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm hover:bg-[#ecf3ef]"
                     >
                       <span
                         className={cn(
                           'grid h-4 w-4 shrink-0 place-items-center rounded border border-[#b8c9c0]',
-                          checked && 'border-[#087f6b] bg-[#087f6b] text-white',
+                          checked && 'border-[#0f5d4e] bg-[#0f5d4e] text-white',
                         )}
                         aria-hidden="true"
                       >

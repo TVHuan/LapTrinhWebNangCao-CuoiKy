@@ -28,5 +28,6 @@
   "APPLICATION_STATUS_CONFLICT": "Trạng thái hồ sơ vừa được người khác thay đổi, vui lòng tải lại",
   "TOO_MANY_REQUESTS": "Bạn thao tác quá nhanh, vui lòng thử lại sau",
   "INTERNAL_ERROR": "Đã có lỗi xảy ra, vui lòng thử lại sau",
-  "SERVICE_UNAVAILABLE": "Hệ thống tạm thời không sẵn sàng, vui lòng thử lại sau"
+  "SERVICE_UNAVAILABLE": "Hệ thống tạm thời không sẵn sàng, vui lòng thử lại sau",
+  "AUTH_RESET_TOKEN_INVALID": "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu link mới."
 }

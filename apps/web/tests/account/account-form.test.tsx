@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 vi.mock('@/features/account/actions', () => ({ updateAccount: vi.fn() }));
+const searchParams = { current: new URLSearchParams() };
+vi.mock('next/navigation', () => ({ useSearchParams: () => searchParams.current }));
 import { AccountForm } from '@/features/account/account-form';
 import { updateAccount } from '@/features/account/actions';
 import type { MutationState } from '@/features/candidate/actions';
@@ -59,5 +61,11 @@ describe('account form feedback', () => {
     expect(screen.getByLabelText('Current password', { exact: true })).toHaveAccessibleDescription(
       'Incorrect password',
     );
+  });
+  it('shows the password success message after the post-change redirect', () => {
+    searchParams.current = new URLSearchParams('passwordChanged=1');
+    render(<AccountForm locale="vi" kind="password" user={authResponse.user} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Đã đổi mật khẩu');
+    searchParams.current = new URLSearchParams();
   });
 });

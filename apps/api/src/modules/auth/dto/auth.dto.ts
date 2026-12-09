@@ -1,5 +1,7 @@
 import {
   changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   googleLoginSchema,
   LOCALES,
   loginSchema,
@@ -52,3 +54,5 @@ export class AuthResponseDto extends createZodDto(
 ) {}
 
 export class AvatarResultDto extends createZodDto(z.object({ avatarUrl: z.url() })) {}
+export class ForgotPasswordDto extends createZodDto(forgotPasswordSchema) {}
+export class ResetPasswordDto extends createZodDto(resetPasswordSchema) {}

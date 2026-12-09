@@ -15,7 +15,7 @@ import { apiData, apiVoid } from '@/lib/api/server';
 import { errorMessage } from '@/lib/api/errors';
 import {
   contentToCanvasBlocks,
-  createSampleCvContent,
+  createEmptyCvContent,
   getTemplateByKey,
   profileToCvContent,
 } from './templates';
@@ -39,13 +39,14 @@ export async function createCvFromTemplateAction(
   const template = getTemplateByKey(templateKey);
   const mode = forceCanvas ? CvDocumentMode.CANVAS : template.mode;
 
-  let content = createSampleCvContent(locale);
+  // CV mới chỉ lấy dữ liệu thật của ứng viên; dữ liệu mẫu chỉ để xem trước trong thư viện mẫu.
+  let content = createEmptyCvContent();
   try {
     const profile = await apiData<CandidateProfile>('/me/profile', { token, locale });
     content = profileToCvContent(profile, user, locale, content);
   } catch {
-    content.personal.fullName = user.name || content.personal.fullName;
-    content.personal.email = user.email || content.personal.email;
+    content.personal.fullName = user.name;
+    content.personal.email = user.email;
   }
 
   const payload: CreateCvDocumentInput = {

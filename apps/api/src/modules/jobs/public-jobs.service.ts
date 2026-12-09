@@ -41,6 +41,14 @@ const RECOMMENDED_LIMIT = 20;
 /** Trọng số của một kỹ năng tin trong SQL, khớp MATCH_WEIGHT của hàm matchScore. */
 const SKILL_WEIGHT = `(CASE WHEN js.isRequired THEN ${MATCH_WEIGHT.REQUIRED} ELSE ${MATCH_WEIGHT.PREFERRED} END)`;
 const SKILL_OWNED = 'js.skillId IN (:...skillIds)';
+/** Cộng thêm vào điểm xếp hạng gợi ý (không đổi matchScore trả ra). */
+const LOCATION_BOOST = 0.15;
+const POSITION_BOOST = 0.25;
+const PROFILE_LOCATION =
+  'SELECT p.location_id FROM candidate_profiles p WHERE p.user_id = :candidateId';
+const INTEREST_POSITIONS = `SELECT j2.position_id FROM jobs j2 WHERE j2.position_id IS NOT NULL AND (
+  j2.id IN (SELECT a2.job_id FROM applications a2 WHERE a2.candidate_id = :candidateId)
+  OR j2.id IN (SELECT s2.job_id FROM saved_jobs s2 WHERE s2.candidate_id = :candidateId))`;
 
 /** shortId là đoạn cuối của slug (`thuc-tap-backend-a1b2c3` → `a1b2c3`). */
 export function shortIdFromSlug(slug: string): string | null {
@@ -298,7 +306,8 @@ export class PublicJobsService {
 
   /**
    * Gợi ý việc (mục 5.7): tin công khai có ít nhất 1 kỹ năng trùng với hồ sơ, bỏ tin đã nộp (kể cả
-   * đã rút), điểm cao trước, bằng điểm thì tin mới đăng trước; tối đa 20 tin. SQL tính điểm (chưa
+   * đã rút), xếp theo độ khớp cộng ưu tiên cùng tỉnh và cùng vị trí với tin đã nộp/lưu, bằng
+   * điểm thì tin mới đăng trước; tối đa 20 tin. SQL tính điểm (chưa
    * làm tròn) chỉ để sắp xếp; điểm trả ra tính lại bằng hàm matchScore dùng chung với frontend.
    */
   async recommended(candidateId: string, lang: Locale): Promise<RecommendedJob[]> {
@@ -322,9 +331,19 @@ export class PublicJobsService {
         'EXISTS (SELECT 1 FROM job_skills matched WHERE matched.job_id = job.id AND matched.skill_id IN (:...skillIds))',
       )
       .setParameter('skillIds', skillIds)
+      // Điểm xếp hạng = độ khớp kỹ năng + ưu tiên cùng tỉnh với hồ sơ + cùng vị trí với các tin
+      // ứng viên đã nộp/đã lưu (tin chỉ trùng 1 kỹ năng chung như SQL không vượt lên tin đúng nghề).
+      .addSelect(
+        `SUM(CASE WHEN ${SKILL_OWNED} THEN ${SKILL_WEIGHT} ELSE 0 END)::numeric / SUM(${SKILL_WEIGHT})
+         + CASE WHEN job.locationId IS NOT NULL AND job.locationId = (${PROFILE_LOCATION}) THEN ${LOCATION_BOOST} ELSE 0 END
+         + CASE WHEN job.positionId IN (${INTEREST_POSITIONS}) THEN ${POSITION_BOOST} ELSE 0 END`,
+        'rank',
+      )
+      .setParameter('candidateId', candidateId)
       .groupBy('job.id')
       .having(`COUNT(*) FILTER (WHERE ${SKILL_OWNED}) > 0`)
-      .orderBy('ratio', 'DESC')
+      .orderBy('rank', 'DESC')
+      .addOrderBy('ratio', 'DESC')
       .addOrderBy('job.publishedAt', 'DESC')
       .addOrderBy('job.id', 'ASC')
       .limit(RECOMMENDED_LIMIT)

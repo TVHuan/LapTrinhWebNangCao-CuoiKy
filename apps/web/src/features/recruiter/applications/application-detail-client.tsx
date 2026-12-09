@@ -11,6 +11,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Pagination } from '@/components/ui/pagination';
 import { Textarea } from '@/components/ui/textarea';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
+import { Input } from '@/components/ui/input';
+import { InterviewSummary } from '@/features/applications/interview-summary';
 import enRecruiter from '@/messages/en/recruiter.json';
 import enUi from '@/messages/en/ui.json';
 import viRecruiter from '@/messages/vi/recruiter.json';
@@ -26,6 +29,8 @@ import type {
   ApplicationNote,
   Paginated,
   ApplicationStatus,
+  InterviewMode,
+  InterviewSchedule,
   Locale,
   RecruiterApplication,
 } from '@ltwnc/shared';
@@ -34,6 +39,12 @@ import type { FormEvent } from 'react';
 export interface ApplicationDetailClientProps {
   locale: Locale;
   application: RecruiterApplication;
+}
+
+/** "2022-09" → "09/2022". */
+function formatYearMonth(value: string): string {
+  const [year, month] = value.split('-');
+  return month ? `${month}/${year}` : value;
 }
 
 export function ApplicationDetailClient({ locale, application }: ApplicationDetailClientProps) {
@@ -81,6 +92,39 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
   const [pendingStatus, setPendingStatus] = useState<ApplicationStatus | null>(null);
   const [statusNote, setStatusNote] = useState('');
   const [statusBusy, setStatusBusy] = useState(false);
+  const [interviewAt, setInterviewAt] = useState('');
+  const [interviewMode, setInterviewMode] = useState<InterviewMode>('ONSITE');
+  const [interviewLocation, setInterviewLocation] = useState('');
+  const [interviewErrors, setInterviewErrors] = useState<{ at?: string; location?: string }>({});
+
+  function resetStatusDialog() {
+    setPendingStatus(null);
+    setStatusNote('');
+    setInterviewAt('');
+    setInterviewMode('ONSITE');
+    setInterviewLocation('');
+    setInterviewErrors({});
+  }
+
+  /** Lịch phỏng vấn bắt buộc khi mời phỏng vấn; trả null và hiện lỗi nếu chưa hợp lệ. */
+  function readInterview(): InterviewSchedule | null | false {
+    if (pendingStatus !== 'INTERVIEW') return null;
+    const errors: { at?: string; location?: string } = {};
+    const at = interviewAt ? new Date(interviewAt) : null;
+    if (!at || Number.isNaN(at.getTime())) errors.at = msg.applications.interviewAtRequired;
+    else if (at.getTime() <= Date.now()) errors.at = msg.applications.interviewAtFuture;
+    const location = interviewLocation.trim();
+    if (location.length < 2)
+      errors.location =
+        interviewMode === 'ONLINE'
+          ? msg.applications.interviewLinkRequired
+          : msg.applications.interviewPlaceRequired;
+    else if (interviewMode === 'ONLINE' && !/^https?:\/\/\S+$/i.test(location))
+      errors.location = msg.applications.interviewLinkInvalid;
+    setInterviewErrors(errors);
+    if (errors.at || errors.location || !at) return false;
+    return { at: at.toISOString(), mode: interviewMode, location };
+  }
 
   const [internalNote, setInternalNote] = useState('');
   const [noteBusy, setNoteBusy] = useState(false);
@@ -88,10 +132,13 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
   async function handleConfirmStatus() {
     if (!pendingStatus) return;
+    const interview = readInterview();
+    if (interview === false) return;
     setStatusBusy(true);
     const res = await changeApplicationStatusAction(locale, application.id, {
       to: pendingStatus,
       note: statusNote.trim() || null,
+      interview,
     });
     setStatusBusy(false);
 
@@ -104,7 +151,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
         res.error?.code === ErrorCode.APPLICATION_INVALID_TRANSITION
       ) {
         toast.error(msg.applications.conflictError);
-        setPendingStatus(null);
+        resetStatusDialog();
         router.refresh();
         return;
       }
@@ -112,8 +159,8 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
       return;
     }
 
-    setPendingStatus(null);
-    setStatusNote('');
+    toast.success(msg.applications.statusUpdated);
+    resetStatusDialog();
   }
 
   async function handleAddNote(event: FormEvent) {
@@ -158,9 +205,9 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
         />
       </div>
 
-      <p className="rounded-xl border border-[#b7d8cb] bg-[#edf7f3] px-4 py-2.5 text-xs text-[#087f6b]">
+      <p className="rounded-xl border border-[#bcd3c9] bg-[#ecf3ef] px-4 py-2.5 text-xs text-[#0f5d4e]">
         {msg.applications.snapshotNotice} (
-        {new Date(application.snapshotTakenAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')})
+        {new Date(application.snapshotTakenAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')})
       </p>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -187,6 +234,26 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
             {profile.basic && (
               <div className="text-sm">
                 <p className="font-medium">{profile.basic.headline}</p>
+                {(profile.basic.phone || profile.basic.links.length > 0) && (
+                  <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                    {profile.basic.phone && (
+                      <a className="hover:underline" href={`tel:${profile.basic.phone}`}>
+                        {locale === 'en' ? 'Phone' : 'SĐT'}: {profile.basic.phone}
+                      </a>
+                    )}
+                    {profile.basic.links.map((link) => (
+                      <a
+                        key={link.url}
+                        className="text-[#0f5d4e] hover:underline"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </p>
+                )}
                 {profile.basic.about && (
                   <p className="mt-1 text-slate-600 dark:text-slate-400">{profile.basic.about}</p>
                 )}
@@ -203,7 +270,14 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
                     <li key={idx} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">
                       <p className="font-medium">{edu.school}</p>
                       <p className="text-xs text-slate-600 dark:text-slate-400">
-                        {edu.major} ({edu.startDate} – {edu.endDate ?? 'Present'})
+                        {[edu.degree, edu.major].filter(Boolean).join(' · ')} (
+                        {formatYearMonth(edu.startDate)} –{' '}
+                        {edu.endDate
+                          ? formatYearMonth(edu.endDate)
+                          : locale === 'en'
+                            ? 'Present'
+                            : 'Hiện tại'}
+                        ){edu.gpa != null && <> · GPA {edu.gpa}</>}
                       </p>
                     </li>
                   ))}
@@ -254,15 +328,18 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
             <h2 className="text-base font-semibold">{msg.applications.timeline}</h2>
             <ul className="space-y-3">
               {application.history.map((item, idx) => (
-                <li key={idx} className="border-l-2 border-[#087f6b] pl-3 text-sm">
+                <li key={idx} className="border-l-2 border-[#0f5d4e] pl-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">
                       {msg.statuses[item.toStatus as keyof typeof msg.statuses]}
                     </span>
                     <time className="text-xs text-slate-500">
-                      {new Date(item.changedAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                      {new Date(item.changedAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
                     </time>
                   </div>
+                  {item.interview && (
+                    <InterviewSummary interview={item.interview} locale={locale} />
+                  )}
                   {item.note && (
                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{item.note}</p>
                   )}
@@ -313,7 +390,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
                   <div className="flex justify-between gap-2 text-slate-500">
                     <span className="font-medium">{note.author?.name ?? '—'}</span>
                     <time>
-                      {new Date(note.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                      {new Date(note.createdAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
                     </time>
                   </div>
                   <p className="mt-1 whitespace-pre-wrap text-sm">{note.content}</p>
@@ -344,12 +421,70 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
         cancelLabel={ui.cancel}
         destructive={pendingStatus === 'FAILED'}
         loading={statusBusy}
-        onCancel={() => {
-          setPendingStatus(null);
-          setStatusNote('');
-        }}
+        onCancel={resetStatusDialog}
         onConfirm={handleConfirmStatus}
       >
+        {pendingStatus === 'INTERVIEW' && (
+          <div className="mb-3 space-y-3">
+            <DateTimePicker
+              label={msg.applications.interviewAt}
+              locale={locale}
+              value={interviewAt}
+              minDate={new Date()}
+              error={interviewErrors.at}
+              onChange={(value) => {
+                setInterviewAt(value);
+                setInterviewErrors((current) => ({ ...current, at: undefined }));
+              }}
+            />
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium">
+                {msg.applications.interviewMode}
+              </legend>
+              <div className="flex gap-2" role="radiogroup">
+                {(['ONSITE', 'ONLINE'] as const).map((mode) => (
+                  <label
+                    key={mode}
+                    className="flex flex-1 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[color-mix(in_oklab,var(--primary)_8%,transparent)]"
+                  >
+                    <input
+                      type="radio"
+                      name="interviewMode"
+                      value={mode}
+                      checked={interviewMode === mode}
+                      onChange={() => {
+                        setInterviewMode(mode);
+                        setInterviewErrors((current) => ({ ...current, location: undefined }));
+                      }}
+                    />
+                    {mode === 'ONSITE'
+                      ? msg.applications.interviewOnsite
+                      : msg.applications.interviewOnline}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Input
+              label={
+                interviewMode === 'ONLINE'
+                  ? msg.applications.interviewLink
+                  : msg.applications.interviewPlace
+              }
+              placeholder={
+                interviewMode === 'ONLINE'
+                  ? 'https://meet.google.com/abc-defg-hij'
+                  : msg.applications.interviewPlacePlaceholder
+              }
+              value={interviewLocation}
+              maxLength={300}
+              error={interviewErrors.location}
+              onChange={(event) => {
+                setInterviewLocation(event.target.value);
+                setInterviewErrors((current) => ({ ...current, location: undefined }));
+              }}
+            />
+          </div>
+        )}
         <Textarea
           label={msg.applications.candidateNoteLabel}
           rows={3}
