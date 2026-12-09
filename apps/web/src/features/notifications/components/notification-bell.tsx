@@ -13,7 +13,9 @@ import enNotifications from '@/messages/en/notifications.json';
 import viNotifications from '@/messages/vi/notifications.json';
 
 import { markAllNotificationsReadAction, markNotificationReadAction } from '../actions';
+import { toast } from 'sonner';
 import { fetchNotifications } from '../client';
+import { formatRelativeTime } from '@/lib/relative-time';
 import { getNotificationHref } from '../notification-link';
 import { useNotificationStream } from '../use-notification-stream';
 
@@ -88,6 +90,20 @@ export function NotificationBell({
       }
     },
   });
+
+  // Số chưa đọc tăng trong lúc đang xem trang (qua SSE) thì báo toast, kèm nút mở danh sách.
+  const previousUnread = useRef<number | null>(null);
+  useEffect(() => {
+    const previous = previousUnread.current;
+    previousUnread.current = unreadCount;
+    if (previous === null || unreadCount <= previous || open) return;
+    toast(locale === 'vi' ? 'Bạn có thông báo mới' : 'You have a new notification', {
+      action: {
+        label: locale === 'vi' ? 'Xem' : 'View',
+        onClick: () => setOpen(true),
+      },
+    });
+  }, [unreadCount, open, locale]);
 
   useEffect(() => {
     if (!open) return;
@@ -244,6 +260,15 @@ export function NotificationBell({
                         )}
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-xs text-[#62736f]">{item.body}</p>
+                      <time
+                        dateTime={item.createdAt}
+                        title={new Date(item.createdAt).toLocaleString(
+                          locale === 'vi' ? 'vi-VN' : 'en-GB',
+                        )}
+                        className="mt-1 block text-[11px] text-[#7a8a85]"
+                      >
+                        {formatRelativeTime(item.createdAt, locale)}
+                      </time>
                     </button>
                   </li>
                 ))}
