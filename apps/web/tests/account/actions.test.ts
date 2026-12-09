@@ -1,17 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('@/lib/auth/require-user', () => ({ requireUser: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  redirect: vi.fn((url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
+  }),
+}));
+vi.mock('next/headers', () => ({
+  headers: vi.fn(async () => new Headers({ referer: 'http://localhost:3000/vi/candidate' })),
+}));
 vi.mock('@/lib/api/server', () => ({ apiData: vi.fn(), apiVoid: vi.fn() }));
-vi.mock('@/auth', () => ({ updateSession: vi.fn(), signOut: vi.fn() }));
-import { requireUser } from '@/lib/auth/require-user';
+vi.mock('@/auth', () => ({ auth: vi.fn(), updateSession: vi.fn(), signOut: vi.fn() }));
+import { redirect } from 'next/navigation';
 import { apiData, apiVoid } from '@/lib/api/server';
-import { updateSession, signOut } from '@/auth';
+import { auth, updateSession, signOut } from '@/auth';
 import { updateAccount } from '@/features/account/actions';
 import { authResponse } from '../platform/fixtures';
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(requireUser).mockResolvedValue({ user: authResponse.user, token: 'private' });
+  // auth() có nhiều overload (middleware/route handler); test chỉ cần dạng trả phiên.
+  vi.mocked(auth as unknown as () => Promise<unknown>).mockResolvedValue({
+    backend: { ...authResponse, accessToken: 'private' },
+  });
   vi.mocked(apiData).mockResolvedValue({});
 });
 describe('account security and preferences', () => {
@@ -45,14 +55,18 @@ describe('account security and preferences', () => {
     const form = new FormData();
     form.set('currentPassword', 'OldPass12');
     form.set('newPassword', 'NewPass34');
-    expect((await updateAccount('vi', 'password', {}, form)).success).toBeTruthy();
+    // Đổi xong chuyển về đúng trang đang mở để render với phiên mới, không render lại tại chỗ.
+    await expect(updateAccount('vi', 'password', {}, form)).rejects.toThrow(
+      'NEXT_REDIRECT /vi/candidate?passwordChanged=1',
+    );
     expect(updateSession).toHaveBeenCalledWith({ backend: authResponse });
+    expect(redirect).toHaveBeenCalledTimes(1);
   });
   it('supports a Google account setting its first password', async () => {
     vi.mocked(apiData).mockResolvedValue(authResponse);
     const form = new FormData();
     form.set('newPassword', 'FirstPass12');
-    await updateAccount('en', 'password', {}, form);
+    await expect(updateAccount('en', 'password', {}, form)).rejects.toThrow('NEXT_REDIRECT');
     expect(apiData).toHaveBeenCalledWith(
       '/auth/me/password',
       expect.objectContaining({ body: { newPassword: 'FirstPass12' } }),
