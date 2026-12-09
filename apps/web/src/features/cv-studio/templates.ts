@@ -49,7 +49,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     },
     badge: { vi: 'Đề xuất', en: 'Recommended' },
     defaultTheme: {
-      primaryColor: '#047857',
+      primaryColor: '#0f5d4e',
       fontFamily: 'sans',
       fontSize: 'md',
       lineHeight: 1.45,
@@ -65,7 +65,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
       en: 'Clean single-column layout focused on clear readability and concise content.',
     },
     defaultTheme: {
-      primaryColor: '#0f766e',
+      primaryColor: '#0f5d4e',
       fontFamily: 'sans',
       fontSize: 'md',
       lineHeight: 1.5,
@@ -131,7 +131,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     },
     badge: { vi: 'Canvas', en: 'Canvas' },
     defaultTheme: {
-      primaryColor: '#047857',
+      primaryColor: '#0f5d4e',
       fontFamily: 'sans',
       fontSize: 'md',
       lineHeight: 1.45,
@@ -140,8 +140,8 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
 ];
 
 export const CV_COLOR_PRESETS = [
-  '#047857',
-  '#0f766e',
+  '#0f5d4e',
+  '#0f5d4e',
   '#475569',
   '#1d4ed8',
   '#7c3aed',

@@ -35,7 +35,7 @@ export default async function NewRecruiterJobPage({
         action={
           <Link
             href={`/${locale}/recruiter/company`}
-            className="inline-flex rounded-lg bg-[#087f6b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066b5a]"
+            className="inline-flex rounded-lg bg-[#0f5d4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066b5a]"
           >
             {msg.jobs.goToCompany}
           </Link>

@@ -90,7 +90,7 @@ export function FileUpload({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="shrink-0 rounded-md bg-[#edf7f3] px-3 py-1.5 text-xs font-semibold text-[#087f6b] transition hover:bg-[#dff1ea] disabled:cursor-not-allowed"
+          className="shrink-0 rounded-md bg-[#ecf3ef] px-3 py-1.5 text-xs font-semibold text-[#0f5d4e] transition hover:bg-[#e2ede7] disabled:cursor-not-allowed"
         >
           {vi ? 'Chọn tệp' : 'Choose file'}
         </button>

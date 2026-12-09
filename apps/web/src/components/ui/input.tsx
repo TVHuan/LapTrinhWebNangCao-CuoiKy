@@ -22,7 +22,7 @@ export function Input({ label, error, hint, className, id, ...props }: InputProp
       id={inputId}
       className={cn(
         'h-11 w-full rounded-lg border border-[#cfdcd3] bg-white px-3 text-sm text-[#172c29] shadow-sm outline-none transition',
-        'placeholder:text-[#62736f] focus-visible:outline-none focus:border-[#087f6b] focus:ring-0',
+        'placeholder:text-[#62736f] focus-visible:outline-none focus:border-[#0f5d4e] focus:ring-0',
         'disabled:cursor-not-allowed disabled:opacity-50',
         error && 'border-red-500 focus:border-red-500 focus:ring-0',
         className,

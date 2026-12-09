@@ -94,7 +94,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
           <p className="font-semibold text-[#172c29]">{row.title}</p>
           {row.titleEn && <p className="text-xs text-[#546b61]">{row.titleEn}</p>}
           <div className="flex items-center gap-1.5 text-xs font-medium text-[#52675c]">
-            <Building2 className="h-3.5 w-3.5 shrink-0 text-[#087f6b]" />
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
             <span>{row.company.name}</span>
           </div>
         </div>
@@ -150,7 +150,7 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
           <Briefcase className="h-5 w-5" />
         </div>
         <div>

@@ -77,7 +77,7 @@ export function BrandLogo({
             TEXT_CLASSES[size],
           )}
         >
-          Intern<span className="text-[#009975]">path</span>
+          Intern<span className="text-[#0f5d4e]">path</span>
         </span>
       )}
     </span>

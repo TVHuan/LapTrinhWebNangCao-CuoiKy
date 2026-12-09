@@ -11,8 +11,16 @@
   position: static;
 }
 .hero-profile-cta .btn {
-  background: #d9ecac;
-  color: #24452d;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s var(--ease-out);
+}
+.hero-profile-cta .btn:hover {
+  background: #c75a26;
+  transform: translateY(-1px);
 }
 @media (max-width: 800px) {
   .hero .hero-art {

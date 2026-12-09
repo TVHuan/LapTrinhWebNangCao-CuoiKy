@@ -159,14 +159,14 @@ export function NotificationBell({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={handleTogglePopover}
-        className="relative inline-flex items-center gap-1.5 rounded-lg border border-[#e1e9e5] bg-white px-2.5 py-2 text-sm text-[#172c29] hover:border-[#087f6b] hover:text-[#087f6b] focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none"
+        className="relative inline-flex items-center gap-1.5 rounded-lg border border-[#e1e9e5] bg-white px-2.5 py-2 text-sm text-[#172c29] hover:border-[#0f5d4e] hover:text-[#0f5d4e] focus-visible:ring-2 focus-visible:ring-[#2f8a74] focus-visible:outline-none"
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         {!compact && <span className="hidden sm:inline">{labels.bellLabel}</span>}
         {unreadCount > 0 && (
           <span
             aria-label={labels.unreadCount.replace('{count}', String(unreadCount))}
-            className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#087f6b] px-1.5 py-0.5 text-[11px] font-semibold text-white"
+            className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#0f5d4e] px-1.5 py-0.5 text-[11px] font-semibold text-white"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
@@ -186,11 +186,11 @@ export function NotificationBell({
                 type="button"
                 disabled={busyAll}
                 onClick={handleMarkAllRead}
-                className="text-xs font-semibold text-[#087f6b] hover:underline"
+                className="text-xs font-semibold text-[#0f5d4e] hover:underline"
               >
                 {busyAll && (
                   <Spinner
-                    className="mr-1 text-[#087f6b]"
+                    className="mr-1 text-[#0f5d4e]"
                     label={locale === 'vi' ? 'Đang xử lý' : 'Working'}
                   />
                 )}
@@ -228,8 +228,8 @@ export function NotificationBell({
                       type="button"
                       onClick={() => handleSelectItem(item)}
                       disabled={openingId !== null}
-                      className={`w-full rounded-lg px-3 py-2.5 text-left transition hover:bg-[#fbfcfb] ${
-                        item.readAt ? 'opacity-75' : 'bg-[#edf7f3]'
+                      className={`w-full rounded-lg px-3 py-2.5 text-left transition hover:bg-[#fafaf7] ${
+                        item.readAt ? 'opacity-75' : 'bg-[#ecf3ef]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -240,7 +240,7 @@ export function NotificationBell({
                           )}
                         </div>
                         {!item.readAt && (
-                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#087f6b]" />
+                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0f5d4e]" />
                         )}
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-xs text-[#62736f]">{item.body}</p>
@@ -255,7 +255,7 @@ export function NotificationBell({
             <Link
               href={`/${locale}/notifications`}
               onClick={() => setOpen(false)}
-              className="text-xs font-semibold text-[#087f6b] hover:underline"
+              className="text-xs font-semibold text-[#0f5d4e] hover:underline"
             >
               {labels.viewAll}
             </Link>

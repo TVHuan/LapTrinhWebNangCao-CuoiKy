@@ -90,7 +90,7 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
     <div className="space-y-6" aria-busy={isNavigating || undefined}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
             <LayoutDashboard className="h-5 w-5" />
           </div>
           <div>
@@ -163,7 +163,7 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
         <section className="space-y-3 rounded-2xl border border-[#e1e9e5] bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-[#087f6b]" />
+              <Trophy className="h-4 w-4 text-[#0f5d4e]" />
               <h2 className="text-base font-semibold text-[#172c29]">
                 {msg.dashboard.topCompanies}
               </h2>

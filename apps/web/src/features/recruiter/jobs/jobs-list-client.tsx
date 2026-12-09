@@ -124,7 +124,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
         <div className="space-y-1">
           <Link
             href={`/${locale}/recruiter/jobs/${row.id}/edit`}
-            className="font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
+            className="font-semibold text-[#172c29] transition hover:text-[#0f5d4e] hover:underline"
           >
             {row.title}
           </Link>
@@ -224,7 +224,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
             <Briefcase className="h-5 w-5" />
           </div>
           <div>
@@ -266,9 +266,9 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
               onClick={() => selectTab(tab.status)}
               className={cn(
                 'rounded-lg px-3.5 py-2 text-sm font-semibold transition',
-                'focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none',
+                'focus-visible:ring-2 focus-visible:ring-[#2f8a74] focus-visible:outline-none',
                 isActive
-                  ? 'bg-[#087f6b] text-white shadow-xs'
+                  ? 'bg-[#0f5d4e] text-white shadow-xs'
                   : 'text-[#52675c] hover:bg-white hover:text-[#172c29]',
               )}
             >

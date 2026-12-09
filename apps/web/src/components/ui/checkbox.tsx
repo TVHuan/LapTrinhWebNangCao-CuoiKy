@@ -31,7 +31,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           aria-invalid={Boolean(error)}
           aria-describedby={hint || error ? descriptionId : undefined}
           className={cn(
-            'h-4 w-4 shrink-0 rounded border-[#cfdcd3] accent-[#087f6b] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#087f6b]/30',
+            'h-4 w-4 shrink-0 rounded border-[#cfdcd3] accent-[#0f5d4e] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0f5d4e]/30',
             'disabled:cursor-not-allowed disabled:opacity-50',
             className,
           )}

@@ -38,7 +38,7 @@ export default async function CvTemplatesPage({
         </span>
       </nav>
 
-      <header className="mb-7 rounded-2xl border border-[#dce8e3] bg-gradient-to-r from-white via-[#f2fbf7] to-white p-6 sm:p-8">
+      <header className="mb-7 rounded-2xl border border-[#dce8e3] bg-gradient-to-r from-white via-[#f3f7f4] to-white p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold tracking-tight text-[#0f172a] sm:text-3xl">
           {vi ? (
             <>

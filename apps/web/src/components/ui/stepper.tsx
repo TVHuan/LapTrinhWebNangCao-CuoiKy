@@ -29,8 +29,8 @@ export function Stepper({ steps, currentIndex, className }: StepperProps) {
             <span
               className={cn(
                 'flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold',
-                state === 'done' && 'border-[#087f6b] bg-[#087f6b] text-white',
-                state === 'current' && 'border-[#15957b] bg-[#e9f4ed] text-[#087f6b]',
+                state === 'done' && 'border-[#0f5d4e] bg-[#0f5d4e] text-white',
+                state === 'current' && 'border-[#1f7a67] bg-[#ecf3ef] text-[#0f5d4e]',
                 state === 'todo' && 'border-[#cfdcd3] text-[#62736f]',
               )}
             >

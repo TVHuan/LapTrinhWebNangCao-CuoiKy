@@ -368,7 +368,7 @@ export function CanvasStage({
                 color: 'inherit',
                 fontSize: s.fontSize ?? 12,
                 lineHeight: 1.45,
-                border: '1px solid #047857',
+                border: '1px solid #0f5d4e',
                 borderRadius: 4,
                 padding: 4,
                 outline: 'none',
@@ -428,7 +428,7 @@ export function CanvasStage({
                 color: s.textColor || '#0f172a',
                 fontSize: s.fontSize ?? 13,
                 lineHeight: 1.45,
-                border: '1px solid #047857',
+                border: '1px solid #0f5d4e',
                 borderRadius: 4,
                 padding: 4,
                 outline: 'none',
@@ -472,7 +472,7 @@ export function CanvasStage({
               color: 'inherit',
               fontSize: s.fontSize ?? 13,
               lineHeight: 1.45,
-              border: '1px solid #047857',
+              border: '1px solid #0f5d4e',
               borderRadius: 4,
               padding: 4,
               outline: 'none',
@@ -576,7 +576,7 @@ export function CanvasStage({
               top: 0,
               bottom: 0,
               width: 1,
-              borderLeft: '1.5px dashed #047857',
+              borderLeft: '1.5px dashed #0f5d4e',
               zIndex: 98,
               pointerEvents: 'none',
             }}
@@ -590,7 +590,7 @@ export function CanvasStage({
               left: 0,
               right: 0,
               height: 1,
-              borderTop: '1.5px dashed #047857',
+              borderTop: '1.5px dashed #0f5d4e',
               zIndex: 98,
               pointerEvents: 'none',
             }}
@@ -625,7 +625,7 @@ export function CanvasStage({
               padding: s.padding ?? 0,
               boxSizing: 'border-box',
               cursor: editingId === block.id ? 'text' : 'move',
-              outline: isSelected ? '2px solid #047857' : '1px dashed transparent',
+              outline: isSelected ? '2px solid #0f5d4e' : '1px dashed transparent',
               outlineOffset: isSelected ? 1 : 0,
               border:
                 block.type === CvCanvasBlockType.SHAPE && s.borderColor
@@ -728,7 +728,7 @@ export function CanvasStage({
                         position: 'absolute',
                         ...pos,
                         background: '#ffffff',
-                        border: '2px solid #047857',
+                        border: '2px solid #0f5d4e',
                         cursor,
                         zIndex: 99,
                       }}

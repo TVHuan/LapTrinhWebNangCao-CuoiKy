@@ -153,7 +153,7 @@ export function AdminCatalogsClient({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
             <FolderKanban className="h-5 w-5" />
           </div>
           <div>
@@ -199,9 +199,9 @@ export function AdminCatalogsClient({
               }}
               className={cn(
                 'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition',
-                'focus-visible:ring-2 focus-visible:ring-[#19a58d] focus-visible:outline-none',
+                'focus-visible:ring-2 focus-visible:ring-[#2f8a74] focus-visible:outline-none',
                 active
-                  ? 'bg-[#087f6b] text-white shadow-xs'
+                  ? 'bg-[#0f5d4e] text-white shadow-xs'
                   : 'text-[#52675c] hover:bg-white hover:text-[#172c29]',
               )}
             >
@@ -210,7 +210,7 @@ export function AdminCatalogsClient({
               <span
                 className={cn(
                   'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-                  active ? 'bg-white/20 text-white' : 'bg-[#e9f4ed] text-[#087f6b]',
+                  active ? 'bg-white/20 text-white' : 'bg-[#ecf3ef] text-[#0f5d4e]',
                 )}
               >
                 {count}
@@ -242,10 +242,10 @@ export function AdminCatalogsClient({
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="min-w-0 overflow-hidden rounded-2xl border border-[#e1e9e5] bg-white shadow-xs">
-          <div className="space-y-3 border-b border-[#e1e9e5] bg-[#fbfcfb] p-4">
+          <div className="space-y-3 border-b border-[#e1e9e5] bg-[#fafaf7] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ActiveIcon className="h-4 w-4 text-[#087f6b]" />
+                <ActiveIcon className="h-4 w-4 text-[#0f5d4e]" />
                 <h2 className="text-base font-semibold text-[#172c29]">{labels[kind]}</h2>
               </div>
               <span className="rounded-full bg-[#f3f6f4] px-2.5 py-0.5 text-xs font-medium text-[#546b61]">
@@ -320,7 +320,7 @@ export function AdminCatalogsClient({
                         key={item.id}
                         className={cn(
                           'transition-colors',
-                          isEditing ? 'bg-[#edf7f3]/70' : 'hover:bg-[#fbfcfb]',
+                          isEditing ? 'bg-[#ecf3ef]/70' : 'hover:bg-[#fafaf7]',
                         )}
                       >
                         <td className="px-4 py-3">
@@ -419,9 +419,9 @@ export function AdminCatalogsClient({
           onSubmit={save}
           className="overflow-hidden rounded-2xl border border-[#e1e9e5] bg-white shadow-xs xl:sticky xl:top-6"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-[#e1e9e5] bg-[#fbfcfb] px-5 py-4">
+          <div className="flex items-center justify-between gap-2 border-b border-[#e1e9e5] bg-[#fafaf7] px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edf7f3] text-[#087f6b]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ecf3ef] text-[#0f5d4e]">
                 {editing ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
               </div>
               <div>

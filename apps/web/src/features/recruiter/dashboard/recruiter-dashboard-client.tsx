@@ -52,7 +52,7 @@ export function RecruiterDashboardClient({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/${locale}/recruiter/jobs/${row.jobId}/applications`}
-            className="font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
+            className="font-semibold text-[#172c29] transition hover:text-[#0f5d4e] hover:underline"
           >
             {row.title}
           </Link>
@@ -106,7 +106,7 @@ export function RecruiterDashboardClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
             <LayoutDashboard className="h-5 w-5" />
           </div>
           <div>
@@ -148,7 +148,7 @@ export function RecruiterDashboardClient({
 
       <section className="space-y-3 rounded-2xl border border-[#e1e9e5] bg-white p-5 shadow-xs">
         <div className="flex items-center gap-2">
-          <Briefcase className="h-4 w-4 text-[#087f6b]" />
+          <Briefcase className="h-4 w-4 text-[#0f5d4e]" />
           <h2 className="text-base font-semibold text-[#172c29]">{msg.dashboard.jobsTableTitle}</h2>
         </div>
         <DataTable

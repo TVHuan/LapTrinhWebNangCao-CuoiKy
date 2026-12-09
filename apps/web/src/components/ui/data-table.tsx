@@ -79,7 +79,7 @@ export function DataTable<T>({
           </thead>
           <tbody className="divide-y divide-[#e1e9e5]">
             {rows.map((row) => (
-              <tr key={getRowKey(row)} className="transition-colors hover:bg-[#fbfcfb]">
+              <tr key={getRowKey(row)} className="transition-colors hover:bg-[#fafaf7]">
                 {columns.map((column) => (
                   <td key={column.key} className={`px-4 py-3 align-top ${column.className ?? ''}`}>
                     {column.render(row)}

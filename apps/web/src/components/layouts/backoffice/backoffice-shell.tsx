@@ -177,7 +177,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             <BrandLogo size="sm" />
           </Link>
           <div>
-            <span className="inline-block rounded-md bg-[#edf5ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#28644b]">
+            <span className="inline-block rounded-md bg-[#ecf3ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#0f5d4e]">
               {roleLabels[user.role]}
             </span>
           </div>
@@ -196,8 +196,8 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
                 aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] transition ${
                   active
-                    ? 'bg-[#e9f4ed] font-semibold text-[#087f6b]'
-                    : 'text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]'
+                    ? 'bg-[#ecf3ef] font-semibold text-[#0f5d4e]'
+                    : 'text-[#52675c] hover:bg-[#ecf3ef] hover:text-[#0f5d4e]'
                 }`}
               >
                 {item.icon}
@@ -214,7 +214,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             `/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`,
           )}`}
           onClick={() => setDrawerOpen(false)}
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#52675c] hover:bg-[#edf7f3] hover:text-[#087f6b]"
+          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#52675c] hover:bg-[#ecf3ef] hover:text-[#0f5d4e]"
         >
           <User className="h-4 w-4" />
           <span>{user.role === Role.ADMIN ? adminNav.account : recruiterNav.account}</span>
@@ -249,7 +249,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   );
 
   return (
-    <div className="flex min-h-screen bg-[#fbfcfb] text-[#172c29]">
+    <div className="flex min-h-screen bg-[#fafaf7] text-[#172c29]">
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start border-r border-[#e1e9e5] bg-white lg:flex">
         {sidebarContent}
       </aside>
@@ -268,7 +268,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
                 type="button"
                 aria-label={ui.closeMenu}
                 onClick={() => setDrawerOpen(false)}
-                className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3]"
+                className="rounded-lg p-2 text-[#172c29] hover:bg-[#ecf3ef]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -285,7 +285,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
               type="button"
               aria-label={ui.openMenu}
               onClick={() => setDrawerOpen(true)}
-              className="rounded-lg p-2 text-[#172c29] hover:bg-[#edf7f3] lg:hidden"
+              className="rounded-lg p-2 text-[#172c29] hover:bg-[#ecf3ef] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -298,7 +298,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
             <Link
               href={switchedPath || `/${otherLocale}`}
               lang={otherLocale}
-              className="border-r border-[#e1e9e5] pr-3 text-xs font-semibold text-[#172c29] hover:text-[#087f6b]"
+              className="border-r border-[#e1e9e5] pr-3 text-xs font-semibold text-[#172c29] hover:text-[#0f5d4e]"
             >
               {otherLocale.toUpperCase()}
             </Link>
@@ -322,7 +322,7 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
                           {crumb.label}
                         </span>
                       ) : (
-                        <Link href={crumb.href} className="hover:text-[#087f6b]">
+                        <Link href={crumb.href} className="hover:text-[#0f5d4e]">
                           {crumb.label}
                         </Link>
                       )}

@@ -70,13 +70,13 @@ export function DatePicker({
             data-empty={!selected}
             className={cn(
               'flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition',
-              'hover:border-[#9aafa4] focus-visible:outline-none focus-visible:border-[#087f6b] focus-visible:ring-0',
+              'hover:border-[#9aafa4] focus-visible:outline-none focus-visible:border-[#0f5d4e] focus-visible:ring-0',
               'disabled:cursor-not-allowed disabled:opacity-50 data-[empty=true]:text-[#62736f]',
               error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-0',
             )}
           >
             <span className="flex min-w-0 items-center gap-2">
-              <CalendarDays className="h-4 w-4 shrink-0 text-[#087f6b]" aria-hidden="true" />
+              <CalendarDays className="h-4 w-4 shrink-0 text-[#0f5d4e]" aria-hidden="true" />
               <span className="truncate">
                 {selected
                   ? new Intl.DateTimeFormat(formatLocale, { dateStyle: 'long' }).format(selected)
@@ -131,7 +131,7 @@ export function DatePicker({
                       );
                       setOpen(false);
                     }}
-                    className="font-semibold text-[#087f6b] hover:underline"
+                    className="font-semibold text-[#0f5d4e] hover:underline"
                   >
                     {locale === 'vi' ? 'Hôm nay' : 'Today'}
                   </button>

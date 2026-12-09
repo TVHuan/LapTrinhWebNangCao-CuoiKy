@@ -34,7 +34,7 @@ export interface AdminUsersClientProps {
 const ROLE_STYLES: Record<UserRole, { tone: BadgeTone; avatar: string; Icon: LucideIcon }> = {
   [Role.ADMIN]: {
     tone: 'info',
-    avatar: 'bg-[#e9f4ed] text-[#087f6b]',
+    avatar: 'bg-[#ecf3ef] text-[#0f5d4e]',
     Icon: ShieldCheck,
   },
   [Role.RECRUITER]: {
@@ -126,7 +126,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
               </div>
               {row.company && (
                 <div className="flex items-center gap-1.5 text-xs font-medium text-[#52675c]">
-                  <Building2 className="h-3.5 w-3.5 shrink-0 text-[#087f6b]" />
+                  <Building2 className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
                   <span className="truncate">{row.company.name}</span>
                 </div>
               )}
@@ -189,7 +189,7 @@ export function AdminUsersClient({ locale, currentUserId, data }: AdminUsersClie
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
           <Users className="h-5 w-5" />
         </div>
         <div>

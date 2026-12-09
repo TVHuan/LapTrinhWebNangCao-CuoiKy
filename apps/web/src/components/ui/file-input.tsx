@@ -103,20 +103,20 @@ export function FileInput({
           className={cn(
             'flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-6 text-center transition-colors',
             dragOver
-              ? 'border-[#087f6b] bg-[#edf7f3]'
-              : 'border-[#b9cfc3] bg-[#fafcfb] hover:border-[#087f6b] hover:bg-[#f3faf7]',
+              ? 'border-[#0f5d4e] bg-[#ecf3ef]'
+              : 'border-[#b9cfc3] bg-[#fafaf7] hover:border-[#0f5d4e] hover:bg-[#f3f7f4]',
             disabled && 'cursor-not-allowed opacity-50',
             error && 'border-red-500 bg-red-50/40',
             className,
           )}
         >
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#e6f5ef] text-[#087f6b]">
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#ecf3ef] text-[#0f5d4e]">
             <UploadCloud size={22} aria-hidden="true" />
           </div>
           {selectedFile ? (
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-[#172c29] shadow-2xs ring-1 ring-[#d6e4dc]">
-                <FileText size={15} className="text-[#087f6b]" />
+                <FileText size={15} className="text-[#0f5d4e]" />
                 {selectedFile.name} ({Math.max(1, Math.round(selectedFile.size / 1024))} KB)
               </span>
               <button
@@ -138,7 +138,7 @@ export function FileInput({
                   ? 'Kéo thả tệp vào đây hoặc bấm để chọn tệp'
                   : 'Drag and drop a file here or click to browse'}
               </p>
-              <span className="mt-2 inline-flex items-center rounded-lg border border-[#087f6b] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#087f6b]">
+              <span className="mt-2 inline-flex items-center rounded-lg border border-[#0f5d4e] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0f5d4e]">
                 {vi ? 'Chọn tệp từ máy tính' : 'Choose file'}
               </span>
             </>
@@ -157,7 +157,7 @@ export function FileInput({
             type="button"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
-            className="shrink-0 rounded-md bg-[#edf7f3] px-3 py-1.5 text-xs font-semibold text-[#087f6b] transition hover:bg-[#dff1ea] disabled:cursor-not-allowed"
+            className="shrink-0 rounded-md bg-[#ecf3ef] px-3 py-1.5 text-xs font-semibold text-[#0f5d4e] transition hover:bg-[#e2ede7] disabled:cursor-not-allowed"
           >
             {vi ? 'Chọn tệp' : 'Choose file'}
           </button>

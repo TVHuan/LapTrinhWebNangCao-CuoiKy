@@ -206,13 +206,13 @@ export function SaveJobHeartButton({
       title={label}
       className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all disabled:opacity-60 ${dims} ${
         saved
-          ? 'border-[#00b14f] bg-[#e9fbf0] text-[#00b14f] hover:bg-[#d8f6e4]'
-          : 'border-[#00b14f]/70 bg-white text-[#00b14f] hover:border-[#00b14f] hover:bg-[#edf9f2]'
+          ? 'border-[#0f5d4e] bg-[#ecf3ef] text-[#0f5d4e] hover:bg-[#e2ede7]'
+          : 'border-[#0f5d4e]/70 bg-white text-[#0f5d4e] hover:border-[#0f5d4e] hover:bg-[#ecf3ef]'
       }`}
     >
       <Heart
         size={iconSize}
-        className={saved ? 'fill-[#00b14f] text-[#00b14f]' : 'text-[#00b14f]'}
+        className={saved ? 'fill-[#0f5d4e] text-[#0f5d4e]' : 'text-[#0f5d4e]'}
         aria-hidden="true"
       />
     </button>

@@ -35,7 +35,7 @@ function CalendarDropdown({
     <SelectPrimitive.Root value={stringValue} onValueChange={handleValueChange}>
       <SelectPrimitive.Trigger
         aria-label={ariaLabel}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d6e4dc] bg-white px-2.5 text-xs font-semibold text-[#172c29] shadow-2xs outline-none transition hover:border-[#087f6b] hover:text-[#087f6b] focus-visible:border-[#087f6b]"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d6e4dc] bg-white px-2.5 text-xs font-semibold text-[#172c29] shadow-2xs outline-none transition hover:border-[#0f5d4e] hover:text-[#0f5d4e] focus-visible:border-[#0f5d4e]"
       >
         <SelectPrimitive.Value />
         <SelectPrimitive.Icon>
@@ -54,11 +54,11 @@ function CalendarDropdown({
                 key={opt.value}
                 value={String(opt.value)}
                 disabled={opt.disabled}
-                className="relative flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg py-1.5 pr-7 pl-2.5 text-xs font-medium text-[#172c29] outline-none transition data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-[#edf7f3] data-[highlighted]:text-[#066956] data-[state=checked]:font-bold data-[state=checked]:text-[#087f6b]"
+                className="relative flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg py-1.5 pr-7 pl-2.5 text-xs font-medium text-[#172c29] outline-none transition data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-[#ecf3ef] data-[highlighted]:text-[#0b4a3e] data-[state=checked]:font-bold data-[state=checked]:text-[#0f5d4e]"
               >
                 <SelectPrimitive.ItemText>{opt.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="absolute right-2 inline-flex items-center">
-                  <Check className="h-3.5 w-3.5 text-[#087f6b]" />
+                  <Check className="h-3.5 w-3.5 text-[#0f5d4e]" />
                 </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>
             ))}

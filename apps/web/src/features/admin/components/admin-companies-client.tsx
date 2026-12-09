@@ -105,7 +105,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       render: (row) => (
         <div className="flex items-start gap-3">
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#edf7f3] text-[#087f6b]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ecf3ef] text-[#0f5d4e]"
             aria-hidden="true"
           >
             <Building2 className="h-4 w-4" />
@@ -114,7 +114,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
             <button
               type="button"
               onClick={() => setDetailTarget(row)}
-              className="text-left font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
+              className="text-left font-semibold text-[#172c29] transition hover:text-[#0f5d4e] hover:underline"
             >
               {row.translations.vi.name}
             </button>
@@ -181,7 +181,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
           <Building2 className="h-5 w-5" />
         </div>
         <div>
@@ -246,9 +246,9 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
           <Modal.Title>{detailTarget?.translations.vi.name}</Modal.Title>
           {detailTarget && (
             <div className="space-y-4 text-sm text-[#172c29]">
-              <div className="grid gap-2.5 rounded-xl border border-[#e1e9e5] bg-[#fbfcfb] p-3.5 sm:grid-cols-2">
+              <div className="grid gap-2.5 rounded-xl border border-[#e1e9e5] bg-[#fafaf7] p-3.5 sm:grid-cols-2">
                 <div className="flex items-center gap-2 text-[#546b61]">
-                  <User className="h-4 w-4 shrink-0 text-[#087f6b]" />
+                  <User className="h-4 w-4 shrink-0 text-[#0f5d4e]" />
                   <span>
                     <strong className="text-[#172c29]">{detailTarget.owner.name}</strong> (
                     {detailTarget.owner.email})
@@ -256,12 +256,12 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
                 </div>
                 {detailTarget.website && (
                   <div className="flex items-center gap-2 text-[#546b61]">
-                    <Globe className="h-4 w-4 shrink-0 text-[#087f6b]" />
+                    <Globe className="h-4 w-4 shrink-0 text-[#0f5d4e]" />
                     <a
                       href={detailTarget.website}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 truncate font-medium text-[#087f6b] hover:underline"
+                      className="inline-flex items-center gap-1 truncate font-medium text-[#0f5d4e] hover:underline"
                     >
                       {detailTarget.website}
                       <ExternalLink className="h-3 w-3 shrink-0" />
@@ -270,7 +270,7 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
                 )}
                 {detailTarget.address && (
                   <div className="flex items-center gap-2 text-[#546b61] sm:col-span-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-[#087f6b]" />
+                    <MapPin className="h-4 w-4 shrink-0 text-[#0f5d4e]" />
                     <span>{detailTarget.address}</span>
                   </div>
                 )}

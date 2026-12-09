@@ -486,7 +486,7 @@ export function JobActions({
                     className={`cursor-pointer rounded-xl border border-dashed p-5 transition-colors ${
                       dragOver || choice.kind === 'upload'
                         ? 'border-emerald-600 bg-emerald-50/40'
-                        : 'border-[#cbd5e1] bg-[#fafcfb] hover:border-emerald-400'
+                        : 'border-[#cbd5e1] bg-[#fafaf7] hover:border-emerald-400'
                     }`}
                   >
                     <div className="flex items-start gap-3">

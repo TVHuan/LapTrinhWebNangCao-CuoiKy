@@ -463,7 +463,7 @@ export function JobForm({
                         onClick={() => toggleSkill(skill.id)}
                         className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                           chosen
-                            ? 'border-[#087f6b] bg-[#e9f4ed] text-[#087f6b]'
+                            ? 'border-[#0f5d4e] bg-[#ecf3ef] text-[#0f5d4e]'
                             : 'border-[#e1e9e5] bg-white text-[#172c29]'
                         }`}
                       >

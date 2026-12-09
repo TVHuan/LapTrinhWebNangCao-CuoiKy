@@ -51,13 +51,13 @@ export function StatusBarChart({
               <li key={item.key} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#172c29]">{item.label}</span>
-                  <span className="font-semibold tabular-nums text-[#087f6b]">{item.value}</span>
+                  <span className="font-semibold tabular-nums text-[#0f5d4e]">{item.value}</span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#e7eee8]">
                   <div
                     className={cn(
                       'h-full rounded-full transition-all',
-                      item.colorClass ?? 'bg-[#087f6b]',
+                      item.colorClass ?? 'bg-[#0f5d4e]',
                     )}
                     style={{ width: `${pct}%` }}
                   />

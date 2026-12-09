@@ -207,7 +207,7 @@ function ReadyCompanyForm({ locale, company, industries, locations }: CompanyFor
       </div>
 
       {hasLocalDraft && company.status !== CompanyStatus.APPROVED && (
-        <p className="rounded-lg border border-[#b7d8cb] bg-[#edf7f3] px-4 py-2 text-xs text-[#087f6b]">
+        <p className="rounded-lg border border-[#bcd3c9] bg-[#ecf3ef] px-4 py-2 text-xs text-[#0f5d4e]">
           {t.localDraftNotice}
         </p>
       )}

@@ -127,7 +127,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             disabled={disabled}
             onBlur={onBlur}
             className={cn(
-              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:border-[#087f6b] disabled:cursor-not-allowed disabled:opacity-50',
+              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[#cfdcd3] bg-white px-3 text-left text-sm text-[#172c29] shadow-sm outline-none transition hover:border-[#9aafa4] focus-visible:border-[#0f5d4e] disabled:cursor-not-allowed disabled:opacity-50',
               'focus-visible:outline-none focus-visible:ring-0',
               !selectedOption && 'text-[#62736f]',
               error && 'border-red-500 focus-visible:border-red-500',
@@ -174,7 +174,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                       value={CLEAR_VALUE}
                       keywords={[placeholder]}
                       onSelect={selectValue}
-                      className="flex min-h-9 cursor-pointer items-center rounded-md px-3 py-1.5 text-sm text-[#62736f] aria-selected:bg-[#edf7f3] aria-selected:text-[#066956]"
+                      className="flex min-h-9 cursor-pointer items-center rounded-md px-3 py-1.5 text-sm text-[#62736f] aria-selected:bg-[#ecf3ef] aria-selected:text-[#0b4a3e]"
                     >
                       {placeholder}
                     </Command.Item>
@@ -186,11 +186,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                       keywords={[option.label]}
                       disabled={option.disabled}
                       onSelect={selectValue}
-                      className="flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm aria-selected:bg-[#edf7f3] aria-selected:text-[#066956] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40"
+                      className="flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm aria-selected:bg-[#ecf3ef] aria-selected:text-[#0b4a3e] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40"
                     >
                       <span className="min-w-0 truncate">{option.label}</span>
                       {selectedValue === option.value && (
-                        <Check className="h-4 w-4 shrink-0 text-[#087f6b]" aria-hidden="true" />
+                        <Check className="h-4 w-4 shrink-0 text-[#0f5d4e]" aria-hidden="true" />
                       )}
                     </Command.Item>
                   ))}

@@ -86,7 +86,7 @@ export function JobApplicationsClient({
       render: (row) => (
         <div className="flex items-start gap-3">
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f4ed] text-xs font-bold text-[#087f6b]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ecf3ef] text-xs font-bold text-[#0f5d4e]"
             aria-hidden="true"
           >
             {getInitials(row.candidate.name)}
@@ -94,7 +94,7 @@ export function JobApplicationsClient({
           <div className="min-w-0 space-y-0.5">
             <Link
               href={`/${locale}/recruiter/applications/${row.id}`}
-              className="font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
+              className="font-semibold text-[#172c29] transition hover:text-[#0f5d4e] hover:underline"
             >
               {row.candidate.name}
             </Link>
@@ -116,7 +116,7 @@ export function JobApplicationsClient({
             header: msg.table.job,
             render: (row: Row) => (
               <span className="inline-flex max-w-[260px] items-center gap-1.5 text-sm text-[#172c29]">
-                <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#087f6b]" />
+                <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
                 <span className="truncate">{row.job?.title}</span>
               </span>
             ),
@@ -128,7 +128,7 @@ export function JobApplicationsClient({
       header: msg.table.cv,
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 rounded-md bg-[#f3f6f4] px-2.5 py-1 text-xs font-medium text-[#172c29]">
-          <FileText className="h-3.5 w-3.5 shrink-0 text-[#087f6b]" />
+          <FileText className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
           <span className="max-w-[220px] truncate">{row.cv.originalName}</span>
         </span>
       ),
@@ -161,7 +161,7 @@ export function JobApplicationsClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
             <Users className="h-5 w-5" />
           </div>
           <div>

@@ -180,7 +180,7 @@ export function NotificationsPageClient({
     <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6" aria-busy={isNavigating || undefined}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ecf3ef] text-[#0f5d4e]">
             <Bell className="h-5 w-5" />
           </div>
           <div>
@@ -244,8 +244,8 @@ export function NotificationsPageClient({
                 type="button"
                 onClick={() => handleOpenNotification(item)}
                 disabled={openingId !== null}
-                className={`flex w-full items-start justify-between gap-4 p-4 text-left transition hover:bg-[#fbfcfb] ${
-                  !item.readAt ? 'bg-[#edf7f3]' : ''
+                className={`flex w-full items-start justify-between gap-4 p-4 text-left transition hover:bg-[#fafaf7] ${
+                  !item.readAt ? 'bg-[#ecf3ef]' : ''
                 }`}
               >
                 <div className="space-y-1">
@@ -253,11 +253,11 @@ export function NotificationsPageClient({
                     <span className="text-sm font-semibold text-[#172c29]">{item.title}</span>
                     {openingId === item.id && (
                       <Spinner
-                        className="text-[#087f6b]"
+                        className="text-[#0f5d4e]"
                         label={locale === 'vi' ? 'Đang mở' : 'Opening'}
                       />
                     )}
-                    {!item.readAt && <span className="h-2 w-2 rounded-full bg-[#087f6b]" />}
+                    {!item.readAt && <span className="h-2 w-2 rounded-full bg-[#0f5d4e]" />}
                   </div>
                   <p className="text-sm text-[#62736f]">{item.body}</p>
                 </div>

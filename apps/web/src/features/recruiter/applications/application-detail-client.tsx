@@ -199,7 +199,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
         />
       </div>
 
-      <p className="rounded-xl border border-[#b7d8cb] bg-[#edf7f3] px-4 py-2.5 text-xs text-[#087f6b]">
+      <p className="rounded-xl border border-[#bcd3c9] bg-[#ecf3ef] px-4 py-2.5 text-xs text-[#0f5d4e]">
         {msg.applications.snapshotNotice} (
         {new Date(application.snapshotTakenAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')})
       </p>
@@ -295,7 +295,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
             <h2 className="text-base font-semibold">{msg.applications.timeline}</h2>
             <ul className="space-y-3">
               {application.history.map((item, idx) => (
-                <li key={idx} className="border-l-2 border-[#087f6b] pl-3 text-sm">
+                <li key={idx} className="border-l-2 border-[#0f5d4e] pl-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">
                       {msg.statuses[item.toStatus as keyof typeof msg.statuses]}
