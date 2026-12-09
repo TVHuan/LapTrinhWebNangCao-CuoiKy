@@ -76,6 +76,40 @@ describe('CloudinaryService', () => {
     await expect(service.deleteImage('logos/abc')).resolves.toBeUndefined();
   });
 
+  it('deleteImage xoá ảnh công khai và làm mất cache CDN', async () => {
+    const destroy = jest.spyOn(cloudinary.uploader, 'destroy').mockResolvedValue({});
+    await service.deleteImage('logos/abc');
+    expect(destroy).toHaveBeenCalledWith('logos/abc', { resource_type: 'image', invalidate: true });
+  });
+
+  it('deletePrivateFile xoá file raw authenticated; lỗi (kể cả dạng chuỗi) chỉ ghi log', async () => {
+    const destroy = jest.spyOn(cloudinary.uploader, 'destroy').mockResolvedValue({});
+    await service.deletePrivateFile('cvs/u1/abc.pdf');
+    expect(destroy).toHaveBeenCalledWith('cvs/u1/abc.pdf', {
+      resource_type: 'raw',
+      type: 'authenticated',
+      invalidate: true,
+    });
+
+    destroy.mockRejectedValueOnce('timeout');
+    await expect(service.deletePrivateFile('cvs/u1/abc.pdf')).resolves.toBeUndefined();
+  });
+
+  it('upload lỗi dạng Error hoặc không có kết quả vẫn trả SERVICE_UNAVAILABLE', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockUploadStream({ error: new Error('ETIMEDOUT') });
+    const timeout = await service
+      .uploadPrivateFile(Buffer.from('x'), { folder: 'cvs', fileName: 'a.pdf' })
+      .catch((e: unknown) => e);
+    expect((timeout as AppException).code).toBe(ErrorCode.SERVICE_UNAVAILABLE);
+
+    mockUploadStream({});
+    const empty = await service
+      .uploadImage(Buffer.from('x'), { folder: 'logos', maxSize: 256 })
+      .catch((e: unknown) => e);
+    expect((empty as AppException).code).toBe(ErrorCode.SERVICE_UNAVAILABLE);
+  });
+
   it('privateDownloadUrl: link ký có hạn cho file raw authenticated', () => {
     const now = Date.now();
     const { url, expiresAt } = service.privateDownloadUrl('cvs/u1/abc.pdf', 60);
