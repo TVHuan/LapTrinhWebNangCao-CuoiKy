@@ -863,12 +863,12 @@ input[type='checkbox']:focus-visible {
 }
 .filter-panel {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: white;
   padding: 23px;
   height: max-content;
   position: sticky;
-  top: 24px;
+  top: 96px;
 }
 .filter-panel h2 {
   font-size: 18px;

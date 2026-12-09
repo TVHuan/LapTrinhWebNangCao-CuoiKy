@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import { ListFilter, MapPin, RotateCcw, Search } from 'lucide-react';
 import { RevealGroup, RevealItem } from '@/components/motion/reveal';
-import { Input } from '@/components/ui/input';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { publicCompaniesQuerySchema, type PublicCompanyListItem } from '@ltwnc/shared';
@@ -60,56 +60,96 @@ export default async function Companies({
       </section>
       <section className="section">
         <div className="container">
-          <form className="panel form-grid mb-7" action={`/${locale}/companies`}>
-            <Input
-              name="q"
-              label={t.company}
-              defaultValue={first(q.q)}
-              placeholder={vi ? 'Tên công ty' : 'Company name'}
-            />
-            <Select
-              name="locationId"
-              label={t.location}
-              placeholder={t.all}
-              searchPlaceholder={vi ? 'Tìm địa điểm...' : 'Search locations...'}
-              emptyLabel={vi ? 'Không tìm thấy địa điểm' : 'No locations found'}
-              defaultValue={first(q.locationId) ?? ''}
-              options={
-                meta.status === 'fulfilled'
-                  ? meta.value.locations.map((location) => ({
-                      value: location.id,
-                      label: location.name,
-                    }))
-                  : []
-              }
-            />
-            <Select
-              name="industryId"
-              label={vi ? 'Lĩnh vực' : 'Industry'}
-              placeholder={t.all}
-              searchPlaceholder={vi ? 'Tìm lĩnh vực...' : 'Search industries...'}
-              emptyLabel={vi ? 'Không tìm thấy lĩnh vực' : 'No industries found'}
-              defaultValue={first(q.industryId) ?? ''}
-              options={
-                meta.status === 'fulfilled'
-                  ? meta.value.industries.map((industry) => ({
-                      value: industry.id,
-                      label: industry.name,
-                    }))
-                  : []
-              }
-            />
-            <div className="form-actions">
+          <form className="mb-8 space-y-2.5" action={`/${locale}/companies`}>
+            <div className="flex flex-col gap-2 rounded-2xl border border-[#d8e4dd] bg-white p-2 shadow-[0_8px_28px_rgba(15,36,44,0.06)] transition-colors focus-within:border-[#087f6b] md:flex-row md:items-center md:rounded-full md:p-1.5">
+              <div className="relative shrink-0 md:w-[220px]">
+                <ListFilter
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-[#087f6b]"
+                />
+                <Select
+                  name="industryId"
+                  ariaLabel={vi ? 'Lĩnh vực' : 'Industry'}
+                  placeholder={vi ? 'Tất cả lĩnh vực' : 'All industries'}
+                  searchPlaceholder={vi ? 'Tìm lĩnh vực...' : 'Search industries...'}
+                  emptyLabel={vi ? 'Không tìm thấy lĩnh vực' : 'No industries found'}
+                  defaultValue={first(q.industryId) ?? ''}
+                  containerClassName="space-y-0"
+                  className="h-10 rounded-xl border-0 bg-[#f6f9f7] pr-3 pl-9 font-medium shadow-none hover:bg-[#edf5ef] md:rounded-full"
+                  options={
+                    meta.status === 'fulfilled'
+                      ? meta.value.industries.map((industry) => ({
+                          value: industry.id,
+                          label: industry.name,
+                        }))
+                      : []
+                  }
+                />
+              </div>
+
+              <div className="hidden h-7 w-px shrink-0 bg-[#e1e9e5] md:block" />
+
+              <div className="min-w-0 flex-1">
+                <label className="sr-only" htmlFor="companies-search-q">
+                  {t.company}
+                </label>
+                <input
+                  id="companies-search-q"
+                  name="q"
+                  defaultValue={first(q.q)}
+                  maxLength={100}
+                  placeholder={vi ? 'Nhập tên công ty muốn tìm...' : 'Search company name...'}
+                  className="h-10 w-full bg-transparent px-3 text-sm text-[#172c29] placeholder:text-[#62736f] focus:outline-none"
+                />
+              </div>
+
+              <div className="hidden h-7 w-px shrink-0 bg-[#e1e9e5] md:block" />
+
+              <div className="relative shrink-0 md:w-[200px]">
+                <MapPin
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-[#62736f]"
+                />
+                <Select
+                  name="locationId"
+                  ariaLabel={t.location}
+                  placeholder={t.location}
+                  searchPlaceholder={vi ? 'Tìm địa điểm...' : 'Search locations...'}
+                  emptyLabel={vi ? 'Không tìm thấy địa điểm' : 'No locations found'}
+                  defaultValue={first(q.locationId) ?? ''}
+                  containerClassName="space-y-0"
+                  className="h-10 rounded-xl border-0 bg-transparent pr-3 pl-9 font-medium shadow-none hover:bg-[#f6f9f7] md:rounded-full"
+                  options={
+                    meta.status === 'fulfilled'
+                      ? meta.value.locations.map((location) => ({
+                          value: location.id,
+                          label: location.name,
+                        }))
+                      : []
+                  }
+                />
+              </div>
+
               <FormSubmitButton
-                className="btn btn-primary"
+                className="btn btn-primary h-10 min-h-10 shrink-0 rounded-xl px-6 md:rounded-full"
                 pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
               >
-                {t.filter}
+                <Search size={16} />
+                {vi ? 'Tìm kiếm' : 'Search'}
               </FormSubmitButton>
-              <Link className="text-link" href={`/${locale}/companies`}>
-                {t.reset}
-              </Link>
             </div>
+
+            {(first(q.q) || first(q.locationId) || first(q.industryId)) && (
+              <div className="flex justify-end px-2">
+                <Link
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52675c] transition hover:text-[#087f6b]"
+                  href={`/${locale}/companies`}
+                >
+                  <RotateCcw size={13} />
+                  {t.reset}
+                </Link>
+              </div>
+            )}
           </form>
           <RevealGroup className="company-grid">
             {companies.status === 'rejected' ? (

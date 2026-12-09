@@ -51,7 +51,10 @@ export default async function Applications({
           ? 'Theo dõi từng bước trong hành trình ứng tuyển.'
           : 'Follow every step of your application journey.'}
       </p>
-      <form action={`/${locale}/candidate/applications`} className="mb-6 flex items-end gap-4">
+      <form
+        action={`/${locale}/candidate/applications`}
+        className="mt-5 mb-6 flex flex-wrap items-end gap-3"
+      >
         <Select
           name="status"
           label={t.status}
@@ -61,10 +64,10 @@ export default async function Applications({
             value: status,
             label: statusLabel(status, locale),
           }))}
-          containerClassName="mb-0"
+          containerClassName="mb-0 min-w-[220px] flex-1"
         />
         <FormSubmitButton
-          className="btn btn-primary"
+          className="btn btn-primary h-11 min-h-11 shrink-0 whitespace-nowrap px-5"
           pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
         >
           {t.filter}

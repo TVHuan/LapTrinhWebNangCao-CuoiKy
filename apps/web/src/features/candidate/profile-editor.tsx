@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useTransition, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ReduxProvider } from '@/providers/redux-provider';
 import { useDraftStorage } from '@/hooks/use-draft-storage';
 import type { CandidateProfile, SkillItem, LocationItem, IndustryItem } from '@ltwnc/shared';
@@ -815,34 +816,36 @@ function ReadyProfileEditor({
                 )}
               </>
             )}
-            <div className="form-actions">
+            <div className="form-actions items-center justify-center gap-3">
+              <button
+                type="button"
+                className="btn btn-outline px-3.5"
+                aria-label={t.previous}
+                title={t.previous}
+                disabled={steps.indexOf(step) === 0}
+                onClick={() => {
+                  setStep(steps[steps.indexOf(step) - 1]);
+                  setResult({});
+                }}
+              >
+                <ArrowLeft size={18} aria-hidden="true" />
+              </button>
               <button className="btn btn-primary" disabled={pending} aria-busy={pending}>
                 {pending ? t.pending : t.save}
               </button>
-              {steps.indexOf(step) > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setStep(steps[steps.indexOf(step) - 1]);
-                    setResult({});
-                  }}
-                >
-                  {t.previous}
-                </button>
-              )}
-              {steps.indexOf(step) < 3 && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setStep(steps[steps.indexOf(step) + 1]);
-                    setResult({});
-                  }}
-                >
-                  {t.next}
-                </button>
-              )}
+              <button
+                type="button"
+                className="btn btn-outline px-3.5"
+                aria-label={t.next}
+                title={t.next}
+                disabled={steps.indexOf(step) === steps.length - 1}
+                onClick={() => {
+                  setStep(steps[steps.indexOf(step) + 1]);
+                  setResult({});
+                }}
+              >
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
             </div>
           </fieldset>
         </form>

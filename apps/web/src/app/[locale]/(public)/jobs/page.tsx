@@ -142,7 +142,7 @@ export default async function Jobs({
                   { value: 'deadline', label: t.closeDeadline },
                 ]}
               />
-              <div className="pt-1">
+              <div className="col-span-full pt-1">
                 <Checkbox
                   name="isPaid"
                   value="true"
@@ -150,9 +150,9 @@ export default async function Jobs({
                   label={t.paid}
                 />
               </div>
-              <div className="mt-4 flex flex-col gap-3">
+              <div className="col-span-full mt-4 flex flex-col gap-3">
                 <FormSubmitButton
-                  className="btn btn-primary"
+                  className="btn btn-primary w-full justify-center"
                   pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
                 >
                   <Search size={16} />
