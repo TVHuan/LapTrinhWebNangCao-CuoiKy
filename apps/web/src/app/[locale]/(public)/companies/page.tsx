@@ -155,6 +155,8 @@ export default async function Companies({
               </div>
             )}
           </FilterForm>
+          {/* Thẻ công ty dùng h3: cần h2 phía trên để thứ tự tiêu đề không nhảy từ h1 xuống h3. */}
+          <h2 className="sr-only">{vi ? 'Danh sách công ty' : 'Company list'}</h2>
           <RevealGroup className="company-grid">
             {companies.status === 'rejected' ? (
               <DataError locale={locale} />

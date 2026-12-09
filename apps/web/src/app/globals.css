@@ -617,6 +617,26 @@ input[type='checkbox']:focus-visible {
 .reveal-item > * {
   flex: 1;
 }
+/* Trượt nhẹ lên khi cuộn tới, chỉ bằng CSS (thay thư viện motion). Phần tử đã nằm trong màn hình lúc
+   tải trang thì hiện ngay; trình duyệt không hỗ trợ animation-timeline thì luôn hiện. */
+/* Chỉ trượt, không làm mờ: phần tử đang mờ bị công cụ kiểm tra tính là thiếu tương phản màu. */
+@keyframes reveal-in {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
 .job-card {
   background: white;
   border: 1px solid var(--line);
@@ -809,7 +829,7 @@ input[type='checkbox']:focus-visible {
   color: var(--primary);
 }
 .footer-inner small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .empty-state {
@@ -1695,7 +1715,7 @@ input[type='checkbox']:focus-visible {
     font-size: 12px;
   }
   .pagination {
-    font-size: 11px;
+    font-size: 12px;
   }
   .auth-form-wrap {
     margin: 35px auto;

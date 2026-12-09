@@ -23,7 +23,8 @@
   position: static;
 }
 .hero-profile-cta .btn {
-  background: var(--accent);
+  /* Cam đậm hơn --accent để chữ trắng đạt tương phản WCAG AA (5.1:1, --accent chỉ 3.2:1). */
+  background: #b5501f;
   color: #fff;
   box-shadow: var(--shadow-md);
   transition:
@@ -31,7 +32,7 @@
     transform 0.2s var(--ease-out);
 }
 .hero-profile-cta .btn:hover {
-  background: #c75a26;
+  background: #934015;
   transform: translateY(-1px);
 }
 @media (max-width: 800px) {
