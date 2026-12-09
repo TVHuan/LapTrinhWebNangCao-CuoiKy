@@ -131,10 +131,10 @@
     "APPROVED": "Approved",
     "REJECTED": "Rejected",
     "SUBMITTED": "Submitted",
-    "REVIEWING": "Reviewing",
+    "REVIEWING": "In review",
     "INTERVIEW": "Interview",
     "PASSED": "Passed",
-    "FAILED": "Failed",
+    "FAILED": "Not selected",
     "WITHDRAWN": "Withdrawn"
   },
   "table": {

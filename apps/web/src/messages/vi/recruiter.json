@@ -132,9 +132,9 @@
     "REJECTED": "Từ chối",
     "SUBMITTED": "Đã nộp",
     "REVIEWING": "Đang xem xét",
-    "INTERVIEW": "Mời phỏng vấn",
-    "PASSED": "Đạt",
-    "FAILED": "Không đạt",
+    "INTERVIEW": "Phỏng vấn",
+    "PASSED": "Trúng tuyển",
+    "FAILED": "Chưa phù hợp",
     "WITHDRAWN": "Đã rút"
   },
   "table": {

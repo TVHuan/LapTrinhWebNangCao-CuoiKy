@@ -26,7 +26,7 @@
   },
   "STATUS": {
     "SUBMITTED": "Submitted",
-    "REVIEWING": "Under review",
+    "REVIEWING": "In review",
     "INTERVIEW": "Interview",
     "PASSED": "Passed",
     "FAILED": "Not selected",

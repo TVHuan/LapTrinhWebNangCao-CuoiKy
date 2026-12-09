@@ -696,7 +696,7 @@ describe('ApplicationDetailClient extras', () => {
       <ApplicationDetailClient locale="en" application={makeApplication()} />,
     );
     expect(screen.getByRole('button', { name: 'Interview' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Failed' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Not selected' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Passed' })).toBeNull();
 
     rerender(
@@ -719,7 +719,7 @@ describe('ApplicationDetailClient extras', () => {
     changeStatusMock.mockResolvedValueOnce({ ok: true, data: {} });
     render(<ApplicationDetailClient locale="en" application={makeApplication()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Failed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Not selected' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(changeStatusMock).not.toHaveBeenCalled();
