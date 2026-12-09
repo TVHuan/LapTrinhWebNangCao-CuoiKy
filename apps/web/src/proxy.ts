@@ -39,7 +39,12 @@ export const proxy = auth(async (request) => {
             ? 'ADMIN'
             : undefined;
     if (required && request.auth.user.role !== required)
-      return NextResponse.redirect(new URL('/unauthorized', request.url));
+      return NextResponse.redirect(
+        new URL(
+          protectedArea.locale === 'en' ? '/unauthorized?lang=en' : '/unauthorized',
+          request.url,
+        ),
+      );
   }
   // Resolve canonical redirects before a loading boundary can flush a 200 streaming response.
   const detail = pathname.match(/^\/(vi|en)\/(jobs|companies)\/([^/]+)$/);

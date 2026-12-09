@@ -6,6 +6,7 @@ import { Command } from 'cmdk';
 import { forwardRef, useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/providers/locale-provider';
 
 const CLEAR_VALUE = '__ltwnc_select_clear__';
 
@@ -55,8 +56,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     ariaLabel,
     ariaInvalid,
     placeholder,
-    searchPlaceholder = 'Search options...',
-    emptyLabel = 'No options found',
+    searchPlaceholder: searchPlaceholderProp,
+    emptyLabel: emptyLabelProp,
     className,
     containerClassName,
     id,
@@ -73,6 +74,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 ) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const vi = useLocale().locale === 'vi';
+  const searchPlaceholder = searchPlaceholderProp ?? (vi ? 'Tìm nhanh...' : 'Search...');
+  const emptyLabel = emptyLabelProp ?? (vi ? 'Không có lựa chọn phù hợp' : 'No matching options');
   const listId = `${fieldId}-listbox`;
   const errorId = `${fieldId}-error`;
   const hintId = `${fieldId}-hint`;

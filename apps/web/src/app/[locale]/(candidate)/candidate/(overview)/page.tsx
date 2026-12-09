@@ -7,14 +7,10 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { AccountForm } from '@/features/account/account-form';
 import { buttonVariants } from '@/components/ui/button';
 import type { Locale } from '@/lib/routes';
+import { companyInitials } from '@/lib/company-initials';
 
 function CompanyThumb({ name, logoUrl }: { name: string; logoUrl: string | null }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
+  const initials = companyInitials(name);
 
   return (
     <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e1e9e5] bg-[#f4f8f6] text-xs font-bold text-[#0f5d4e]">
@@ -22,7 +18,7 @@ function CompanyThumb({ name, logoUrl }: { name: string; logoUrl: string | null 
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt={name} className="h-full w-full object-cover" />
       ) : (
-        initials || 'CO'
+        initials
       )}
     </div>
   );

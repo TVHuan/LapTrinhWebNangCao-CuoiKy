@@ -1,24 +1,52 @@
 import Link from 'next/link';
+import { ShieldAlert } from 'lucide-react';
 
-export const metadata = {
-  title: 'Không có quyền truy cập / Access restricted',
-  robots: { index: false, follow: false },
-};
+import type { Metadata } from 'next';
 
-export default function UnauthorizedPage() {
+type Search = Promise<{ lang?: string }>;
+
+const COPY = {
+  vi: {
+    title: 'Bạn không có quyền xem trang này',
+    body: 'Tài khoản đang đăng nhập không có quyền truy cập khu vực này. Hãy đăng nhập bằng tài khoản phù hợp, hoặc quay về trang chủ.',
+    login: 'Đăng nhập tài khoản khác',
+    home: 'Về trang chủ',
+  },
+  en: {
+    title: 'You do not have access to this page',
+    body: 'The signed-in account cannot open this area. Sign in with the right account or go back home.',
+    login: 'Sign in with another account',
+    home: 'Back to home',
+  },
+} as const;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Search;
+}): Promise<Metadata> {
+  const locale = (await searchParams).lang === 'en' ? 'en' : 'vi';
+  return { title: COPY[locale].title, robots: { index: false, follow: false } };
+}
+
+export default async function UnauthorizedPage({ searchParams }: { searchParams: Search }) {
+  const locale = (await searchParams).lang === 'en' ? 'en' : 'vi';
+  const t = COPY[locale];
   return (
-    <main id="main-content" className="container section">
-      <div className="empty-state">
-        <span className="eyebrow">403 · ACCESS RESTRICTED</span>
-        <h1 className="text-3xl">Bạn không có quyền truy cập</h1>
-        <p lang="en">Your account does not have access to this page.</p>
-        <p>Vui lòng dùng tài khoản có quyền phù hợp / Sign in with an authorized account.</p>
+    <main id="main-content" className="container section" lang={locale}>
+      <div className="empty-state status-page">
+        <span className="status-icon" aria-hidden="true">
+          <ShieldAlert size={26} />
+        </span>
+        <span className="eyebrow">403</span>
+        <h1>{t.title}</h1>
+        <p>{t.body}</p>
         <div className="form-actions justify-center">
-          <Link href="/vi/login" className="btn btn-primary">
-            Đăng nhập / Sign in
+          <Link href={`/${locale}/login`} className="btn btn-primary">
+            {t.login}
           </Link>
-          <Link href="/" className="btn btn-outline">
-            Trang chủ / Home
+          <Link href={`/${locale}`} className="btn btn-outline">
+            {t.home}
           </Link>
         </div>
       </div>

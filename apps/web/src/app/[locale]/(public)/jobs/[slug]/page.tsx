@@ -5,19 +5,20 @@ import { buildJobPostingJsonLd, serializeJsonLd } from '@ltwnc/shared/client';
 import { getJob } from '@/features/public/data';
 import { CompanyLogo, salary, workModeLabel } from '@/features/public/components';
 import { JobActions } from '@/features/candidate/job-actions';
-import { seoAlternates } from '@/lib/seo';
+import { plainExcerpt, seoAlternates, stripLeadingHeading } from '@/lib/seo';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
   const j = await getJob(slug, locale);
+  const description = plainExcerpt(j.description);
   return {
     title: j.title,
-    description: j.description?.slice(0, 160),
+    description,
     alternates: seoAlternates('jobs', locale, j.canonicalSlug, j.alternates),
     robots: { index: j.seo.indexable, follow: true },
-    openGraph: { title: j.title, description: j.description?.slice(0, 160) },
+    openGraph: { title: j.title, description },
   };
 }
 export default async function JobDetail({ params }: Props) {
@@ -50,7 +51,7 @@ export default async function JobDetail({ params }: Props) {
                 <Link href={`/${j.company.locale}/companies/${j.company.slug}`}>
                   {j.company.name}
                 </Link>{' '}
-                · {j.location?.name ?? 'Remote'} ·{' '}
+                · {j.location?.name ?? (vi ? 'Từ xa' : 'Remote')} ·{' '}
                 {j.workModeName ?? workModeLabel(j.workMode, locale)}
               </p>
             </div>
@@ -86,7 +87,10 @@ export default async function JobDetail({ params }: Props) {
                 html && (
                   <section key={title} className="panel">
                     <h2>{title}</h2>
-                    <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+                    <div
+                      className="prose"
+                      dangerouslySetInnerHTML={{ __html: stripLeadingHeading(html, title ?? '') }}
+                    />
                   </section>
                 ),
             )}

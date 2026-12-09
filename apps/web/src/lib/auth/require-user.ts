@@ -20,6 +20,11 @@ function loginPath(locale: Locale, returnTo?: string) {
  * and actions. The backend guard re-checks the live user on every API request, and Auth.js
  * marks the session expired when the refresh fails (locked user, changed password).
  */
+/** Trang 403 dùng chung cho mọi ngôn ngữ; ?lang=en để hiện tiếng Anh. */
+export function unauthorizedPath(locale: Locale) {
+  return locale === 'en' ? '/unauthorized?lang=en' : '/unauthorized';
+}
+
 export async function requireUser(
   allowedRoles?: readonly UserRole[],
   locale: Locale = 'vi',
@@ -28,7 +33,7 @@ export async function requireUser(
   const session = await getServerSession();
   if (!session?.backend || session.error) redirect(loginPath(locale, returnTo));
   const user = session.backend.user;
-  if (allowedRoles && !allowedRoles.includes(user.role)) redirect('/unauthorized');
+  if (allowedRoles && !allowedRoles.includes(user.role)) redirect(unauthorizedPath(locale));
   return { user, token: session.backend.accessToken };
 }
 
@@ -50,6 +55,6 @@ export async function requireVerifiedUser(
       redirect(`/${locale}/login?expired=1`);
     throw error;
   }
-  if (allowedRoles && !allowedRoles.includes(user.role)) redirect('/unauthorized');
+  if (allowedRoles && !allowedRoles.includes(user.role)) redirect(unauthorizedPath(locale));
   return { user, token };
 }

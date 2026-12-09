@@ -84,7 +84,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <Reveal className="hero-art" delay={0.1}>
             <div className="path-card" aria-hidden="true">
               <div className="art-head">
-                YOUR NEXT CHAPTER<span>START HERE ↗</span>
+                {vi ? 'CHƯƠNG MỚI CỦA BẠN' : 'YOUR NEXT CHAPTER'}
+                <span>{vi ? 'BẮT ĐẦU ↗' : 'START HERE ↗'}</span>
               </div>
               <div className="art-title">
                 {vi ? (

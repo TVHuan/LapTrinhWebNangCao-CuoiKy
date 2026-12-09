@@ -11,6 +11,7 @@ import { dictionary, statusLabel } from '@/i18n/config';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { InterviewSummary } from '@/features/applications/interview-summary';
 import type { Locale } from '@/lib/routes';
+import { companyInitials } from '@/lib/company-initials';
 
 export default async function Application({
   params,
@@ -30,12 +31,7 @@ export default async function Application({
     throw e;
   }
 
-  const initials = a.job.company.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
+  const initials = companyInitials(a.job.company.name);
 
   return (
     <>
@@ -57,7 +53,7 @@ export default async function Application({
                 className="h-full w-full object-contain"
               />
             ) : (
-              initials || 'CO'
+              initials
             )}
           </div>
           <div className="min-w-0 flex-1">

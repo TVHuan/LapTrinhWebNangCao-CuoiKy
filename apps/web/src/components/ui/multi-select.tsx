@@ -5,6 +5,7 @@ import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/providers/locale-provider';
 
 import type { SelectOption } from './select';
 
@@ -32,13 +33,17 @@ export function MultiSelect({
   label,
   hint,
   placeholder = 'Select options',
-  searchPlaceholder = 'Search options...',
-  emptyLabel = 'No options',
-  clearLabel = 'Clear',
+  searchPlaceholder: searchPlaceholderProp,
+  emptyLabel: emptyLabelProp,
+  clearLabel: clearLabelProp,
   className,
   disabled,
 }: MultiSelectProps) {
   const id = useId();
+  const vi = useLocale().locale === 'vi';
+  const searchPlaceholder = searchPlaceholderProp ?? (vi ? 'Tìm nhanh...' : 'Search...');
+  const emptyLabel = emptyLabelProp ?? (vi ? 'Không có lựa chọn phù hợp' : 'No matching options');
+  const clearLabel = clearLabelProp ?? (vi ? 'Xoá' : 'Clear');
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [internalValues, setInternalValues] = useState([...values]);
