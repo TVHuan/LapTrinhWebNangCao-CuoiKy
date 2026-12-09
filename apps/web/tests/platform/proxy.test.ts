@@ -4,7 +4,7 @@ import type { AuthUser } from '@ltwnc/shared';
 vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth: (callback: unknown) => callback }));
 vi.mock('@/lib/api/server', () => ({ apiData: vi.fn() }));
-import { proxy } from '@/proxy';
+import { config, proxy } from '@/proxy';
 import { apiData } from '@/lib/api/server';
 import { ApiRequestError } from '@/lib/api/errors';
 import { authResponse } from './fixtures';
@@ -14,6 +14,28 @@ const run = proxy as unknown as (
 const request = (path: string, user: AuthUser | null = null) =>
   Object.assign(new NextRequest(`http://localhost:3000${path}`), { auth: user ? { user } : null });
 beforeEach(() => vi.clearAllMocks());
+describe('session-backed route handlers', () => {
+  it.each(['/api/notifications/unread-count', '/api/saved-jobs/ids'])(
+    'passes %s straight through so Auth.js can persist rotated cookies',
+    async (path) => {
+      const response = await run(request(path));
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+      expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+      expect(apiData).not.toHaveBeenCalled();
+    },
+  );
+  it('covers every session-backed API prefix in the matcher', () => {
+    for (const prefix of [
+      'notifications',
+      'saved-jobs',
+      'application-notes',
+      'job-context',
+      'jobs',
+    ])
+      expect(config.matcher).toContain(`/api/${prefix}/:path*`);
+    expect(config.matcher.some((m: string) => m.startsWith('/api/auth'))).toBe(false);
+  });
+});
 describe('early routing and public status codes', () => {
   it.each(['/vi/jobs/missing-zzzzzz', '/en/companies/no-translation'])(
     'returns an actual HTTP 404 before streaming %s',
