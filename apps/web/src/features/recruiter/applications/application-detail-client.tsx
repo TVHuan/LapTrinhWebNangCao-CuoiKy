@@ -41,6 +41,12 @@ export interface ApplicationDetailClientProps {
   application: RecruiterApplication;
 }
 
+/** "2022-09" → "09/2022". */
+function formatYearMonth(value: string): string {
+  const [year, month] = value.split('-');
+  return month ? `${month}/${year}` : value;
+}
+
 export function ApplicationDetailClient({ locale, application }: ApplicationDetailClientProps) {
   const router = useRouter();
   const msg = locale === 'en' ? enRecruiter : viRecruiter;
@@ -228,6 +234,26 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
             {profile.basic && (
               <div className="text-sm">
                 <p className="font-medium">{profile.basic.headline}</p>
+                {(profile.basic.phone || profile.basic.links.length > 0) && (
+                  <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                    {profile.basic.phone && (
+                      <a className="hover:underline" href={`tel:${profile.basic.phone}`}>
+                        {locale === 'en' ? 'Phone' : 'SĐT'}: {profile.basic.phone}
+                      </a>
+                    )}
+                    {profile.basic.links.map((link) => (
+                      <a
+                        key={link.url}
+                        className="text-[#0f5d4e] hover:underline"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </p>
+                )}
                 {profile.basic.about && (
                   <p className="mt-1 text-slate-600 dark:text-slate-400">{profile.basic.about}</p>
                 )}
@@ -244,7 +270,14 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
                     <li key={idx} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">
                       <p className="font-medium">{edu.school}</p>
                       <p className="text-xs text-slate-600 dark:text-slate-400">
-                        {edu.major} ({edu.startDate} – {edu.endDate ?? 'Present'})
+                        {[edu.degree, edu.major].filter(Boolean).join(' · ')} (
+                        {formatYearMonth(edu.startDate)} –{' '}
+                        {edu.endDate
+                          ? formatYearMonth(edu.endDate)
+                          : locale === 'en'
+                            ? 'Present'
+                            : 'Hiện tại'}
+                        ){edu.gpa != null && <> · GPA {edu.gpa}</>}
                       </p>
                     </li>
                   ))}

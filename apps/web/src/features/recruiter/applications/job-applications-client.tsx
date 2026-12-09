@@ -103,7 +103,16 @@ export function JobApplicationsClient({
               <span className="truncate">{row.candidate.email}</span>
             </div>
             {row.candidate.headline && (
-              <p className="text-xs text-[#52675c]">{row.candidate.headline}</p>
+              <p className="line-clamp-2 max-w-[220px] text-xs xl:max-w-[260px] text-[#52675c]">
+                {row.candidate.headline}
+              </p>
+            )}
+            {companyWide && (
+              // Màn hẹp ẩn cột CV: tên tệp hiện ngay dưới ứng viên để bảng không cuộn ngang.
+              <p className="flex items-center gap-1 text-xs text-[#546b61] xl:hidden">
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
+                <span className="max-w-[200px] truncate">{row.cv.originalName}</span>
+              </p>
             )}
           </div>
         </div>
@@ -115,7 +124,7 @@ export function JobApplicationsClient({
             key: 'job',
             header: msg.table.job,
             render: (row: Row) => (
-              <span className="inline-flex max-w-[260px] items-center gap-1.5 text-sm text-[#172c29]">
+              <span className="inline-flex max-w-[170px] items-center gap-1.5 text-sm text-[#172c29] xl:max-w-[260px]">
                 <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
                 <span className="truncate">{row.job?.title}</span>
               </span>
@@ -126,6 +135,7 @@ export function JobApplicationsClient({
     {
       key: 'cv',
       header: msg.table.cv,
+      className: companyWide ? 'hidden xl:table-cell' : undefined,
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 rounded-md bg-[#f3f6f4] px-2.5 py-1 text-xs font-medium text-[#172c29]">
           <FileText className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />
