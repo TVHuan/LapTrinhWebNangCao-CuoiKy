@@ -72,7 +72,12 @@ export const proxy = auth(async (request) => {
       );
     } catch (error) {
       if (error instanceof ApiRequestError && error.statusCode === 404) {
-        const response = NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
+        // Rewrite về đúng route (slug không thể có thật) để trang 404 chạy với đúng ngôn ngữ.
+        // Rewrite sang '/_not-found' từng khớp [locale] = "_not-found" và gọi API với lang sai.
+        const response = NextResponse.rewrite(
+          new URL(`/${detail[1]}/${detail[2]}/__khong-ton-tai__`, request.url),
+          { status: 404 },
+        );
         response.headers.set('X-Robots-Tag', 'noindex, follow');
         return response;
       }

@@ -21,7 +21,11 @@ describe('early routing and public status codes', () => {
       vi.mocked(apiData).mockRejectedValue(new ApiRequestError(404, 'NOT_FOUND', 'Not found'));
       const response = await run(request(path));
       expect(response.status).toBe(404);
-      expect(response.headers.get('x-middleware-rewrite')).toBe('http://localhost:3000/_not-found');
+      // Rewrite giữ ngôn ngữ và loại trang để 404 không gọi API với lang=_not-found.
+      const [, locale, kind] = path.split('/');
+      expect(response.headers.get('x-middleware-rewrite')).toBe(
+        `http://localhost:3000/${locale}/${kind}/__khong-ton-tai__`,
+      );
       expect(response.headers.get('x-robots-tag')).toContain('noindex');
     },
   );
