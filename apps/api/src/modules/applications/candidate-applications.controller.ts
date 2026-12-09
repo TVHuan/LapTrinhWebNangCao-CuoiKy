@@ -47,7 +47,7 @@ export class CandidateApplicationsController {
   @ApiOperation({
     summary: 'Nộp đơn vào tin',
     description:
-      'Kiểm lần lượt: tin công khai (404; đã đóng/hết hạn 400 JOB_NOT_ACCEPTING), hồ sơ xong BASIC, EDUCATION, SKILLS (400 PROFILE_INCOMPLETE, details là bước còn thiếu), CV của mình và chưa xóa (400 CV_INVALID), chưa nộp tin này (409 APPLICATION_DUPLICATE, kể cả đơn đã rút).',
+      'Kiểm lần lượt: tin công khai (404; đã đóng/hết hạn 400 JOB_NOT_ACCEPTING), CV của mình và chưa xóa (400 CV_INVALID), chưa nộp tin này (409 APPLICATION_DUPLICATE, kể cả đơn đã rút). Không bắt buộc hồ sơ đủ bước: chỉ cần CV hợp lệ; hồ sơ lúc nộp (nếu có) được chụp vào profileSnapshot.',
   })
   @ApiDataResponse(CandidateApplicationDto, { status: HttpStatus.CREATED })
   @ApiErrorResponses(

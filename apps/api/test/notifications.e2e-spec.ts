@@ -195,9 +195,7 @@ describe('Thông báo (e2e)', () => {
       body: `"Thực tập thông báo ${runId}": Đã nộp → Đang xem xét. Ghi chú: Đã xem CV`,
     });
     const en = (await list(session, '?lang=en')).data[0];
-    expect(en?.body).toBe(
-      `"Notification intern ${runId}": Submitted → Under review. Note: Đã xem CV`,
-    );
+    expect(en?.body).toBe(`"Notification intern ${runId}": Submitted → In review. Note: Đã xem CV`);
 
     // Không có ?lang thì theo ngôn ngữ ưa thích của tài khoản.
     await http()

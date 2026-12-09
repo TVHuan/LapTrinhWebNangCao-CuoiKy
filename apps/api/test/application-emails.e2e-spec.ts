@@ -136,6 +136,13 @@ describe('Email khi đơn đổi trạng thái (e2e)', () => {
       .set(bearer(session))
       .send({ cvFileId: (cv.body as { data: CvFile }).data.id })
       .expect(201);
+    // Nộp đơn gửi email "đơn mới" cho nhà tuyển dụng; xác nhận rồi bỏ, để các test dưới chỉ
+    // đếm email đổi trạng thái gửi ứng viên.
+    await waitForMail(1);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ subject: 'Có đơn ứng tuyển mới' });
+    expect(sent[0]?.to).not.toBe(email);
+    sent.length = 0;
     return { email, id: (application.body as { data: CandidateApplication }).data.id };
   }
 
