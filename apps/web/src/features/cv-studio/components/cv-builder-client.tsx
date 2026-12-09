@@ -58,7 +58,7 @@ export function CvBuilderClient({
 }) {
   const vi = locale === 'vi';
   const [title, setTitle] = useState(initialDoc.title);
-  const [docLocale, setDocLocale] = useState<Locale>(initialDoc.locale);
+  const docLocale: Locale = initialDoc.locale;
   const [state, setState] = useState<BuilderSnapshot>({
     mode: initialDoc.mode,
     templateKey: initialDoc.templateKey,
@@ -431,11 +431,11 @@ export function CvBuilderClient({
   return (
     <div className="flex flex-col bg-[#eef2f6] lg:h-[calc(100vh-72px)] lg:min-h-[680px]">
       {/* Studio Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d9e2ec] bg-white px-4 py-2.5 shadow-2xs">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d9e2ec] bg-white px-4 py-2.5 shadow-2xs xl:flex-nowrap">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <Link
             href={`/${locale}/cv`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-slate-50"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e2e8f0] px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-slate-50"
           >
             <ArrowLeft size={14} />
             {vi ? 'Quản lý CV' : 'My CVs'}
@@ -447,23 +447,24 @@ export function CvBuilderClient({
               setTitle(e.target.value);
               setDirty(true);
             }}
-            className="min-w-[180px] max-w-[300px] rounded-lg border border-transparent bg-[#f8fafc] px-2.5 py-1.5 text-sm font-bold text-[#0f172a] focus:border-emerald-500 focus:bg-white focus:outline-none"
+            className="w-full min-w-[110px] max-w-[190px] rounded-lg border border-transparent bg-[#f8fafc] px-2.5 py-1.5 text-sm font-bold text-[#0f172a] focus:border-emerald-500 focus:bg-white focus:outline-none"
           />
-          {dirty && (
-            <span className="hidden rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 sm:inline">
+          {dirty ? (
+            <span className="hidden shrink-0 whitespace-nowrap rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 sm:inline">
               {vi ? 'Chưa lưu' : 'Unsaved'}
             </span>
-          )}
-          {publishedFile && (
-            <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 xl:inline-flex">
-              <CheckCircle2 size={12} />
-              {vi ? 'Đã sẵn sàng ứng tuyển' : 'Ready to apply'}
-            </span>
+          ) : (
+            publishedFile && (
+              <span className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 2xl:inline-flex">
+                <CheckCircle2 size={12} />
+                {vi ? 'Đã sẵn sàng ứng tuyển' : 'Ready to apply'}
+              </span>
+            )
           )}
         </div>
 
         {/* Center Mode Switcher & Undo/Redo */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <div className="inline-flex rounded-xl border border-[#dce4e0] bg-[#f1f5f9] p-0.5">
             <button
               type="button"
@@ -550,20 +551,7 @@ export function CvBuilderClient({
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2">
-          <select
-            aria-label={vi ? 'Ngôn ngữ CV' : 'CV Language'}
-            value={docLocale}
-            onChange={(e) => {
-              setDocLocale(e.target.value as Locale);
-              setDirty(true);
-            }}
-            className="rounded-lg border border-[#cbd5e1] bg-white px-2 py-1.5 text-xs font-semibold"
-          >
-            <option value="vi">VI</option>
-            <option value="en">EN</option>
-          </select>
-
+        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1.5 xl:flex-nowrap">
           <CvAiReviewButton
             locale={locale}
             cvDocumentId={initialDoc.id}
@@ -574,7 +562,7 @@ export function CvBuilderClient({
             type="button"
             disabled={saving}
             onClick={() => void handleSave()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#cbd5e1] bg-white px-3 py-1.5 text-xs font-bold text-[#0f172a] hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0f172a] hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-50"
           >
             <Save size={14} />
             {saving ? (vi ? 'Đang lưu...' : 'Saving...') : vi ? 'Lưu CV' : 'Save'}
@@ -584,7 +572,7 @@ export function CvBuilderClient({
             type="button"
             disabled={exporting}
             onClick={() => void handleDownloadPdf()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#cbd5e1] bg-white px-3 py-1.5 text-xs font-bold text-[#0f172a] hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0f172a] hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-50"
           >
             <Download size={14} />
             {exporting ? (vi ? 'Đang xuất...' : 'Exporting...') : vi ? 'Tải PDF' : 'PDF'}
@@ -594,7 +582,7 @@ export function CvBuilderClient({
             type="button"
             disabled={publishing}
             onClick={() => void handlePublishPdf()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 disabled:opacity-50"
           >
             <Send size={14} />
             {publishing
