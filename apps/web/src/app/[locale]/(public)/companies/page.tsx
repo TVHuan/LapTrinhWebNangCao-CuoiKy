@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ListFilter, MapPin, RotateCcw, Search } from 'lucide-react';
 import { RevealGroup, RevealItem } from '@/components/motion/reveal';
+import { buttonVariants } from '@/components/ui/button';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { publicCompaniesQuerySchema, type PublicCompanyListItem } from '@ltwnc/shared';
@@ -131,7 +132,11 @@ export default async function Companies({
               </div>
 
               <FormSubmitButton
-                className="btn btn-primary h-10 min-h-10 shrink-0 rounded-xl px-6 md:rounded-full"
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'md',
+                  className: 'h-10 shrink-0 rounded-xl px-6 md:rounded-full',
+                })}
                 pendingLabel={locale === 'vi' ? 'Đang lọc...' : 'Filtering...'}
               >
                 <Search size={16} />
