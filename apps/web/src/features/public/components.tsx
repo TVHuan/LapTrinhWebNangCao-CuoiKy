@@ -9,6 +9,7 @@ import { SaveJobHeartButton } from '@/features/candidate/save-job-heart';
 import { JobTitleWithPreview } from './job-title-preview';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
+import { companyInitials } from '@/lib/company-initials';
 export function EmptyState({
   locale,
   message,
@@ -74,7 +75,7 @@ export function CompanyLogo({
       {src ? (
         <Image src={src} width={size} height={size} unoptimized alt="" />
       ) : (
-        name.slice(0, 2).toUpperCase()
+        companyInitials(name)
       )}
     </span>
   );
