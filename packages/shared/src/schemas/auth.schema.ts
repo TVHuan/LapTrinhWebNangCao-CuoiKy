@@ -91,3 +91,14 @@ export const changePasswordSchema = z
     params: { i18n: ValidationMessage.PASSWORD_SAME_AS_CURRENT },
   });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** `POST /auth/forgot-password`: luôn trả 204, không cho biết email có tồn tại hay không. */
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** `POST /auth/reset-password`: token trong link email (chuỗi ngẫu nhiên base64url) và mật khẩu mới. */
+export const resetPasswordSchema = z.object({
+  token: z.string().min(32).max(256),
+  newPassword: passwordSchema,
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
