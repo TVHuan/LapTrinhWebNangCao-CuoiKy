@@ -46,12 +46,12 @@ export class ApplicationsService {
   ) {}
 
   /**
-   * Nộp đơn, kiểm lần lượt đúng thứ tự mục 5.3 (bước 1, người gọi là ứng viên, do @Roles kiểm):
-   * 2. tin tồn tại và công khai (không thì 404; đã đóng hay hết hạn thì 400 JOB_NOT_ACCEPTING);
-   * 3. hồ sơ xong 3 bước bắt buộc (400 PROFILE_INCOMPLETE, `details` là bước còn thiếu);
-   * 4. CV của chính ứng viên và chưa xóa (400 CV_INVALID);
-   * 5. chưa nộp tin này (409 APPLICATION_DUPLICATE): kiểm bằng ràng buộc unique của DB, nên bấm
+   * Nộp đơn, kiểm lần lượt (người gọi là ứng viên, do @Roles kiểm):
+   * 1. tin tồn tại và công khai (không thì 404; đã đóng hay hết hạn thì 400 JOB_NOT_ACCEPTING);
+   * 2. CV của chính ứng viên và chưa xóa (400 CV_INVALID);
+   * 3. chưa nộp tin này (409 APPLICATION_DUPLICATE): kiểm bằng ràng buộc unique của DB, nên bấm
    *    nộp hai lần cùng lúc cũng chỉ tạo một đơn.
+   * Không bắt buộc hồ sơ đủ bước (khác mục 5.3 ban đầu): ứng viên mới chỉ cần CV là nộp được.
    * Tạo đơn kèm ảnh chụp hồ sơ và dòng lịch sử đầu tiên trong một transaction.
    */
   async apply(
