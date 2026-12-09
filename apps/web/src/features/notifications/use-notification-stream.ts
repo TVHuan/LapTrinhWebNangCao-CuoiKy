@@ -196,6 +196,8 @@ export function useNotificationStream({
   return {
     ...snapshot,
     unreadCount: channel.received ? snapshot.unreadCount : initialUnreadCount,
+    /** Đã nhận số thật từ server (stream hoặc API) ít nhất một lần. */
+    synced: enabled && channel.received,
     refreshUnreadCount: channel.refresh,
   };
 }

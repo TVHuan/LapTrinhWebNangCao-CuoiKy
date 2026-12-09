@@ -80,7 +80,7 @@ export function NotificationBell({
     setHasLoaded(true);
   }, [locale, labels.error]);
 
-  const { unreadCount, refreshUnreadCount } = useNotificationStream({
+  const { unreadCount, synced, refreshUnreadCount } = useNotificationStream({
     locale,
     userId,
     initialUnreadCount,
@@ -92,8 +92,10 @@ export function NotificationBell({
   });
 
   // Số chưa đọc tăng trong lúc đang xem trang (qua SSE) thì báo toast, kèm nút mở danh sách.
+  // Lần đồng bộ đầu tiên sau khi tải trang chỉ ghi nhận, không báo.
   const previousUnread = useRef<number | null>(null);
   useEffect(() => {
+    if (!synced) return;
     const previous = previousUnread.current;
     previousUnread.current = unreadCount;
     if (previous === null || unreadCount <= previous || open) return;
@@ -103,7 +105,7 @@ export function NotificationBell({
         onClick: () => setOpen(true),
       },
     });
-  }, [unreadCount, open, locale]);
+  }, [unreadCount, synced, open, locale]);
 
   useEffect(() => {
     if (!open) return;
