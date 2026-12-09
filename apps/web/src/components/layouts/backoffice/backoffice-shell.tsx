@@ -2,7 +2,6 @@
 
 import {
   Briefcase,
-  BriefcaseBusiness,
   Building2,
   Tags,
   LayoutDashboard,
@@ -19,6 +18,7 @@ import { useEffect, useState } from 'react';
 
 import { Role } from '@ltwnc/shared/client';
 
+import { BrandLogo } from '@/components/ui/brand-logo';
 import { logoutAction } from '@/features/auth/actions';
 import { Spinner } from '@/components/ui/spinner';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
@@ -162,16 +162,13 @@ export function BackofficeShell({ locale, user, children }: BackofficeShellProps
   const sidebarContent = (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain">
-        <div className="space-y-2 px-2">
+        <div className="space-y-2.5 px-2">
           <Link
             href={`/${locale}/${user.role === Role.ADMIN ? 'admin' : 'recruiter'}`}
-            className="inline-flex items-center text-[22px] font-extrabold tracking-tight text-[#172c29]"
+            aria-label="Internpath"
+            className="inline-flex items-center"
           >
-            <span className="mr-2.5 grid h-8 w-8 place-items-center rounded-[10px] bg-[#087f6b] text-white">
-              <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
-            </span>
-            intern<span className="text-[#087f6b]">path</span>
-            <span className="ml-1 mt-3 h-1.5 w-1.5 rounded-full bg-[#b9d759]" aria-hidden="true" />
+            <BrandLogo size="sm" />
           </Link>
           <div>
             <span className="inline-block rounded-md bg-[#edf5ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#28644b]">

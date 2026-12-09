@@ -1,11 +1,13 @@
 'use client';
 
+import { Calendar, FileText, Mail, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 
 import { ApplicationStatus } from '@ltwnc/shared/client';
 
+import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -22,6 +24,13 @@ export interface JobApplicationsClientProps {
   jobTitle: string;
   data: Paginated<RecruiterApplicationListItem>;
   activeStatus?: ApplicationStatus;
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export function JobApplicationsClient({
@@ -62,28 +71,45 @@ export function JobApplicationsClient({
       key: 'candidate',
       header: msg.table.candidate,
       render: (row) => (
-        <div>
-          <Link
-            href={`/${locale}/recruiter/applications/${row.id}`}
-            className="font-medium text-[#087f6b] hover:underline"
+        <div className="flex items-start gap-3">
+          <div
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f4ed] text-xs font-bold text-[#087f6b]"
+            aria-hidden="true"
           >
-            {row.candidate.name}
-          </Link>
-          <p className="text-xs text-slate-500">{row.candidate.email}</p>
-          {row.candidate.headline && (
-            <p className="text-xs text-slate-600 dark:text-slate-400">{row.candidate.headline}</p>
-          )}
+            {getInitials(row.candidate.name)}
+          </div>
+          <div className="min-w-0 space-y-0.5">
+            <Link
+              href={`/${locale}/recruiter/applications/${row.id}`}
+              className="font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
+            >
+              {row.candidate.name}
+            </Link>
+            <div className="flex items-center gap-1.5 text-xs text-[#546b61]">
+              <Mail className="h-3.5 w-3.5 shrink-0 text-[#62736f]" />
+              <span className="truncate">{row.candidate.email}</span>
+            </div>
+            {row.candidate.headline && (
+              <p className="text-xs text-[#52675c]">{row.candidate.headline}</p>
+            )}
+          </div>
         </div>
       ),
     },
     {
       key: 'cv',
       header: msg.table.cv,
-      render: (row) => <span className="text-xs">{row.cv.originalName}</span>,
+      render: (row) => (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#f3f6f4] px-2.5 py-1 text-xs font-medium text-[#172c29]">
+          <FileText className="h-3.5 w-3.5 shrink-0 text-[#087f6b]" />
+          <span className="max-w-[220px] truncate">{row.cv.originalName}</span>
+        </span>
+      ),
     },
     {
       key: 'status',
       header: msg.table.status,
+      className: 'whitespace-nowrap',
       render: (row) => (
         <StatusBadge
           status={row.status}
@@ -94,17 +120,34 @@ export function JobApplicationsClient({
     {
       key: 'submittedAt',
       header: msg.table.submitted,
-      render: (row) =>
-        new Date(row.submittedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN'),
+      className: 'whitespace-nowrap',
+      render: (row) => (
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#546b61]">
+          <Calendar className="h-3.5 w-3.5 text-[#62736f]" />
+          {new Date(row.submittedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN')}
+        </span>
+      ),
     },
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{msg.applications.title}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{jobTitle}</p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+            <Users className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">
+                {msg.applications.title}
+              </h1>
+              <Badge tone="info">
+                {data.meta.total} {locale === 'en' ? 'applications' : 'đơn'}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm font-medium text-[#546b61]">{jobTitle}</p>
+          </div>
         </div>
 
         <div className="w-56">

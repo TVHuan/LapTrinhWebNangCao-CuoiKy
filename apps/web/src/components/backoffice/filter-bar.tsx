@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
@@ -78,15 +79,29 @@ export function FilterBar({
     <form
       onSubmit={handleSubmit}
       aria-busy={isNavigating || undefined}
-      className="flex flex-wrap items-end gap-3 rounded-xl border border-[#e1e9e5] bg-white p-4"
+      className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#e1e9e5] bg-white p-4 shadow-xs"
     >
-      <div className="min-w-[200px] flex-1">
-        <Input
-          label={searchLabel}
-          placeholder={searchPlaceholder}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+      <div className="min-w-[220px] flex-1">
+        <div className="relative">
+          <Search className="pointer-events-none absolute bottom-2.5 left-3 h-4 w-4 text-[#62736f]" />
+          <Input
+            label={searchLabel}
+            placeholder={searchPlaceholder}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="pl-9 pr-8"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label={`Clear ${searchLabel}`}
+              className="absolute right-2.5 bottom-2 rounded p-0.5 text-[#62736f] hover:bg-[#f2f6f2] hover:text-[#172c29]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {selects.map((select) => (
@@ -103,6 +118,7 @@ export function FilterBar({
 
       <div className="flex gap-2">
         <Button type="submit" size="md" disabled={isNavigating}>
+          <SlidersHorizontal className="h-4 w-4" />
           {submitLabel}
         </Button>
         <Button
@@ -112,6 +128,7 @@ export function FilterBar({
           onClick={handleReset}
           disabled={isNavigating}
         >
+          <RotateCcw className="h-4 w-4" />
           {resetLabel}
         </Button>
       </div>

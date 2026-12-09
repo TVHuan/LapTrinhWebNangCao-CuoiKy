@@ -30,11 +30,15 @@ export function StatusBarChart({
   return (
     <section
       aria-label={title}
-      className={cn('rounded-xl border border-[#e1e9e5] bg-white p-5', className)}
+      className={cn('rounded-2xl border border-[#e1e9e5] bg-white p-5 shadow-xs', className)}
     >
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-[#172c29]">{title}</h2>
-        {subtitle && <span className="text-xs text-[#62736f]">{subtitle}</span>}
+        {subtitle && (
+          <span className="rounded-full bg-[#f3f6f4] px-2.5 py-0.5 text-xs font-medium text-[#546b61]">
+            {subtitle}
+          </span>
+        )}
       </div>
 
       {items.length === 0 ? (

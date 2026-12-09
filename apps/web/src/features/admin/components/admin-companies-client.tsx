@@ -1,5 +1,16 @@
 'use client';
 
+import {
+  Building2,
+  CheckCircle2,
+  ExternalLink,
+  Eye,
+  Globe,
+  Mail,
+  MapPin,
+  User,
+  XCircle,
+} from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -8,6 +19,7 @@ import { CompanyStatus } from '@ltwnc/shared/client';
 
 import { FilterBar } from '@/components/backoffice/filter-bar';
 import { MarkdownPreview } from '@/components/backoffice/markdown-preview';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
@@ -91,17 +103,32 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       key: 'name',
       header: msg.table.company,
       render: (row) => (
-        <div>
-          <button
-            type="button"
-            onClick={() => setDetailTarget(row)}
-            className="text-left font-medium text-[#087f6b] hover:underline"
+        <div className="flex items-start gap-3">
+          <div
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#edf7f3] text-[#087f6b]"
+            aria-hidden="true"
           >
-            {row.translations.vi.name}
-          </button>
-          <p className="text-xs text-slate-500">
-            {row.owner.name} ({row.owner.email})
-          </p>
+            <Building2 className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 space-y-0.5">
+            <button
+              type="button"
+              onClick={() => setDetailTarget(row)}
+              className="text-left font-semibold text-[#172c29] transition hover:text-[#087f6b] hover:underline"
+            >
+              {row.translations.vi.name}
+            </button>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#546b61]">
+              <span className="inline-flex items-center gap-1">
+                <User className="h-3 w-3 text-[#62736f]" />
+                {row.owner.name}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Mail className="h-3 w-3 text-[#62736f]" />
+                {row.owner.email}
+              </span>
+            </div>
+          </div>
         </div>
       ),
     },
@@ -109,24 +136,40 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       key: 'status',
       header: msg.table.status,
       render: (row) => (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <StatusBadge status={row.status} label={statuses[row.status as keyof typeof statuses]} />
-          {row.rejectReason && <p className="max-w-xs text-xs text-red-600">{row.rejectReason}</p>}
+          {row.rejectReason && (
+            <p className="max-w-xs rounded-md bg-red-50 px-2 py-1 text-xs text-red-700">
+              {row.rejectReason}
+            </p>
+          )}
         </div>
       ),
     },
     {
       key: 'actions',
       header: ui.actions,
+      className: 'text-right whitespace-nowrap',
       render: (row) => (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-1.5">
+          <Button size="sm" variant="ghost" onClick={() => setDetailTarget(row)}>
+            <Eye className="h-3.5 w-3.5" />
+            {locale === 'en' ? 'Details' : 'Chi tiết'}
+          </Button>
           {row.status !== CompanyStatus.APPROVED && (
             <Button size="sm" onClick={() => setApproveTarget(row)}>
+              <CheckCircle2 className="h-3.5 w-3.5" />
               {msg.companies.approve}
             </Button>
           )}
           {row.status !== CompanyStatus.REJECTED && (
-            <Button size="sm" variant="danger" onClick={() => setRejectTarget(row)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-red-200 !text-red-700 hover:border-red-300 hover:bg-red-50 hover:!text-red-800"
+              onClick={() => setRejectTarget(row)}
+            >
+              <XCircle className="h-3.5 w-3.5" />
               {msg.companies.reject}
             </Button>
           )}
@@ -136,8 +179,27 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
   ];
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">{msg.companies.title}</h1>
+    <div className="space-y-6">
+      <div className="flex items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf7f3] text-[#087f6b]">
+          <Building2 className="h-5 w-5" />
+        </div>
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-[#172c29]">
+              {msg.companies.title}
+            </h1>
+            <Badge tone="info">
+              {data.meta.total} {locale === 'en' ? 'companies' : 'công ty'}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-[#546b61]">
+            {locale === 'en'
+              ? 'Review company profiles, verify details, and approve or revoke publishing rights.'
+              : 'Kiểm tra hồ sơ doanh nghiệp, phê duyệt hoặc từ chối quyền đăng tin tuyển dụng.'}
+          </p>
+        </div>
+      </div>
 
       <FilterBar
         searchPlaceholder={ui.search}
@@ -180,39 +242,70 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
         open={Boolean(detailTarget)}
         onOpenChange={(open) => !open && setDetailTarget(null)}
       >
-        <Modal.Content>
+        <Modal.Content className="max-w-2xl">
           <Modal.Title>{detailTarget?.translations.vi.name}</Modal.Title>
           {detailTarget && (
-            <div className="space-y-3 text-sm">
-              <p>
-                <strong>Owner:</strong> {detailTarget.owner.name} ({detailTarget.owner.email})
-              </p>
-              {detailTarget.website && (
-                <p>
-                  <strong>Website:</strong> {detailTarget.website}
-                </p>
-              )}
-              {detailTarget.address && (
-                <p>
-                  <strong>Address:</strong> {detailTarget.address}
-                </p>
-              )}
-              <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                <MarkdownPreview content={detailTarget.translations.vi.description} emptyText="—" />
+            <div className="space-y-4 text-sm text-[#172c29]">
+              <div className="grid gap-2.5 rounded-xl border border-[#e1e9e5] bg-[#fbfcfb] p-3.5 sm:grid-cols-2">
+                <div className="flex items-center gap-2 text-[#546b61]">
+                  <User className="h-4 w-4 shrink-0 text-[#087f6b]" />
+                  <span>
+                    <strong className="text-[#172c29]">{detailTarget.owner.name}</strong> (
+                    {detailTarget.owner.email})
+                  </span>
+                </div>
+                {detailTarget.website && (
+                  <div className="flex items-center gap-2 text-[#546b61]">
+                    <Globe className="h-4 w-4 shrink-0 text-[#087f6b]" />
+                    <a
+                      href={detailTarget.website}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 truncate font-medium text-[#087f6b] hover:underline"
+                    >
+                      {detailTarget.website}
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  </div>
+                )}
+                {detailTarget.address && (
+                  <div className="flex items-center gap-2 text-[#546b61] sm:col-span-2">
+                    <MapPin className="h-4 w-4 shrink-0 text-[#087f6b]" />
+                    <span>{detailTarget.address}</span>
+                  </div>
+                )}
               </div>
-              {detailTarget.translations.en && (
-                <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <p className="mb-1 text-xs font-semibold">
-                    EN: {detailTarget.translations.en.name}
-                  </p>
+
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#52675c]">
+                  {locale === 'en' ? 'Vietnamese description' : 'Mô tả tiếng Việt'}
+                </p>
+                <div className="rounded-xl border border-[#e1e9e5] bg-white p-3.5">
                   <MarkdownPreview
-                    content={detailTarget.translations.en.description}
+                    content={detailTarget.translations.vi.description}
                     emptyText="—"
                   />
                 </div>
+              </div>
+
+              {detailTarget.translations.en && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#52675c]">
+                    EN: {detailTarget.translations.en.name}
+                  </p>
+                  <div className="rounded-xl border border-[#e1e9e5] bg-white p-3.5">
+                    <MarkdownPreview
+                      content={detailTarget.translations.en.description}
+                      emptyText="—"
+                    />
+                  </div>
+                </div>
               )}
+
               <div className="flex justify-end pt-2">
-                <Modal.Close>{ui.close}</Modal.Close>
+                <Button variant="outline" onClick={() => setDetailTarget(null)}>
+                  {ui.close}
+                </Button>
               </div>
             </div>
           )}
@@ -222,7 +315,14 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       <ConfirmDialog
         open={Boolean(approveTarget)}
         title={msg.companies.approveConfirmTitle}
-        description={msg.companies.approveConfirmDesc}
+        description={
+          <div className="space-y-1 text-[#546b61]">
+            {approveTarget && (
+              <p className="font-semibold text-[#172c29]">{approveTarget.translations.vi.name}</p>
+            )}
+            <p>{msg.companies.approveConfirmDesc}</p>
+          </div>
+        }
         confirmLabel={msg.companies.approve}
         cancelLabel={ui.cancel}
         loading={busy}
@@ -233,7 +333,14 @@ export function AdminCompaniesClient({ locale, data }: AdminCompaniesClientProps
       <ConfirmDialog
         open={Boolean(rejectTarget)}
         title={msg.companies.rejectTitle}
-        description={msg.companies.rejectDesc}
+        description={
+          <div className="space-y-1 text-[#546b61]">
+            {rejectTarget && (
+              <p className="font-semibold text-[#172c29]">{rejectTarget.translations.vi.name}</p>
+            )}
+            <p>{msg.companies.rejectDesc}</p>
+          </div>
+        }
         confirmLabel={msg.companies.reject}
         cancelLabel={ui.cancel}
         destructive

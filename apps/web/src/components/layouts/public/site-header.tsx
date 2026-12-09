@@ -6,7 +6,7 @@ import { CompaniesNavMenu } from './companies-nav-menu';
 import { getHeaderUser, type HeaderUser } from '@/features/auth/header-user';
 import { getMeta } from '@/lib/api/meta';
 import { MobileMenu } from './mobile-menu';
-import { BriefcaseBusiness } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import type { Locale } from '@/lib/routes';
 export async function SiteHeader({ locale, user }: { locale: Locale; user?: HeaderUser | null }) {
   const [headerUser, meta] = await Promise.all([
@@ -26,12 +26,8 @@ export async function SiteHeader({ locale, user }: { locale: Locale; user?: Head
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href={brandHref} className="brand" aria-label="InternPath">
-          <span className="brand-mark">
-            <BriefcaseBusiness size={21} />
-          </span>
-          intern<span>path</span>
-          <i />
+        <Link href={brandHref} className="brand" aria-label="Internpath">
+          <BrandLogo size="md" />
         </Link>
         <nav
           className="desktop-nav"

@@ -61,13 +61,17 @@ export function DataTable<T>({
 
   return (
     <div className="space-y-4" aria-busy={refreshing || undefined}>
-      <div className="overflow-x-auto rounded-xl border border-[#e1e9e5] bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[#e1e9e5] bg-white shadow-xs">
         <table className="w-full border-collapse text-left text-sm text-[#172c29]">
           {caption && <caption className="sr-only">{caption}</caption>}
-          <thead className="bg-[#f2f6f2] text-xs font-semibold uppercase text-[#52675c]">
+          <thead className="bg-[#f2f6f2] text-xs font-semibold uppercase tracking-wider text-[#52675c]">
             <tr>
               {columns.map((column) => (
-                <th key={column.key} scope="col" className={`px-4 py-3 ${column.className ?? ''}`}>
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={`px-4 py-3.5 ${column.className ?? ''}`}
+                >
                   {column.header}
                 </th>
               ))}
@@ -75,7 +79,7 @@ export function DataTable<T>({
           </thead>
           <tbody className="divide-y divide-[#e1e9e5]">
             {rows.map((row) => (
-              <tr key={getRowKey(row)} className="hover:bg-[#fbfcfb]">
+              <tr key={getRowKey(row)} className="transition-colors hover:bg-[#fbfcfb]">
                 {columns.map((column) => (
                   <td key={column.key} className={`px-4 py-3 align-top ${column.className ?? ''}`}>
                     {column.render(row)}
