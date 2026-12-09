@@ -12,7 +12,7 @@ import { DataSource, Not, Repository } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception';
 import { localizedText } from '../../common/utils/localized-text';
 import { paginate, toSkipTake } from '../../common/utils/paginate';
-import { containsPattern } from '../../common/utils/search';
+import { containsPattern, escapeLike } from '../../common/utils/search';
 import { RevalidateService } from '../../infrastructure/revalidate/revalidate.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { companyTags } from './company-tags';
@@ -29,7 +29,7 @@ export class CompaniesAdminService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  /** Mới đăng ký lên trước. `q` tìm trên tên cả hai ngôn ngữ, gõ không dấu được. */
+  /** Mới đăng ký lên trước. `q` tìm trên tên cả hai ngôn ngữ (gõ không dấu được) hoặc email chủ công ty. */
   async list(query: AdminCompaniesQuery): Promise<Paginated<AdminCompany>> {
     const builder = this.companies
       .createQueryBuilder('company')
@@ -40,9 +40,10 @@ export class CompaniesAdminService {
     if (query.status) builder.andWhere('company.status = :status', { status: query.status });
     if (query.q) {
       builder.andWhere(
-        `EXISTS (SELECT 1 FROM company_translations ct
-          WHERE ct.company_id = company.id AND ct.search_text LIKE :q)`,
-        { q: containsPattern(query.q) },
+        `(EXISTS (SELECT 1 FROM company_translations ct
+          WHERE ct.company_id = company.id AND ct.search_text LIKE :q)
+          OR owner.email ILIKE :email)`,
+        { q: containsPattern(query.q), email: `%${escapeLike(query.q.trim())}%` },
       );
     }
     const { skip, take } = toSkipTake(query);
