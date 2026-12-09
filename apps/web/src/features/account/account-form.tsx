@@ -71,7 +71,12 @@ export function AccountForm({
       <form
         action={action}
         onReset={(event) => {
-          if (kind === 'profile' || (kind === 'avatar' && !allowAvatarReset.current))
+          // Mật khẩu: thành công thì đã chuyển trang; lỗi thì giữ nguyên để người dùng sửa, không phải gõ lại.
+          if (
+            kind === 'profile' ||
+            kind === 'password' ||
+            (kind === 'avatar' && !allowAvatarReset.current)
+          )
             event.preventDefault();
           else if (kind === 'avatar') setAvatarPreview(undefined);
         }}
