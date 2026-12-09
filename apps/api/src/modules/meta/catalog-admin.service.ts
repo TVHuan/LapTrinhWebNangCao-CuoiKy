@@ -77,6 +77,14 @@ export class CatalogAdminService {
         if (!existing) throw new AppException(ErrorCode.NOT_FOUND);
         if (existing.key !== input.key) throw new AppException(ErrorCode.BAD_REQUEST);
       }
+      if (!id) {
+        // Kiểm tra trước để trả CONFLICT gọn, không để Postgres ném lỗi unique (log lỗi SQL gây nhiễu).
+        const taken: unknown[] = await manager.query(
+          `SELECT 1 FROM ${table} WHERE ${key} = $1 LIMIT 1`,
+          [input.key],
+        );
+        if (taken.length) throw new AppException(ErrorCode.CONFLICT);
+      }
       if (hasIndustry && input.industryId) {
         const parents: { id: string }[] = await manager.query(
           'SELECT id FROM industries WHERE id = $1 FOR KEY SHARE',
