@@ -8,6 +8,7 @@ import { JobActions } from '@/features/candidate/job-actions';
 import { plainExcerpt, seoAlternates, stripLeadingHeading } from '@/lib/seo';
 import { dictionary } from '@/i18n/config';
 import type { Locale } from '@/lib/routes';
+import { formatDate } from '@/lib/format-date';
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
@@ -111,11 +112,7 @@ export default async function JobDetail({ params }: Props) {
             </div>
             <div className="detail-row">
               <span>{t.deadline}</span>
-              <strong>
-                {j.expiresAt
-                  ? new Date(j.expiresAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')
-                  : '—'}
-              </strong>
+              <strong>{j.expiresAt ? formatDate(j.expiresAt, vi ? 'vi' : 'en') : '—'}</strong>
             </div>
             <p className="text-sm mt-4">{j.address}</p>
             <Suspense

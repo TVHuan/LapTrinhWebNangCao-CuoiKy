@@ -2,6 +2,7 @@
 
 import { useFormStatus } from 'react-dom';
 
+import { useFilterForm } from './filter-form';
 import { Spinner } from './spinner';
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
@@ -18,7 +19,9 @@ export function FormSubmitButton({
   disabled,
   ...props
 }: FormSubmitButtonProps) {
-  const { pending } = useFormStatus();
+  const { pending: actionPending } = useFormStatus();
+  const filterForm = useFilterForm();
+  const pending = actionPending || Boolean(filterForm?.pending);
 
   return (
     <button

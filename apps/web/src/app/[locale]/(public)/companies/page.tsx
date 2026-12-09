@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { Input } from '@/components/ui/input';
+import { FilterForm } from '@/components/ui/filter-form';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { publicCompaniesQuerySchema, type PublicCompanyListItem } from '@ltwnc/shared';
@@ -60,7 +61,7 @@ export default async function Companies({
       </section>
       <section className="section">
         <div className="container">
-          <form className="panel form-grid mb-7" action={`/${locale}/companies`}>
+          <FilterForm className="panel form-grid mb-7" action={`/${locale}/companies`}>
             <Input
               name="q"
               label={t.company}
@@ -110,7 +111,7 @@ export default async function Companies({
                 {t.reset}
               </Link>
             </div>
-          </form>
+          </FilterForm>
           <RevealGroup className="company-grid">
             {companies.status === 'rejected' ? (
               <DataError locale={locale} />

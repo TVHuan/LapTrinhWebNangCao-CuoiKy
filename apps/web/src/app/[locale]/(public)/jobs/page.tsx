@@ -3,6 +3,7 @@ import { RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { FilterPanel } from '@/features/public/filter-panel';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { FilterForm } from '@/components/ui/filter-form';
 import { FormSubmitButton } from '@/components/ui/form-submit-button';
 import { Select } from '@/components/ui/select';
 import { IndustrySkillsFilter } from '@/features/public/industry-skills-filter';
@@ -69,7 +70,7 @@ export default async function Jobs({
       <section className="section">
         <div className="container listing-layout">
           <FilterPanel title={vi ? 'Bộ lọc tìm kiếm' : 'Search filters'}>
-            <form action={`/${locale}/jobs`}>
+            <FilterForm action={`/${locale}/jobs`}>
               <Input
                 label={vi ? 'Từ khóa' : 'Keyword'}
                 name="q"
@@ -162,7 +163,7 @@ export default async function Jobs({
                   {t.reset}
                 </Link>
               </div>
-            </form>
+            </FilterForm>
           </FilterPanel>
           <div className="listing-main">
             <div className="results-top">

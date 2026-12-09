@@ -47,7 +47,7 @@ export function RecruiterDashboardClient({
   const columns: DataTableColumn<RecruiterJobStats>[] = [
     {
       key: 'title',
-      header: msg.jobs.title,
+      header: msg.jobs.columnTitle,
       render: (row) => (
         <div className="flex flex-wrap items-center gap-2">
           <Link

@@ -12,6 +12,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { InterviewSummary } from '@/features/applications/interview-summary';
 import type { Locale } from '@/lib/routes';
 import { companyInitials } from '@/lib/company-initials';
+import { formatDateTime } from '@/lib/format-date';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -51,7 +52,8 @@ export default async function Application({
 
       {/* Header với Logo công ty lớn, tiêu đề cân đối, căn thẳng hàng */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e1e9e5] bg-white p-5">
-        <div className="flex min-w-0 flex-1 items-center gap-4">
+        {/* basis: khi hẹp, nút "Xem tin tuyển dụng" xuống dòng thay vì ép tiêu đề thành 5 dòng. */}
+        <div className="flex min-w-0 flex-1 basis-[26rem] items-center gap-4">
           <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#dce6e0] bg-white p-1.5 text-lg font-extrabold text-[#0f5d4e] shadow-2xs">
             {a.job.company.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -82,7 +84,7 @@ export default async function Application({
               <span className="inline-flex items-center gap-1.5">
                 <Calendar size={14} className="text-[#62736f]" />
                 {vi ? 'Nộp ngày: ' : 'Submitted: '}
-                {new Date(a.submittedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB')}
+                {formatDateTime(a.submittedAt, vi ? 'vi' : 'en')}
               </span>
             </div>
           </div>
@@ -159,9 +161,7 @@ export default async function Application({
               <li key={`${h.changedAt}-${i}`}>
                 <strong>{statusLabel(h.toStatus, locale)}</strong>
                 <br />
-                <time dateTime={h.changedAt}>
-                  {new Date(h.changedAt).toLocaleString(vi ? 'vi-VN' : 'en-GB')}
-                </time>
+                <time dateTime={h.changedAt}>{formatDateTime(h.changedAt, vi ? 'vi' : 'en')}</time>
                 {h.interview && <InterviewSummary interview={h.interview} locale={locale} />}
                 {h.note && <p className="mt-1 whitespace-pre-wrap text-sm">{h.note}</p>}
               </li>

@@ -8,6 +8,7 @@ import { AccountForm } from '@/features/account/account-form';
 import { buttonVariants } from '@/components/ui/button';
 import type { Locale } from '@/lib/routes';
 import { companyInitials } from '@/lib/company-initials';
+import { formatDate } from '@/lib/format-date';
 
 function CompanyThumb({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   const initials = companyInitials(name);
@@ -141,8 +142,7 @@ export default async function CandidateAccountOverview({
                 <div className="min-w-0">
                   <h3 className="truncate">{a.job.title}</h3>
                   <p>
-                    {a.job.company.name} ·{' '}
-                    {new Date(a.submittedAt).toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}
+                    {a.job.company.name} · {formatDate(a.submittedAt, vi ? 'vi' : 'en')}
                   </p>
                 </div>
               </div>

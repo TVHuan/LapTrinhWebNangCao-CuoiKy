@@ -146,6 +146,16 @@
 * {
   box-sizing: border-box;
 }
+/* Giữ chỗ cho thanh cuộn dọc: trang ngắn (lúc đang tải) chuyển sang trang dài không làm
+   header và nút nổi dịch ngang (một phần CLS đo được trên production). */
+html {
+  scrollbar-gutter: stable;
+}
+/* Khung loading cao ít nhất một màn hình để footer không hiện giữa trang rồi bị đẩy xuống
+   khi nội dung thật về (CLS ~0,3 trên production khi API chậm). */
+.page-loading {
+  min-height: 100vh;
+}
 body {
   margin: 0;
   background: var(--background);
@@ -885,7 +895,8 @@ input[type='checkbox']:focus-visible {
   font-size: 13px;
   font-weight: 600;
 }
-.field input,
+/* :not(.sr-only): ô ẩn (vd input file trong FileInput) không bị kéo rộng 100% gây cuộn ngang. */
+.field input:not(.sr-only),
 .field select,
 .field textarea {
   width: 100%;
@@ -1440,6 +1451,11 @@ input[type='checkbox']:focus-visible {
   }
   .grid-jobs {
     gap: 14px;
+  }
+  /* Cạnh bộ lọc, cột kết quả chỉ còn ~490–760px: 2 thẻ/hàng làm tiêu đề tin bị cắt còn
+     vài chữ. Một thẻ/hàng cho tới khi bộ lọc chuyển lên trên (≤800px lại về 2 cột). */
+  .listing-main .grid-jobs {
+    grid-template-columns: minmax(0, 1fr);
   }
   .job-card {
     padding: 19px;

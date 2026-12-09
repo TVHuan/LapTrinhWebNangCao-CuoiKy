@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="container section" role="status" aria-label="Đang tải / Loading">
+    <div className="container section page-loading" role="status" aria-label="Đang tải / Loading">
       <div className="skeleton-grid">
         {[1, 2, 3].map((i) => (
           <div className="loading-skeleton" key={i} />

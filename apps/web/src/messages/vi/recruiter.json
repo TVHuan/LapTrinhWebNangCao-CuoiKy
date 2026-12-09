@@ -43,6 +43,7 @@
   },
   "jobs": {
     "title": "Quản lý tin tuyển dụng",
+    "columnTitle": "Tin tuyển dụng",
     "create": "Tạo tin mới",
     "edit": "Chỉnh sửa tin tuyển dụng",
     "tabs": {
