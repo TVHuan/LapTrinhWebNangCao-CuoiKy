@@ -7,3 +7,22 @@ globalThis.ResizeObserver ??= class ResizeObserver {
   disconnect() {}
 };
 Element.prototype.scrollIntoView ??= () => {};
+
+// jsdom không có IntersectionObserver; motion dùng nó cho hiệu ứng hiện khi cuộn tới.
+if (!('IntersectionObserver' in globalThis)) {
+  class IntersectionObserverStub {
+    readonly root = null;
+    readonly rootMargin = '';
+    readonly thresholds = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  }
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    value: IntersectionObserverStub,
+    writable: true,
+  });
+}

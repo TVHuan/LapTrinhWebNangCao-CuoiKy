@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { FilterPanel } from '@/features/public/filter-panel';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -172,7 +173,7 @@ export default async function Jobs({
                   : ''}
               </span>
             </div>
-            <div className="grid-jobs">
+            <RevealGroup className="grid-jobs">
               {jobs.status === 'rejected' ? (
                 parsed.success ? (
                   <DataError locale={locale} />
@@ -187,11 +188,15 @@ export default async function Jobs({
                   />
                 )
               ) : jobs.value.data.length ? (
-                jobs.value.data.map((job) => <JobCard key={job.id} job={job} locale={locale} />)
+                jobs.value.data.map((job) => (
+                  <RevealItem className="reveal-item" key={job.id}>
+                    <JobCard job={job} locale={locale} />
+                  </RevealItem>
+                ))
               ) : (
                 <EmptyState locale={locale} />
               )}
-            </div>
+            </RevealGroup>
             {jobs.status === 'fulfilled' && (
               <Pagination
                 meta={jobs.value.meta}
