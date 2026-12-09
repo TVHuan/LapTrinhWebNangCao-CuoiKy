@@ -17,7 +17,8 @@ export async function JobLibrary({
 }) {
   const { token } = await requireUser(['CANDIDATE'], locale),
     t = dictionary(locale),
-    saved = kind === 'saved-jobs';
+    saved = kind === 'saved-jobs',
+    vi = locale === 'vi';
   const page = Math.max(1, Number(first(query.page)) || 1);
   const savedPage = saved
     ? await apiPage<SavedJobItem>(`/me/saved-jobs?page=${page}&limit=12`, { token, locale })
@@ -63,13 +64,34 @@ export async function JobLibrary({
             </JobCard>
           ))
         ) : (
-          <div>
-            <EmptyState locale={locale} />
-            {!saved && (
-              <Link className="text-link" href={`/${locale}/candidate/profile?step=skills`}>
-                {t.profile} →
-              </Link>
-            )}
+          <div className="flex flex-col items-center gap-3" style={{ gridColumn: '1 / -1' }}>
+            <EmptyState
+              locale={locale}
+              message={
+                saved
+                  ? vi
+                    ? 'Bạn chưa lưu việc nào'
+                    : 'No saved jobs yet'
+                  : vi
+                    ? 'Chưa có gợi ý phù hợp'
+                    : 'No recommendations yet'
+              }
+              hint={
+                saved
+                  ? vi
+                    ? 'Bấm biểu tượng trái tim trên tin tuyển dụng để lưu lại và xem sau.'
+                    : 'Tap the heart on any job to keep it here for later.'
+                  : vi
+                    ? 'Thêm kỹ năng và vị trí mong muốn vào hồ sơ để nhận gợi ý sát hơn.'
+                    : 'Add skills and preferred roles to your profile for better matches.'
+              }
+            />
+            <Link
+              className="btn btn-primary"
+              href={saved ? `/${locale}/jobs` : `/${locale}/candidate/profile?step=skills`}
+            >
+              {saved ? (vi ? 'Khám phá việc thực tập' : 'Browse internships') : t.profile}
+            </Link>
           </div>
         )}
       </div>
