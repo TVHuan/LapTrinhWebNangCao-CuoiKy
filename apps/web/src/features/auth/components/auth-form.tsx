@@ -8,10 +8,13 @@ export function AuthForm({
   locale,
   kind,
   returnTo,
+  notice,
 }: {
   locale: Locale;
   kind: 'login' | 'candidate' | 'recruiter';
   returnTo?: string;
+  /** Thông báo từ URL (phiên hết hạn...). Ẩn khi đang gửi hoặc đã có lỗi mới để không chồng hai thông báo. */
+  notice?: { tone: 'info' | 'error'; text: string };
 }) {
   const form = useRef<HTMLFormElement>(null),
     prefix = useId();
@@ -30,6 +33,14 @@ export function AuthForm({
     <form ref={form} action={action} onReset={(event) => event.preventDefault()}>
       <fieldset className="profile-fields" disabled={pending} aria-busy={pending}>
         <input type="hidden" name="returnTo" value={returnTo ?? ''} />
+        {notice && !state.error && !pending && (
+          <div
+            className={notice.tone === 'error' ? 'feedback error' : 'feedback'}
+            role={notice.tone === 'error' ? 'alert' : 'status'}
+          >
+            {notice.text}
+          </div>
+        )}
         {state.error && (
           <div className="feedback error" role="alert" tabIndex={-1}>
             {state.error}

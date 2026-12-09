@@ -27,14 +27,30 @@ export default async function Login({
             : 'Your password has been reset. Sign in with your new password.'}
         </div>
       )}
-      {(q.error || q.expired) && !q.reset && (
-        <div role="alert" className="feedback error">
-          {vi
-            ? 'Phiên đăng nhập hết hạn hoặc chưa đăng nhập được. Vui lòng thử lại.'
-            : 'Your session expired or sign in failed. Please try again.'}
-        </div>
-      )}
-      <AuthForm locale={locale} kind="login" returnTo={first(q.returnTo)} />
+      <AuthForm
+        locale={locale}
+        kind="login"
+        returnTo={first(q.returnTo)}
+        notice={
+          q.reset
+            ? undefined
+            : q.error
+              ? {
+                  tone: 'error',
+                  text: vi
+                    ? 'Chưa đăng nhập được. Vui lòng thử lại.'
+                    : 'Sign in failed. Please try again.',
+                }
+              : q.expired
+                ? {
+                    tone: 'info',
+                    text: vi
+                      ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.'
+                      : 'Your session has expired. Please sign in again to continue.',
+                  }
+                : undefined
+        }
+      />
       <p className="forgot-link">
         <Link href={`/${locale}/forgot-password`}>
           {vi ? 'Quên mật khẩu?' : 'Forgot password?'}

@@ -25,7 +25,9 @@ export const proxy = auth(async (request) => {
   if (protectedArea && (!request.auth?.user || request.auth.error))
     return NextResponse.redirect(
       new URL(
-        `/${protectedArea.locale}/login?returnTo=${encodeURIComponent(pathname + search)}`,
+        `/${protectedArea.locale}/login?returnTo=${encodeURIComponent(pathname + search)}${
+          request.auth?.error ? '&expired=1' : ''
+        }`,
         request.url,
       ),
     );
