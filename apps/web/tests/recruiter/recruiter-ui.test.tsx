@@ -288,6 +288,24 @@ describe('JobForm (T04/T09)', () => {
     expect(refreshMock).not.toHaveBeenCalled();
   });
 
+  it('salary shows thousands separators and blocks saving when min > max', () => {
+    render(<JobForm locale="vi" skillsCatalog={skillsCatalog} locations={[]} />);
+    fireEvent.click(screen.getByLabelText('Có lương'));
+    const min = screen.getByLabelText('Lương tối thiểu');
+    const max = screen.getByLabelText('Lương tối đa');
+    fireEvent.change(min, { target: { value: '8000000' } });
+    fireEvent.change(max, { target: { value: '5.000.000' } });
+    expect(min).toHaveValue('8.000.000');
+    expect(max).toHaveValue('5.000.000');
+    expect(
+      screen.getByText('Lương tối thiểu không được lớn hơn lương tối đa.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu nháp' })).toBeDisabled();
+    fireEvent.change(max, { target: { value: '12000000' } });
+    expect(screen.queryByText('Lương tối thiểu không được lớn hơn lương tối đa.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Lưu nháp' })).toBeEnabled();
+  });
+
   it('edit mode: hidden notice, close action error toast, update + refresh, preview and paid salary', async () => {
     jobActions.close.mockResolvedValue({
       ok: false,
@@ -321,6 +339,10 @@ describe('JobForm (T04/T09)', () => {
     expect(screen.getByLabelText('Title (EN)')).toHaveValue('React Intern');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close Job' }));
+    // Đóng tin phải xác nhận qua hộp thoại có tên tin.
+    const closeDialog = screen.getByRole('dialog');
+    expect(closeDialog).toHaveTextContent('Close this job?');
+    fireEvent.click(within(closeDialog).getByRole('button', { name: 'Close Job' }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Cannot close'));
 
     expect(screen.queryByLabelText('Minimum Salary')).toBeNull();
@@ -328,7 +350,9 @@ describe('JobForm (T04/T09)', () => {
     fireEvent.change(screen.getByLabelText('Minimum Salary'), { target: { value: '3000000' } });
     fireEvent.change(screen.getByLabelText('Maximum Salary'), { target: { value: '5000000' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Draft' }));
+    // Tin đã đăng: nút lưu là "Save changes", không phải "Save Draft".
+    expect(screen.queryByRole('button', { name: 'Save Draft' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(jobActions.update).toHaveBeenCalledTimes(1));
     expect(jobActions.update.mock.calls[0][1]).toBe('job-1');
     expect(jobActions.update.mock.calls[0][2]).toMatchObject({
@@ -469,25 +493,30 @@ describe('JobsListClient', () => {
     expect(refreshMock).not.toHaveBeenCalled();
   });
 
-  it('reopen needs a new deadline before calling the action; close refreshes', async () => {
+  it('close asks for confirmation; reopen prefills a future deadline that can be changed', async () => {
     jobActions.reopen.mockResolvedValue({ ok: true, data: {} });
     jobActions.close.mockResolvedValue({ ok: true, data: {} });
     render(<JobsListClient locale="en" data={data} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Close Job' }));
+    expect(jobActions.close).not.toHaveBeenCalled();
+    const closeDialog = screen.getByRole('dialog');
+    fireEvent.click(within(closeDialog).getByRole('button', { name: 'Close Job' }));
     await waitFor(() => expect(jobActions.close).toHaveBeenCalledWith('en', 'p1'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     fireEvent.click(screen.getByRole('button', { name: 'Reopen Job' }));
     const dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Reopen Job' }));
-    expect(jobActions.reopen).not.toHaveBeenCalled();
+    expect(dialog).toHaveTextContent('Suggested a new deadline 30 days from now');
 
-    const value = futureLocal();
-    await chooseDeadline(value);
+    // Hạn cũ đã qua nên gợi ý 30 ngày tới, 23:59 giờ máy.
+    const expected = new Date();
+    expected.setDate(expected.getDate() + 30);
+    expected.setHours(23, 59, 0, 0);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reopen Job' }));
     await waitFor(() =>
       expect(jobActions.reopen).toHaveBeenCalledWith('en', 'c1', {
-        expiresAt: new Date(value).toISOString(),
+        expiresAt: expected.toISOString(),
       }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());

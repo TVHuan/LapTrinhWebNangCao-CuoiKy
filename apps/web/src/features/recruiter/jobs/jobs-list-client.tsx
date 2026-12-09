@@ -48,6 +48,8 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
   const [reopenExpiresAt, setReopenExpiresAt] = useState('');
   const [busy, setBusy] = useState(false);
   const [closingId, setClosingId] = useState<string | null>(null);
+  const [closeTarget, setCloseTarget] = useState<RecruiterJobListItem | null>(null);
+  const minDeadline = new Date();
   const [isNavigating, startTransition] = useTransition();
 
   const tabs: Array<{ key: string; label: string; status?: JobStatus }> = [
@@ -84,10 +86,31 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     const res = await closeRecruiterJobAction(locale, job.id);
     setClosingId(null);
     setBusy(false);
+    setCloseTarget(null);
     if (!res.ok) {
       toast.error(res.error?.message ?? 'Error');
       return;
     }
+    toast.success(msg.jobs.toasts.closed);
+  }
+
+  /** Mở lại: hạn cũ còn ở tương lai thì giữ, không thì gợi ý 30 ngày tới (cuối ngày). */
+  function openReopen(job: RecruiterJobListItem) {
+    const old = job.expiresAt ? new Date(job.expiresAt) : null;
+    const suggested =
+      old && old.getTime() > Date.now()
+        ? old
+        : (() => {
+            const date = new Date();
+            date.setDate(date.getDate() + 30);
+            date.setHours(23, 59, 0, 0);
+            return date;
+          })();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    setReopenExpiresAt(
+      `${suggested.getFullYear()}-${pad(suggested.getMonth() + 1)}-${pad(suggested.getDate())}T${pad(suggested.getHours())}:${pad(suggested.getMinutes())}`,
+    );
+    setReopenTarget(job);
   }
 
   async function handleDeleteConfirm() {
@@ -114,6 +137,7 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
     }
     setReopenTarget(null);
     setReopenExpiresAt('');
+    toast.success(msg.jobs.toasts.reopened);
   }
 
   const columns: DataTableColumn<RecruiterJobListItem>[] = [
@@ -186,19 +210,14 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
               variant="outline"
               loading={closingId === row.id}
               disabled={busy}
-              onClick={() => handleCloseJob(row)}
+              onClick={() => setCloseTarget(row)}
             >
               <XCircle className="h-3.5 w-3.5" />
               {msg.jobs.actions.close}
             </Button>
           )}
           {row.status === JobStatus.CLOSED && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setReopenTarget(row)}
-            >
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => openReopen(row)}>
               <RotateCcw className="h-3.5 w-3.5" />
               {msg.jobs.actions.reopen}
             </Button>
@@ -330,8 +349,22 @@ export function JobsListClient({ locale, data, activeStatus }: JobsListClientPro
           value={reopenExpiresAt}
           onChange={setReopenExpiresAt}
           locale={locale}
+          minDate={minDeadline}
+          hint={msg.jobs.reopenPrefillHint}
         />
       </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(closeTarget)}
+        title={msg.jobs.closeConfirmTitle}
+        description={msg.jobs.closeConfirmDesc.replace('{title}', closeTarget?.title ?? '')}
+        confirmLabel={msg.jobs.actions.close}
+        cancelLabel={ui.cancel}
+        destructive
+        loading={busy}
+        onCancel={() => setCloseTarget(null)}
+        onConfirm={() => closeTarget && void handleCloseJob(closeTarget)}
+      />
     </div>
   );
 }

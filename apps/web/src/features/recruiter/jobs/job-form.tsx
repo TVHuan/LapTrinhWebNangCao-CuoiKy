@@ -13,9 +13,11 @@ import dynamic from 'next/dynamic';
 const MarkdownPreview = dynamic(() =>
   import('@/components/backoffice/markdown-preview').then((module) => module.MarkdownPreview),
 );
+import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -40,6 +42,7 @@ import type {
   SkillItem,
   IndustryItem,
   WorkModeItem,
+  PositionItem,
 } from '@ltwnc/shared';
 
 export interface JobFormProps {
@@ -49,13 +52,19 @@ export interface JobFormProps {
   locations: LocationItem[];
   industries?: IndustryItem[];
   workModes?: WorkModeItem[];
+  positions?: PositionItem[];
 }
 
-/** Ô số để trống trả về null thay vì NaN (valueAsNumber cho NaN làm Zod chặn submit âm thầm). */
-function toOptionalNumber(value: unknown): number | null {
-  if (value === '' || value === null || value === undefined) return null;
-  const n = Number(value);
-  return Number.isNaN(n) ? null : n;
+/** "5000000" → "5.000.000" (vi) / "5,000,000" (en); ô trống giữ trống. */
+function formatMoney(value: number | null | undefined, locale: Locale): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return '';
+  return value.toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN');
+}
+
+/** Bỏ mọi ký tự không phải số ("5.000.000 đ" → 5000000). */
+function parseMoney(text: string): number | null {
+  const digits = text.replace(/\D/g, '');
+  return digits ? Number(digits) : null;
 }
 
 function toDatetimeLocalValue(iso: string | null | undefined): string {
@@ -73,6 +82,7 @@ export function JobForm({
   locations,
   industries = [],
   workModes = [],
+  positions = [],
 }: JobFormProps) {
   const router = useRouter();
   const msg = locale === 'en' ? enRecruiter : viRecruiter;
@@ -83,6 +93,8 @@ export function JobForm({
   const [expiresLocal, setExpiresLocal] = useState(toDatetimeLocalValue(job?.expiresAt));
   const [transitionBusy, setTransitionBusy] = useState(false);
   const [skillIndustry, setSkillIndustry] = useState('');
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
+  const minDeadline = useMemo(() => new Date(), []);
 
   const {
     register,
@@ -91,7 +103,8 @@ export function JobForm({
     getValues,
     setValue,
     setError,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<CreateJobInput>({
     resolver: zodResolver(createJobSchema) as never,
     defaultValues: {
@@ -101,6 +114,7 @@ export function JobForm({
       salaryMax: job?.salaryMax ?? undefined,
       currency: job?.currency ?? 'VND',
       locationId: job?.locationId ?? undefined,
+      positionId: job?.positionId ?? undefined,
       address: job?.address ?? '',
       quantity: job?.quantity ?? 1,
       expiresAt: job?.expiresAt ?? undefined,
@@ -124,7 +138,21 @@ export function JobForm({
     },
   });
 
+  const [extrasDirty, setExtrasDirty] = useState(false);
+  useUnsavedChangesWarning(
+    isDirty || extrasDirty,
+    locale === 'en'
+      ? 'This job has unsaved changes. Leave without saving?'
+      : 'Tin tuyển dụng có thay đổi chưa lưu. Bạn vẫn muốn rời trang?',
+  );
+
   const isPaid = useWatch({ control, name: 'isPaid' });
+  const salaryMin = useWatch({ control, name: 'salaryMin' });
+  const salaryMax = useWatch({ control, name: 'salaryMax' });
+  const salaryOrderError =
+    isPaid && salaryMin != null && salaryMax != null && salaryMin > salaryMax
+      ? msg.jobs.salaryOrder
+      : undefined;
   const title = useWatch({ control, name: 'translations.vi.title' });
   const preview = previewMode ? getValues('translations.vi') : undefined;
 
@@ -150,6 +178,7 @@ export function JobForm({
   );
 
   function toggleSkill(skillId: string) {
+    setExtrasDirty(true);
     setSelectedSkills((prev) => {
       const exists = prev.find((s) => s.skillId === skillId);
       if (exists) {
@@ -161,6 +190,7 @@ export function JobForm({
   }
 
   function toggleSkillRequired(skillId: string) {
+    setExtrasDirty(true);
     setSelectedSkills((prev) =>
       prev.map((s) => (s.skillId === skillId ? { ...s, isRequired: !s.isRequired } : s)),
     );
@@ -174,6 +204,7 @@ export function JobForm({
       salaryMax: values.isPaid && values.salaryMax != null ? Number(values.salaryMax) : null,
       currency: values.currency,
       locationId: values.locationId || null,
+      positionId: values.positionId || null,
       address: values.address?.trim() || null,
       quantity: Number(values.quantity) || 1,
       expiresAt: expiresLocal ? new Date(expiresLocal).toISOString() : null,
@@ -212,6 +243,9 @@ export function JobForm({
     }
 
     toast.success(msg.jobs.toasts.saved);
+    // Đã lưu: lấy giá trị hiện tại làm mốc "không đổi" để hết cảnh báo rời trang.
+    reset(getValues());
+    setExtrasDirty(false);
     if (!job) {
       router.push(`/${locale}/recruiter/jobs/${res.data.id}/edit`);
     }
@@ -234,6 +268,7 @@ export function JobForm({
     setTransitionBusy(true);
     const res = await closeRecruiterJobAction(locale, job.id);
     setTransitionBusy(false);
+    setCloseConfirmOpen(false);
     if (!res.ok) {
       toast.error(res.error?.message ?? 'Error');
       return;
@@ -268,14 +303,19 @@ export function JobForm({
             <Button
               size="sm"
               loading={transitionBusy}
-              disabled={blockers.length > 0}
+              disabled={blockers.length > 0 || Boolean(salaryOrderError)}
               onClick={handlePublish}
             >
               {msg.jobs.actions.publish}
             </Button>
           )}
           {job && job.status === JobStatus.PUBLISHED && (
-            <Button variant="outline" size="sm" loading={transitionBusy} onClick={handleClose}>
+            <Button
+              variant="outline"
+              size="sm"
+              loading={transitionBusy}
+              onClick={() => setCloseConfirmOpen(true)}
+            >
               {msg.jobs.actions.close}
             </Button>
           )}
@@ -383,9 +423,33 @@ export function JobForm({
             <DateTimePicker
               label={msg.jobs.expiresAt}
               value={expiresLocal}
-              onChange={setExpiresLocal}
+              onChange={(value) => {
+                setExpiresLocal(value);
+                setExtrasDirty(true);
+              }}
               locale={locale}
+              minDate={minDeadline}
               error={errors.expiresAt?.message}
+            />
+            <Controller
+              name="positionId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label={msg.jobs.position}
+                  hint={msg.jobs.positionHint}
+                  placeholder="-"
+                  options={positions.map((position) => ({
+                    value: position.id,
+                    label: position.name,
+                  }))}
+                  value={field.value ?? ''}
+                  onValueChange={(value) => field.onChange(value || null)}
+                  onBlur={() => field.onBlur()}
+                  ref={field.ref}
+                  error={errors.positionId?.message}
+                />
+              )}
             />
           </div>
 
@@ -399,19 +463,37 @@ export function JobForm({
             <Checkbox label={msg.jobs.isPaid} {...register('isPaid')} />
             {isPaid && (
               <div className="grid gap-4 sm:grid-cols-3">
-                <Input
-                  label={msg.jobs.salaryMin}
-                  type="number"
-                  min={0}
-                  error={errors.salaryMin?.message}
-                  {...register('salaryMin', { setValueAs: toOptionalNumber })}
+                <Controller
+                  name="salaryMin"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      label={msg.jobs.salaryMin}
+                      inputMode="numeric"
+                      placeholder={msg.jobs.salaryHint}
+                      value={formatMoney(field.value, locale)}
+                      onChange={(event) => field.onChange(parseMoney(event.target.value))}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      error={errors.salaryMin?.message}
+                    />
+                  )}
                 />
-                <Input
-                  label={msg.jobs.salaryMax}
-                  type="number"
-                  min={0}
-                  error={errors.salaryMax?.message}
-                  {...register('salaryMax', { setValueAs: toOptionalNumber })}
+                <Controller
+                  name="salaryMax"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      label={msg.jobs.salaryMax}
+                      inputMode="numeric"
+                      placeholder={msg.jobs.salaryHint}
+                      value={formatMoney(field.value, locale)}
+                      onChange={(event) => field.onChange(parseMoney(event.target.value))}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      error={salaryOrderError ?? errors.salaryMax?.message}
+                    />
+                  )}
                 />
                 <Controller
                   name="currency"
@@ -547,12 +629,26 @@ export function JobForm({
           </div>
 
           <div className="flex justify-end">
-            <Button type="submit" loading={isSubmitting}>
-              {msg.jobs.actions.saveDraft}
+            <Button type="submit" loading={isSubmitting} disabled={Boolean(salaryOrderError)}>
+              {job && job.status !== JobStatus.DRAFT
+                ? msg.jobs.actions.saveChanges
+                : msg.jobs.actions.saveDraft}
             </Button>
           </div>
         </form>
       )}
+
+      <ConfirmDialog
+        open={closeConfirmOpen}
+        title={msg.jobs.closeConfirmTitle}
+        description={msg.jobs.closeConfirmDesc.replace('{title}', title || '—')}
+        confirmLabel={msg.jobs.actions.close}
+        cancelLabel={locale === 'en' ? 'Cancel' : 'Huỷ'}
+        destructive
+        loading={transitionBusy}
+        onCancel={() => setCloseConfirmOpen(false)}
+        onConfirm={() => void handleClose()}
+      />
     </div>
   );
 }

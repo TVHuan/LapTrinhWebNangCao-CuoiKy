@@ -66,7 +66,8 @@
       "delete": "Delete Draft",
       "preview": "Preview",
       "applications": "Applications",
-      "backToEdit": "Back to editing"
+      "backToEdit": "Back to editing",
+      "saveChanges": "Save changes"
     },
     "reopenTitle": "Reopen Job Posting",
     "reopenDesc": "Please select a new future application deadline to reopen this job.",
@@ -103,8 +104,16 @@
     "toasts": {
       "saved": "Job saved",
       "published": "Job published",
-      "closed": "Job closed"
-    }
+      "closed": "Job closed",
+      "reopened": "Job reopened"
+    },
+    "position": "Position",
+    "positionHint": "Helps candidates find this job when filtering by position.",
+    "salaryOrder": "Minimum salary cannot be greater than maximum salary.",
+    "salaryHint": "Example: 5,000,000",
+    "closeConfirmTitle": "Close this job?",
+    "closeConfirmDesc": "\"{title}\" will stop accepting applications and disappear from job search. You can reopen it later.",
+    "reopenPrefillHint": "Suggested a new deadline 30 days from now; you can change it."
   },
   "applications": {
     "title": "Applicants",
