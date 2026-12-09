@@ -10,7 +10,8 @@ export function LocaleProvider({
   locale: Locale;
   children: React.ReactNode;
 }) {
-  // Giữ <html lang> đúng khi chuyển ngôn ngữ phía client (layout gốc không re-render).
+  // <html> nằm ở layout gốc dùng chung nên không biết ngôn ngữ; nội dung đã có lang từ SSR
+  // (thẻ div bọc trang), còn <html lang> được đặt ở đây và khi chuyển ngôn ngữ phía client.
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);

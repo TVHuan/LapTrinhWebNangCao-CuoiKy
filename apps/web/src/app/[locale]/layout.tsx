@@ -17,15 +17,6 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   return (
     <LocaleProvider locale={locale}>
-      {/* Thẻ <html> nằm ở layout gốc (dùng chung, không biết ngôn ngữ); đặt lang trước khi vẽ
-          để trình đọc màn hình và trình duyệt dùng đúng ngôn ngữ mà không làm trang mất cache tĩnh. */}
-      {locale !== 'vi' && (
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.lang=${JSON.stringify(locale)}`,
-          }}
-        />
-      )}
       <div lang={locale}>
         <a href="#main-content" className="skip-link">
           {locale === 'vi' ? 'Bỏ qua điều hướng' : 'Skip to content'}
