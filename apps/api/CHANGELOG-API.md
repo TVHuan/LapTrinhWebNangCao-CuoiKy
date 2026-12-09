@@ -1,5 +1,12 @@
 # Thay đổi API đã bàn giao
 
+## 09/12/2026 (đợt 7, nhánh `mhoan_12`)
+
+Không đổi đường dẫn hay schema. Thay đổi hành vi:
+
+- `GET /admin/companies?q=`: tìm thêm theo email chủ công ty (không phân biệt hoa thường), ngoài tên công ty.
+- AI dùng Claude: model mặc định là `claude-opus-5-5` (bản cũ `claude-3-5-sonnet-latest` đã ngừng). Yêu cầu gửi Anthropic bỏ `temperature` (model hiện hành trả 400), thêm `output_config.effort = low` và `max_tokens = 8000`. Dòng cấu hình đã lưu trong DB giữ model cũ cho tới khi admin đổi ở trang Cài đặt AI.
+
 ## 09/12/2026 (đợt 6, nhánh `mhoan_12`)
 
 Thêm mới, không phá vỡ API cũ:

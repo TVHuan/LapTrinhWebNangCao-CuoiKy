@@ -27,7 +27,7 @@ import { testAiProviderAction, updateAiProviderAction } from '../admin-actions';
 const MODEL_SUGGESTIONS: Record<AiProvider, string[]> = {
   GEMINI: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
   OPENAI: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini'],
-  CLAUDE: ['claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest', 'claude-sonnet-4-20250514'],
+  CLAUDE: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
 };
 
 const PROVIDER_META: Record<
