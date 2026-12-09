@@ -13,6 +13,8 @@ const CLEAR_VALUE = '__ltwnc_select_clear__';
 export interface SelectOption<V extends string = string> {
   value: V;
   label: string;
+  /** Nhãn gọn hiện trên ô khi đã chọn (ví dụ "T9" thay cho "Tháng 9"). */
+  shortLabel?: string;
   disabled?: boolean;
 }
 
@@ -138,7 +140,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               className,
             )}
           >
-            <span className="truncate">{selectedOption?.label ?? placeholder ?? ''}</span>
+            <span className="truncate">
+              {selectedOption?.shortLabel ?? selectedOption?.label ?? placeholder ?? ''}
+            </span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
           </button>
         </Popover.Trigger>

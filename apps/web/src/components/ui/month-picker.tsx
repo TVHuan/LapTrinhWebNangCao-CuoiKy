@@ -9,19 +9,26 @@ import type { Locale } from '@/lib/routes';
 // One formatter per locale, shared by every education/project date picker.
 const MONTH_OPTIONS = Object.fromEntries(
   (['vi', 'en'] as const).map((locale) => {
-    const formatter = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {
+    const long = new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {
       month: 'long',
       timeZone: 'UTC',
     });
+    const short = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
     return [
       locale,
-      Array.from({ length: 12 }, (_, index) => ({
-        value: String(index + 1).padStart(2, '0'),
-        label: formatter.format(new Date(Date.UTC(2020, index, 1))),
-      })),
+      Array.from({ length: 12 }, (_, index) => {
+        const date = new Date(Date.UTC(2020, index, 1));
+        const label = long.format(date);
+        return {
+          value: String(index + 1).padStart(2, '0'),
+          label: locale === 'vi' ? label.charAt(0).toUpperCase() + label.slice(1) : label,
+          // Ô hẹp chỉ hiện "T9" / "Sep"; danh sách vẫn đầy đủ "Tháng 9" / "September".
+          shortLabel: locale === 'vi' ? `T${index + 1}` : short.format(date),
+        };
+      }),
     ];
   }),
-) as Record<Locale, { value: string; label: string }[]>;
+) as Record<Locale, { value: string; label: string; shortLabel: string }[]>;
 
 export interface MonthPickerProps {
   value?: string | null;
@@ -50,7 +57,8 @@ function MonthPickerFields({
   const [month, setMonth] = useState(savedMonth);
   const currentYear = new Date().getFullYear();
   const years = useMemo(() => {
-    const options = Array.from({ length: 86 }, (_, index) => String(currentYear + 15 - index));
+    // Học vấn/dự án của thực tập sinh: 30 năm trước đến 6 năm tới là đủ, không phải cuộn dài.
+    const options = Array.from({ length: 37 }, (_, index) => String(currentYear + 6 - index));
     if (savedYear && !options.includes(savedYear)) options.push(savedYear);
     return options
       .sort((a, b) => Number(b) - Number(a))
