@@ -58,7 +58,7 @@ export interface JobFormProps {
 /** "5000000" → "5.000.000" (vi) / "5,000,000" (en); ô trống giữ trống. */
 function formatMoney(value: number | null | undefined, locale: Locale): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '';
-  return value.toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN');
+  return value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
 }
 
 /** Bỏ mọi ký tự không phải số ("5.000.000 đ" → 5000000). */

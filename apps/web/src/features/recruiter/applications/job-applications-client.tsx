@@ -161,7 +161,7 @@ export function JobApplicationsClient({
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#546b61]">
           <Calendar className="h-3.5 w-3.5 text-[#62736f]" />
-          {new Date(row.submittedAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN')}
+          {new Date(row.submittedAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'vi-VN')}
         </span>
       ),
     },

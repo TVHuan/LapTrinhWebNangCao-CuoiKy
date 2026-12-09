@@ -64,7 +64,8 @@ export function AdminDashboardClient({ locale, stats }: AdminDashboardClientProp
 
   const dailyItems = stats.applicationsPerDay.slice(-14).map((d) => ({
     key: d.date,
-    label: d.date,
+    // "2026-11-26" → "26/11/2026" (vi) / "26/11/2026" (en-GB) cho thống nhất dd/mm/yyyy.
+    label: d.date.split('-').reverse().join('/'),
     value: d.count,
   }));
 

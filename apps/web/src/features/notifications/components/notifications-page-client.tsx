@@ -262,7 +262,7 @@ export function NotificationsPageClient({
                   <p className="text-sm text-[#62736f]">{item.body}</p>
                 </div>
                 <time className="shrink-0 text-xs text-[#62736f]">
-                  {new Date(item.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                  {new Date(item.createdAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
                 </time>
               </button>
             </li>

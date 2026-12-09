@@ -207,7 +207,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
 
       <p className="rounded-xl border border-[#bcd3c9] bg-[#ecf3ef] px-4 py-2.5 text-xs text-[#0f5d4e]">
         {msg.applications.snapshotNotice} (
-        {new Date(application.snapshotTakenAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')})
+        {new Date(application.snapshotTakenAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')})
       </p>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -334,7 +334,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
                       {msg.statuses[item.toStatus as keyof typeof msg.statuses]}
                     </span>
                     <time className="text-xs text-slate-500">
-                      {new Date(item.changedAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                      {new Date(item.changedAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
                     </time>
                   </div>
                   {item.interview && (
@@ -390,7 +390,7 @@ export function ApplicationDetailClient({ locale, application }: ApplicationDeta
                   <div className="flex justify-between gap-2 text-slate-500">
                     <span className="font-medium">{note.author?.name ?? '—'}</span>
                     <time>
-                      {new Date(note.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                      {new Date(note.createdAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN')}
                     </time>
                   </div>
                   <p className="mt-1 whitespace-pre-wrap text-sm">{note.content}</p>

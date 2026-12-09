@@ -1,6 +1,6 @@
 'use client';
 
-import { Briefcase, Building2, Eye, EyeOff } from 'lucide-react';
+import { Briefcase, Building2, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -91,7 +91,23 @@ export function AdminJobsClient({ locale, data }: AdminJobsClientProps) {
       header: msg.table.job,
       render: (row) => (
         <div className="space-y-0.5">
-          <p className="font-semibold text-[#172c29]">{row.title}</p>
+          {row.status === JobStatus.PUBLISHED && !row.isHidden ? (
+            // Xem trang công khai trước khi quyết định ẩn; slug nào cũng được, trang tự chuyển về slug chuẩn.
+            <a
+              href={`/${locale}/jobs/tin-${row.shortId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[#172c29] hover:text-[#0f5d4e] hover:underline"
+              title={
+                locale === 'en' ? 'Open public page in a new tab' : 'Mở trang công khai ở tab mới'
+              }
+            >
+              {row.title}
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          ) : (
+            <p className="font-semibold text-[#172c29]">{row.title}</p>
+          )}
           {row.titleEn && <p className="text-xs text-[#546b61]">{row.titleEn}</p>}
           <div className="flex items-center gap-1.5 text-xs font-medium text-[#52675c]">
             <Building2 className="h-3.5 w-3.5 shrink-0 text-[#0f5d4e]" />

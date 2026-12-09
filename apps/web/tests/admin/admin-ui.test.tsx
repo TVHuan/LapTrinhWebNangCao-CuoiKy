@@ -359,7 +359,7 @@ describe('AdminDashboardClient', () => {
     );
     expect(screen.getByText('ACME')).toBeInTheDocument();
     expect(await screen.findByRole('region', { name: 'Daily applications' })).toHaveTextContent(
-      '2026-12-01',
+      '01/12/2026',
     );
 
     const range = screen.getByLabelText('Date range');
