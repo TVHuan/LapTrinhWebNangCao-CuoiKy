@@ -829,7 +829,7 @@ input[type='checkbox']:focus-visible {
   color: var(--primary);
 }
 .footer-inner small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .empty-state {
@@ -1715,7 +1715,7 @@ input[type='checkbox']:focus-visible {
     font-size: 12px;
   }
   .pagination {
-    font-size: 11px;
+    font-size: 12px;
   }
   .auth-form-wrap {
     margin: 35px auto;

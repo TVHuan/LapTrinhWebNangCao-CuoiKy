@@ -21,9 +21,12 @@ export function LocaleSwitch({ locale }: { locale: Locale }) {
       href={switchLocalePath(pathname, search, target)}
       lang={target}
       hrefLang={target}
-      aria-label={locale === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt'}
     >
+      {/* Tên đọc cho trình đọc màn hình phải chứa chữ hiển thị ("EN"/"VI"). */}
       {target.toUpperCase()}
+      <span className="sr-only">
+        {locale === 'vi' ? ' – Switch to English' : ' – Chuyển sang tiếng Việt'}
+      </span>
     </Link>
   );
 }

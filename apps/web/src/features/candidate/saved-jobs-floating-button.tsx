@@ -35,11 +35,12 @@ export function SavedJobsFloatingButton({ locale }: { locale: Locale }) {
 
       <Link
         href={`/${locale}/candidate/saved-jobs`}
-        aria-label={`${label} (${count})`}
         title={label}
         className="relative inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#e2e8f0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.14)] transition-all hover:scale-105 hover:border-[#0f5d4e]/40 hover:bg-[#ecf3ef]"
       >
         <Heart size={22} className="fill-[#0f5d4e] text-[#0f5d4e]" aria-hidden="true" />
+        {/* Tên đọc = nhãn + số trên huy hiệu, khớp chữ hiển thị (không dùng aria-label đè lên). */}
+        <span className="sr-only">{label} </span>
         <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0f5d4e] px-1 text-[11px] font-bold leading-none text-white shadow-xs">
           {badgeText}
         </span>
