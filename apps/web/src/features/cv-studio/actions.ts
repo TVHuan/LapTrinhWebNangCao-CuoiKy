@@ -25,6 +25,7 @@ export type CvActionState = { ok?: boolean; message?: string; error?: string };
 
 function revalidateCvHub(locale: Locale, includeCandidateOverview = false) {
   revalidatePath(`/${locale}/cv`);
+  revalidatePath(`/${locale}/candidate/cvs`);
   if (includeCandidateOverview) {
     revalidatePath(`/${locale}/candidate`);
   }

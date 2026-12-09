@@ -23,7 +23,7 @@ export function CandidateNav({ locale }: { locale: Locale }) {
   return (
     <nav className="candidate-nav" aria-label={vi ? 'Khu ứng viên' : 'Candidate navigation'}>
       {items.map(({ url, label, Icon }) => {
-        const dest = url === '/cvs' ? `/${locale}/cv` : `/${locale}/candidate${url}`;
+        const dest = `/${locale}/candidate${url}`;
         const active = url === '' ? path === dest : path.startsWith(dest);
         return (
           <Link key={url || 'account'} href={dest} aria-current={active ? 'page' : undefined}>

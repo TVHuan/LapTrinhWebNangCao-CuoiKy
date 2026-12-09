@@ -115,7 +115,11 @@ export default async function CandidateAccountOverview({
           </p>
           <Link
             className={buttonVariants({ variant: 'primary', className: 'mt-3' })}
-            href={cvs.length === 0 ? `/${locale}/cv` : `/${locale}/candidate/recommended-jobs`}
+            href={
+              cvs.length === 0
+                ? `/${locale}/candidate/cvs`
+                : `/${locale}/candidate/recommended-jobs`
+            }
           >
             {cvs.length === 0 ? t.upload : t.recommended} →
           </Link>

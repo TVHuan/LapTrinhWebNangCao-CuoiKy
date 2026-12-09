@@ -20,14 +20,16 @@ export default async function Layout({
     <>
       <SiteHeader locale={locale} user={user} />
       <div className="container">
-        <div className="flex items-center justify-between gap-4 pt-5">
-          <p className="flex items-center gap-2 text-sm">
-            <UserAvatar url={user.avatarUrl} name={user.name} size={30} />
-            {locale === 'vi' ? 'Xin chào' : 'Hello'}, <strong>{user.name}</strong>
-          </p>
-        </div>
         <div className="workspace">
-          <CandidateNav locale={locale} />
+          <aside className="candidate-sidebar">
+            <p className="mb-4 flex items-center gap-2 text-sm">
+              <UserAvatar url={user.avatarUrl} name={user.name} size={30} />
+              <span className="truncate">
+                {locale === 'vi' ? 'Xin chào' : 'Hello'}, <strong>{user.name}</strong>
+              </span>
+            </p>
+            <CandidateNav locale={locale} />
+          </aside>
           <main id="main-content" className="workspace-content">
             {children}
           </main>

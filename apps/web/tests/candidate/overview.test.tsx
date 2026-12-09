@@ -65,7 +65,10 @@ describe('candidate overview next action', () => {
     expect(
       screen.getByRole('heading', { name: 'Add a CV to get ready to apply' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Upload CV →' })).toHaveAttribute('href', '/en/cv');
+    expect(screen.getByRole('link', { name: 'Upload CV →' })).toHaveAttribute(
+      'href',
+      '/en/candidate/cvs',
+    );
     expect(screen.getByRole('heading', { name: 'No applications yet' })).toBeInTheDocument();
     expect(screen.queryByText(/Try changing your filters/)).not.toBeInTheDocument();
   });

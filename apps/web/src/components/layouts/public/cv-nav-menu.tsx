@@ -25,7 +25,7 @@ export function CvNavMenu({ locale }: { locale: Locale }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const vi = locale === 'vi';
-  const active = pathname.startsWith(`/${locale}/cv`) || pathname === `/${locale}/candidate/cvs`;
+  const active = pathname.startsWith(`/${locale}/cv`);
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {

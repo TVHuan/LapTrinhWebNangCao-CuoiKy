@@ -1147,10 +1147,16 @@ input[type='checkbox']:focus-visible {
 .workspace {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
   gap: 32px;
   padding-top: 32px;
   padding-bottom: 60px;
   min-height: 75vh;
+}
+.candidate-sidebar {
+  position: sticky;
+  top: 92px;
+  min-width: 0;
 }
 .candidate-nav {
   border: 1px solid var(--line);
@@ -1579,6 +1585,10 @@ input[type='checkbox']:focus-visible {
     grid-template-columns: 1fr;
     gap: 23px;
     padding-top: 20px;
+  }
+  .candidate-sidebar {
+    position: static;
+    top: auto;
   }
   .candidate-nav {
     display: flex;
