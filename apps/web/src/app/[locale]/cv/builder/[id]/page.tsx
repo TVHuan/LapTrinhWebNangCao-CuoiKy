@@ -30,7 +30,7 @@ export default async function CvBuilderPage({
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   return {
-    title: locale === 'vi' ? 'Thiết kế CV | InternPath' : 'CV Builder | InternPath',
+    title: locale === 'vi' ? 'Thiết kế CV' : 'CV Builder',
     robots: { index: false, follow: false },
   };
 }

@@ -366,6 +366,7 @@ export function CanvasToolboxPanel({
                     <button
                       type="button"
                       title={vi ? 'Đưa lên' : 'Up'}
+                      aria-label={vi ? 'Đưa lên' : 'Up'}
                       onClick={() =>
                         onUpdateBlock({ ...block, zIndex: Math.min(90, block.zIndex + 1) })
                       }
@@ -376,6 +377,7 @@ export function CanvasToolboxPanel({
                     <button
                       type="button"
                       title={vi ? 'Đưa xuống' : 'Down'}
+                      aria-label={vi ? 'Đưa xuống' : 'Down'}
                       onClick={() =>
                         onUpdateBlock({ ...block, zIndex: Math.max(0, block.zIndex - 1) })
                       }
@@ -386,6 +388,7 @@ export function CanvasToolboxPanel({
                     <button
                       type="button"
                       title={vi ? 'Nhân bản' : 'Duplicate'}
+                      aria-label={vi ? 'Nhân bản' : 'Duplicate'}
                       onClick={() => onDuplicateBlock(block.id)}
                       className="rounded p-1 text-[#475569] hover:bg-slate-100"
                     >
@@ -394,6 +397,7 @@ export function CanvasToolboxPanel({
                     <button
                       type="button"
                       title={vi ? 'Xóa' : 'Delete'}
+                      aria-label={vi ? 'Xóa' : 'Delete'}
                       onClick={() => onDeleteBlock(block.id)}
                       className="rounded p-1 text-[#b91c1c] hover:bg-red-50"
                     >
@@ -482,6 +486,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Đưa lên trên cùng' : 'Bring to front'}
+                    aria-label={vi ? 'Đưa lên trên cùng' : 'Bring to front'}
                     onClick={() =>
                       onUpdateBlock({ ...selectedBlock, zIndex: Math.min(90, maxZ + 1) })
                     }
@@ -492,6 +497,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Đưa lên 1 lớp' : 'Bring forward'}
+                    aria-label={vi ? 'Đưa lên 1 lớp' : 'Bring forward'}
                     onClick={() =>
                       onUpdateBlock({
                         ...selectedBlock,
@@ -505,6 +511,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Đưa xuống 1 lớp' : 'Send backward'}
+                    aria-label={vi ? 'Đưa xuống 1 lớp' : 'Send backward'}
                     onClick={() =>
                       onUpdateBlock({
                         ...selectedBlock,
@@ -518,6 +525,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Đưa xuống dưới cùng' : 'Send to back'}
+                    aria-label={vi ? 'Đưa xuống dưới cùng' : 'Send to back'}
                     onClick={() => onUpdateBlock({ ...selectedBlock, zIndex: 0 })}
                     className="rounded border border-[#e2e8f0] p-1 text-[#475569] hover:bg-slate-50"
                   >
@@ -526,6 +534,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Nhân bản (Ctrl+D)' : 'Duplicate (Ctrl+D)'}
+                    aria-label={vi ? 'Nhân bản (Ctrl+D)' : 'Duplicate (Ctrl+D)'}
                     onClick={() => onDuplicateBlock(selectedBlock.id)}
                     className="rounded border border-[#e2e8f0] p-1 text-[#475569] hover:bg-slate-50"
                   >
@@ -534,6 +543,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Xóa (Delete)' : 'Delete'}
+                    aria-label={vi ? 'Xóa (Delete)' : 'Delete'}
                     onClick={() => onDeleteBlock(selectedBlock.id)}
                     className="rounded border border-[#f1d4ce] bg-[#fff3f1] p-1 text-[#a22e22] hover:bg-[#fee2e2]"
                   >
@@ -551,6 +561,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Căn mép trái trang' : 'Align left'}
+                    aria-label={vi ? 'Căn mép trái trang' : 'Align left'}
                     onClick={() => onUpdateBlock({ ...selectedBlock, x: 0 })}
                     className="flex items-center justify-center rounded py-1 text-[#475569] hover:bg-white hover:text-emerald-700"
                   >
@@ -559,6 +570,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Căn giữa ngang' : 'Align center X'}
+                    aria-label={vi ? 'Căn giữa ngang' : 'Align center X'}
                     onClick={() =>
                       onUpdateBlock({
                         ...selectedBlock,
@@ -572,6 +584,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Căn mép phải trang' : 'Align right'}
+                    aria-label={vi ? 'Căn mép phải trang' : 'Align right'}
                     onClick={() =>
                       onUpdateBlock({
                         ...selectedBlock,
@@ -585,6 +598,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Căn mép trên trang' : 'Align top'}
+                    aria-label={vi ? 'Căn mép trên trang' : 'Align top'}
                     onClick={() => onUpdateBlock({ ...selectedBlock, y: 0 })}
                     className="flex items-center justify-center rounded py-1 text-[#475569] hover:bg-white hover:text-emerald-700"
                   >
@@ -593,6 +607,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Căn giữa dọc' : 'Align center Y'}
+                    aria-label={vi ? 'Căn giữa dọc' : 'Align center Y'}
                     onClick={() =>
                       onUpdateBlock({
                         ...selectedBlock,
@@ -606,6 +621,7 @@ export function CanvasToolboxPanel({
                   <button
                     type="button"
                     title={vi ? 'Căn mép dưới trang' : 'Align bottom'}
+                    aria-label={vi ? 'Căn mép dưới trang' : 'Align bottom'}
                     onClick={() =>
                       onUpdateBlock({
                         ...selectedBlock,

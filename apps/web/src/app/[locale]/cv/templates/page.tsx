@@ -70,9 +70,6 @@ export default async function CvTemplatesPage({
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   return {
-    title:
-      locale === 'vi'
-        ? 'Mẫu CV xin việc chuẩn 2026 | InternPath'
-        : '2026 CV Templates | InternPath',
+    title: locale === 'vi' ? 'Mẫu CV xin việc chuẩn 2026' : '2026 CV Templates',
   };
 }

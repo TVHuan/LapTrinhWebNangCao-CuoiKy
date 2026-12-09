@@ -169,6 +169,7 @@ export function CvDocumentsGrid({
                   disabled={isBusy}
                   onClick={() => handleDuplicate(doc.id)}
                   title={vi ? 'Nhân bản CV' : 'Duplicate CV'}
+                  aria-label={vi ? `Nhân bản ${doc.title}` : `Duplicate ${doc.title}`}
                   className="inline-flex items-center justify-center rounded-lg border border-[#e2e8f0] bg-white p-2 text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
                 >
                   <Copy size={15} />
@@ -178,6 +179,7 @@ export function CvDocumentsGrid({
                   disabled={isBusy}
                   onClick={() => setDeleteTarget({ id: doc.id, title: doc.title })}
                   title={vi ? 'Xóa CV' : 'Delete CV'}
+                  aria-label={vi ? `Xoá ${doc.title}` : `Delete ${doc.title}`}
                   className="inline-flex items-center justify-center rounded-lg border border-[#f1d4ce] bg-[#fff3f1] p-2 text-[#a22e22] transition-colors hover:bg-[#fee2e2] disabled:opacity-50"
                 >
                   <Trash2 size={15} />

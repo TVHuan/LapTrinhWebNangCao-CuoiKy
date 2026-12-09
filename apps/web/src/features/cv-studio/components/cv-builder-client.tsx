@@ -33,6 +33,7 @@ import {
   parseCanvasTemplateJson,
 } from '../canvas-io';
 import { exportElementToPdfFile, triggerBrowserDownload } from '../pdf-export';
+import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning';
 import { contentToCanvasBlocks, profileToCvContent } from '../templates';
 import { CanvasStage } from './canvas-stage';
 import { CanvasToolboxPanel } from './canvas-toolbox-panel';
@@ -72,6 +73,12 @@ export function CvBuilderClient({
   const [zoom, setZoom] = useState(0.82);
   const [showGrid, setShowGrid] = useState(true);
   const [dirty, setDirty] = useState(false);
+  useUnsavedChangesWarning(
+    dirty,
+    vi
+      ? 'CV có thay đổi chưa lưu. Bạn vẫn muốn rời trang?'
+      : 'You have unsaved changes to this CV. Leave without saving?',
+  );
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -422,7 +429,7 @@ export function CvBuilderClient({
   const selectedBlock = state.canvasBlocks.find((b) => b.id === selectedBlockId) ?? null;
 
   return (
-    <div className="flex h-[calc(100vh-72px)] min-h-[680px] flex-col bg-[#eef2f6]">
+    <div className="flex flex-col bg-[#eef2f6] lg:h-[calc(100vh-72px)] lg:min-h-[680px]">
       {/* Studio Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d9e2ec] bg-white px-4 py-2.5 shadow-2xs">
         <div className="flex min-w-0 items-center gap-3">
@@ -489,7 +496,8 @@ export function CvBuilderClient({
               type="button"
               onClick={handleUndo}
               disabled={!history.length}
-              title="Undo (Ctrl+Z)"
+              title={vi ? 'Hoàn tác (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
+              aria-label={vi ? 'Hoàn tác (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
               className="rounded-lg p-1.5 text-[#475569] hover:bg-slate-100 disabled:opacity-35"
             >
               <Undo2 size={15} />
@@ -498,7 +506,8 @@ export function CvBuilderClient({
               type="button"
               onClick={handleRedo}
               disabled={!future.length}
-              title="Redo (Ctrl+Y)"
+              title={vi ? 'Làm lại (Ctrl+Y)' : 'Redo (Ctrl+Y)'}
+              aria-label={vi ? 'Làm lại (Ctrl+Y)' : 'Redo (Ctrl+Y)'}
               className="rounded-lg p-1.5 text-[#475569] hover:bg-slate-100 disabled:opacity-35"
             >
               <Redo2 size={15} />
@@ -601,7 +610,7 @@ export function CvBuilderClient({
 
       {/* Main Split Workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <aside className="min-h-0 overflow-hidden border-r border-[#d9e2ec] bg-white">
+        <aside className="border-b border-[#d9e2ec] bg-white lg:min-h-0 lg:overflow-hidden lg:border-r lg:border-b-0">
           {state.mode === CvDocumentMode.TEMPLATE ? (
             <TemplateEditorPanel
               locale={locale}
@@ -643,7 +652,7 @@ export function CvBuilderClient({
         </aside>
 
         {/* Live A4 Preview / Interactive Canvas Stage */}
-        <section className="flex min-h-0 justify-center overflow-auto p-6 sm:p-8">
+        <section className="flex min-h-[70vh] justify-center overflow-auto p-6 sm:p-8 lg:min-h-0">
           {state.mode === CvDocumentMode.CANVAS ? (
             <CanvasStage
               blocks={state.canvasBlocks}
